@@ -1,0 +1,12 @@
+{
+  "_about": "Reviewed 2026-12-13 (Phase 2 follow-up). A list of regions: each region on the left carried names that belong to the region(s) on the right, so a search for those names led to the wrong place. alias_fixes.py drops from the left region every alias that is one of the right region's names, unless it is also the left region's own name. {\"drop\": [...]} instead lists the exact aliases to drop, for a city and its surrounding province, which share many names (BY-HM/BY-MI, RU-MOW). Used by step3b_clean_names.py and scripts/names/fix_region_aliases.py.",
+  "AF-DAY": ["AF-URU"], "AF-PAN": ["AF-PAR"],
+  "BY-HM": {"drop": ["Minsk Oblast", "Minskaya Voblasts'", "Минская Область"]},
+  "BY-MI": {"drop": ["Минск", "מינסק", "민스크"]},
+  "EG-LX": ["EG-KN"], "HR-01": ["HR-21"], "ID-PD": ["ID-PB"],
+  "KZ-10": ["KZ-63"], "KZ-33": ["KZ-19"], "KZ-62": ["KZ-35"],
+  "LB-BH": ["LB-BI"], "ME-22": ["ME-13"], "PA-NT": ["PA-NB"], "PS-DEB": ["PS-GZA"],
+  "QA-RA": ["QA-DA"], "QA-SH": ["QA-RA"],
+  "RU-ALT": ["RU-AL"], "RU-ARK": ["RU-VLG"], "RU-MOW": {"drop": ["Московская область", "Moskovskaya"]},
+  "SM-02": ["SM-07"], "TH-10": ["TH-50"], "TH-36": ["TH-18"], "TH-38": ["TH-43"], "UA-32": ["UA-30"]
+}

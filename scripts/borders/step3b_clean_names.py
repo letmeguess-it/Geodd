@@ -31,6 +31,8 @@ for i, r in enumerate(REG):
             continue
         keep.append(a)
     r['a'] = '|'.join(keep)
+import alias_fixes  # reviewed aliases that name another region in non-Latin scripts too (alias_fixes.json)
+removed += [(a, '', x, ['alias_fixes.json']) for a, x in alias_fixes.apply(REG)]
 json.dump(REG, open(B + 'REGIONS.json', 'w'), ensure_ascii=False)
 print('removed', len(removed))
 for x in removed[:80]: print(x)

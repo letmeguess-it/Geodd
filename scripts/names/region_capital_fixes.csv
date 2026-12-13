@@ -1,0 +1,341 @@
+Action,Country,ISO 3166-2,Region,Was,Capital (GeoNames town),Lon,Lat,Evidence,Wikidata capital,SimpleMaps capital(s)
+add,AD,AD-02,Canillo,,Canillo,1.598,42.568,Wikidata and SimpleMaps agree,Canillo,Canillo
+add,AD,AD-03,Encamp,,Encamp,1.58,42.535,Wikidata and SimpleMaps agree,Encamp,Encamp
+add,AD,AD-08,Escaldes-Engordany,,les Escaldes,1.534,42.507,Wikidata and SimpleMaps agree,Les Escaldes,Escaldes-Engordany
+add,AD,AD-04,La Massana,,la Massana,1.515,42.545,Wikidata only,La Massana,La Massana; Ordino
+add,AD,AD-06,Sant Julià de Lòria,,Sant Julià de Lòria,1.491,42.464,Wikidata and SimpleMaps agree,Sant Julià de Lòria,Sant Julià de Lòria
+add,AE,AE-AJ,Ajman,,Ajman City,55.479,25.402,Wikidata and SimpleMaps agree,Ajman,‘Ajmān
+add,AF,AF-KHO,Khost,,Khōst,69.92,33.34,Wikidata and SimpleMaps agree,Khost,Khōst
+add,AF,AF-PAN,Panjshir,,Bāzārak,69.515,35.313,Wikidata and SimpleMaps agree,Bazarak,Bāzārak
+add,AF,AF-SAR,Sar-e Pul,,Sar-e Pul,65.932,36.215,Wikidata and SimpleMaps agree,Sar-e Pol,Sar-e Pul
+add,AM,AM-AV,Armavir,,Armavir,44.038,40.154,Wikidata and SimpleMaps agree,Armavir,Armavir
+add,AM,AM-KT,Kotayk,,Hrazdan,44.766,40.497,Wikidata and SimpleMaps agree,Hrazdan,Hrazdan
+add,AM,AM-LO,Lori,,Vanadzor,44.494,40.805,Wikidata and SimpleMaps agree,Vanadzor,Vanadzor
+add,AT,AT-3,Niederösterreich (Lower Austria),,Sankt Pölten,15.633,48.2,Wikidata and SimpleMaps agree,St. Pölten,Sankt Pölten
+add,BA,BA-BRC,Brčko District,,Brčko,18.81,44.87,Wikidata and SimpleMaps agree,Brčko,Brčko
+add,BD,BD-F,Rangpur,,Rangpur,89.252,25.747,Wikidata and SimpleMaps agree,Rangpur,Rangpur
+add,BE,BE-VBR,Flemish Brabant,,Leuven,4.701,50.88,Wikidata only,Leuven,
+add,BE,BE-WBR,Walloon Brabant,,Wavre,4.601,50.717,Wikidata only,Wavre,
+add,BG,BG-01,Blagoevgrad,,Blagoevgrad,23.1,42.017,Wikidata and SimpleMaps agree,Blagoevgrad,Blagoevgrad
+add,BG,BG-07,Gabrovo,,Gabrovo,25.334,42.875,Wikidata and SimpleMaps agree,Gabrovo,Gabrovo
+add,BG,BG-09,Kardzhali,,Kardzhali,25.367,41.65,Wikidata and SimpleMaps agree,Kardzhali,Kardzhali
+add,BG,BG-13,Pazardzhik,,Pazardzhik,24.333,42.2,Wikidata and SimpleMaps agree,Pazardzhik,Pazardzhik
+add,BG,BG-19,Silistra,,Silistra,27.261,44.117,Wikidata and SimpleMaps agree,Silistra,Silistra
+add,BG,BG-21,Smolyan,,Smolyan,24.712,41.574,Wikidata and SimpleMaps agree,Smolyan,Smolyan
+add,BG,BG-25,Targovishte,,Targovishte,26.572,43.251,Wikidata and SimpleMaps agree,Targovishte,Targovishte
+add,BG,BG-04,Veliko Tarnovo,,Veliko Tŭrnovo,25.629,43.081,Wikidata and SimpleMaps agree,Veliko Tarnovo,Veliko Tarnovo
+add,BG,BG-05,Vidin,,Vidin,22.882,43.992,Wikidata and SimpleMaps agree,Vidin,Vidin
+add,BG,BG-28,Yambol,,Yambol,26.5,42.483,Wikidata and SimpleMaps agree,Yambol,Yambol
+add,BT,BT-21,Tsirang,,Tsirang,90.123,27.022,Wikidata and SimpleMaps agree,Damphu,Tsirang
+add,BW,BW-SE,South East,,Ramotswa,25.87,-24.872,Wikidata and SimpleMaps agree,Ramotswa,Ramotswa
+add,CL,CL-VS,Valparaíso,,Valparaíso,-71.63,-33.036,Wikidata and SimpleMaps agree,Valparaíso,Valparaíso
+add,CL,CL-NB,Ñuble,,Chillán,-72.103,-36.607,Wikidata and SimpleMaps agree,Chillán,Chillán
+add,CZ,CZ-41,Karlovy Vary,,Karlovy Vary,12.871,50.233,Wikidata and SimpleMaps agree,Karlovy Vary,Karlovy Vary
+add,CZ,CZ-72,Zlín,,Zlín,17.671,49.226,Wikidata and SimpleMaps agree,Zlín,Zlín
+add,DO,DO-31,San José de Ocoa,,San José de Ocoa,-70.506,18.547,Wikidata and SimpleMaps agree,San José de Ocoa,San José de Ocoa
+add,EC,EC-D,Orellana,,Puerto Francisco de Orellana,-76.987,-0.466,Wikidata and SimpleMaps agree,Coca,Puerto Francisco de Orellana
+add,EC,EC-SE,Santa Elena,,Santa Elena,-80.859,-2.226,Wikidata and SimpleMaps agree,Santa Elena,Santa Elena
+add,EC,EC-SD,Santo Domingo de los Tsáchilas,,Santo Domingo de los Colorados,-79.175,-0.253,Wikidata and SimpleMaps agree,Santo Domingo,Santo Domingo de los Colorados
+add,EC,EC-U,Sucumbíos,,Nueva Loja,-76.895,0.086,Wikidata and SimpleMaps agree,Nueva Loja,Nueva Loja
+add,EE,EE-39,Hiiu,,Kärdla,22.749,58.998,Wikidata and SimpleMaps agree,Kärdla,Kärdla
+add,EE,EE-44,Ida-Viru,,Jõhvi,27.421,59.359,SimpleMaps only,,Jõhvi
+add,EE,EE-51,Järva,,Paide,25.557,58.886,SimpleMaps only,,Paide
+add,EE,EE-49,Jõgeva,,Jõgeva,26.394,58.747,SimpleMaps only,,Jõgeva
+add,EE,EE-59,Lääne-Viru,,Rakvere,26.356,59.346,SimpleMaps only,,Rakvere
+add,EE,EE-65,Põlva,,Põlva,27.069,58.06,SimpleMaps only,,Põlva
+add,EE,EE-70,Rapla,,Rapla,24.793,59.007,SimpleMaps only,,Rapla
+add,EE,EE-74,Saare,,Kuressaare,22.504,58.248,Wikidata and SimpleMaps agree,Kuressaare,Kuressaare
+add,EE,EE-82,Valga,,Valga,26.047,57.778,SimpleMaps only,,Valga
+add,EE,EE-86,Võru,,Võru,27.019,57.834,SimpleMaps only,,Võru
+add,EG,EG-ALX,Alexandria,,Alexandria,29.916,31.202,Wikidata and SimpleMaps agree,Alexandria,Alexandria
+add,EG,EG-GZ,Giza,,Giza,31.209,30.009,Wikidata and SimpleMaps agree,Giza,Giza
+add,EG,EG-LX,Luxor,,Luxor,32.642,25.699,Wikidata and SimpleMaps agree,Luxor,Luxor
+add,EG,EG-SUZ,Suez,,Suez,32.526,29.974,Wikidata and SimpleMaps agree,Suez,Suez
+add,FI,FI-07,Central Ostrobothnia,,Kokkola,23.131,63.838,Wikidata and SimpleMaps agree,Kokkola,Kokkola
+add,FI,FI-05,Kainuu,,Kajaani,27.728,64.227,Wikidata and SimpleMaps agree,Kajaani,Kajaani
+add,FI,FI-13,North Karelia,,Joensuu,29.763,62.601,Wikidata and SimpleMaps agree,Joensuu,Joensuu
+add,FI,FI-11,Pirkanmaa,,Tampere,23.787,61.499,Wikidata and SimpleMaps agree,Tampere,Tampere
+add,FI,FI-16,Päijänne Tavastia,,Lahti,25.662,60.983,Wikidata and SimpleMaps agree,Lahti,Lahti
+add,FI,FI-17,Satakunta,,Pori,21.783,61.483,Wikidata and SimpleMaps agree,Pori,Pori
+add,FI,FI-02,South Karelia,,Lappeenranta,28.189,61.059,Wikidata and SimpleMaps agree,Lappeenranta,Lappeenranta
+add,FI,FI-03,South Ostrobothnia,,Seinäjoki,22.828,62.794,Wikidata and SimpleMaps agree,Seinäjoki,Seinäjoki
+add,GE,GE-GU,Guria,,Ozurgeti,42.007,41.924,Wikidata and SimpleMaps agree,Ozurgeti,Ozurgeti
+add,GE,GE-IM,Imereti,,Kutaisi,42.695,42.268,Wikidata and SimpleMaps agree,Kutaisi,Kutaisi
+add,GE,GE-KA,Kakheti,,Telavi,45.473,41.92,Wikidata and SimpleMaps agree,Telavi,Telavi
+add,GE,GE-KK,Kvemo Kartli,,Rustavi,44.979,41.563,Wikidata and SimpleMaps agree,Rustavi,Rustavi
+add,GE,GE-SZ,Samegrelo-Zemo Svaneti,,Zugdidi,41.871,42.509,Wikidata and SimpleMaps agree,Zugdidi,Zugdidi
+add,GE,GE-SJ,Samtskhe-Javakheti,,Akhaltsikhe,42.983,41.639,Wikidata and SimpleMaps agree,Akhaltsikhe,Akhaltsikhe
+add,GH,GH-BE,Bono East,,Techiman,-1.939,7.591,Wikidata and SimpleMaps agree,Techiman,Techiman
+add,GR,GR-C,West Macedonia,,Kozáni,21.789,40.301,Wikidata and SimpleMaps agree,Kozani,Kozáni
+add,HR,HR-07,Bjelovar-Bilogora,,Bjelovar,16.849,45.899,Wikidata and SimpleMaps agree,Bjelovar,Bjelovar
+add,HR,HR-18,Istria,,Pazin,13.937,45.24,Wikidata and SimpleMaps agree,Pazin,Pazin
+add,HR,HR-06,Koprivnica-Križevci,,Koprivnica,16.828,46.163,Wikidata and SimpleMaps agree,Koprivnica,Koprivnica
+add,HR,HR-02,Krapina-Zagorje,,Krapina,15.879,46.161,Wikidata and SimpleMaps agree,Krapina,Krapina
+add,HR,HR-09,Lika-Senj,,Gospić,15.375,44.546,Wikidata and SimpleMaps agree,Gospić,Gospić
+add,HR,HR-20,Međimurje,,Čakovec,16.434,46.384,Wikidata and SimpleMaps agree,Čakovec,Čakovec
+add,HR,HR-11,Požega-Slavonia,,Požega,17.685,45.34,Wikidata and SimpleMaps agree,Požega,Požega
+add,HR,HR-03,Sisak-Moslavina,,Sisak,16.378,45.466,Wikidata and SimpleMaps agree,Sisak,Sisak
+add,HR,HR-05,Varaždin,,Varaždin,16.338,46.304,Wikidata and SimpleMaps agree,Varaždin,Varaždin
+add,HR,HR-10,Virovitica-Podravina,,Virovitica,17.384,45.832,Wikidata and SimpleMaps agree,Virovitica,Virovitica
+add,HR,HR-16,Vukovar-Srijem,,Vukovar,19.002,45.352,Wikidata and SimpleMaps agree,Vukovar,Vukovar
+add,ID,ID-BB,Bangka Belitung Islands,,Pangkalpinang,106.114,-2.129,Wikidata and SimpleMaps agree,Pangkal Pinang,Pangkalpinang
+add,ID,ID-BT,Banten,,Serang,106.154,-6.115,Wikidata and SimpleMaps agree,Serang,Serang
+add,ID,ID-PT,Central Papua,,Nabire,135.501,-3.36,SimpleMaps only,Wanggar,Nabire
+add,ID,ID-GO,Gorontalo,,Gorontalo,123.063,0.538,Wikidata and SimpleMaps agree,Gorontalo,Gorontalo
+add,ID,ID-MU,North Maluku,,Sofifi,127.559,0.737,Wikidata and SimpleMaps agree,Sofifi,Sofifi
+add,ID,ID-KR,Riau Islands,,Tanjung Pinang,104.458,0.917,Wikidata and SimpleMaps agree,Tanjungpinang,Tanjungpinang
+add,ID,ID-PD,Southwest Papua,,Sorong,131.261,-0.88,Wikidata and SimpleMaps agree,Sorong,Sorong
+add,ID,ID-PB,West Papua,,Manokwari,134.064,-0.863,Wikidata and SimpleMaps agree,Manokwari,Manokwari
+add,ID,ID-SR,West Sulawesi,,Mamuju,118.886,-2.681,Wikidata and SimpleMaps agree,Mamuju,Mamuju
+add,IE,IE-CW,Carlow,,Carlow,-6.926,52.841,Wikidata and SimpleMaps agree,Carlow,Carlow
+add,IE,IE-CN,Cavan,,Cavan,-7.361,53.991,Wikidata and SimpleMaps agree,Cavan,An Cabhán
+add,IE,IE-CE,Clare,,Ennis,-8.986,52.844,Wikidata and SimpleMaps agree,Ennis,Ennis
+add,IE,IE-DL,Donegal,,Leifear,-7.484,54.832,Wikidata and SimpleMaps agree,Lifford,Lifford
+add,IE,IE-KE,Kildare,,Naas,-6.667,53.216,Wikidata and SimpleMaps agree,Naas,Naas
+add,IE,IE-LS,Laois,,Portlaoise,-7.3,53.034,Wikidata and SimpleMaps agree,Port Laoise,Port Laoise
+add,IE,IE-LM,Leitrim,,Carrick-on-Shannon,-8.09,53.947,Wikidata and SimpleMaps agree,Carrick-on-Shannon,Carrick on Shannon
+add,IE,IE-LD,Longford,,Longford,-7.798,53.725,Wikidata and SimpleMaps agree,Longford,Longford
+add,IE,IE-MO,Mayo,,Castlebar,-9.3,53.85,Wikidata and SimpleMaps agree,Castlebar,Castlebar
+add,IE,IE-OY,Offaly,,Tullamore,-7.489,53.274,Wikidata and SimpleMaps agree,Tullamore,Tullamore
+add,IE,IE-TA,Tipperary,,Cluain Meala,-7.704,52.355,Wikidata only,Clonmel,Clonmel; Nenagh
+add,IE,IE-WH,Westmeath,,An Muileann gCearr,-7.338,53.525,Wikidata and SimpleMaps agree,Mullingar,Mullingar
+add,IE,IE-WX,Wexford,,Loch Garman,-6.457,52.334,Wikidata and SimpleMaps agree,Wexford,Wexford
+add,IE,IE-WW,Wicklow,,Wicklow,-6.049,52.975,Wikidata and SimpleMaps agree,Wicklow,Wicklow
+add,IL,IL-TA,Tel Aviv District,,Tel Aviv,34.781,32.081,Wikidata and SimpleMaps agree,Tel Aviv,Tel Aviv
+add,JO,JO-AJ,Ajloun,,‘Ajlūn,35.753,32.333,Wikidata and SimpleMaps agree,Ajloun,‘Ajlūn
+add,JO,JO-JA,Jerash,,Jarash,35.899,32.281,Wikidata and SimpleMaps agree,Jerash,Jarash
+add,JO,JO-MD,Madaba,,Mādabā,35.794,31.716,Wikidata and SimpleMaps agree,Madaba,Mādabā
+add,JP,JP-05,Akita,,Akita,140.117,39.717,Wikidata and SimpleMaps agree,Akita,Akita
+add,JP,JP-12,Chiba,,Chiba,140.117,35.6,Wikidata and SimpleMaps agree,Chiba,Chiba
+add,JP,JP-26,Kyoto,,Kyoto,135.754,35.021,Wikidata and SimpleMaps agree,Kyoto,Kyōto
+add,JP,JP-29,Nara,,Nara-shi,135.805,34.685,Wikidata and SimpleMaps agree,Nara,Nara
+add,JP,JP-41,Saga,,Saga,130.3,33.233,Wikidata and SimpleMaps agree,Saga,Saga
+add,JP,JP-11,Saitama,,Yono,139.633,35.883,Wikidata and SimpleMaps agree,Saitama,Saitama
+add,JP,JP-31,Tottori,,Tottori,134.233,35.5,Wikidata only,Tottori,
+add,JP,JP-35,Yamaguchi,,Yamaguchi,131.467,34.183,Wikidata and SimpleMaps agree,Yamaguchi,Yamaguchi
+add,KE,KE-01,Baringo,,Kabarnet,35.743,0.492,Wikidata only,Kabarnet,Iten; Kabarnet
+add,KE,KE-03,Bungoma,,Bungoma,34.561,0.564,Wikidata and SimpleMaps agree,Bungoma,Bungoma
+add,KE,KE-04,Busia,,Busia,34.112,0.46,Wikidata and SimpleMaps agree,Busia,Busia
+add,KE,KE-08,Homa Bay,,Homa Bay,34.457,-0.527,Wikidata and SimpleMaps agree,Homa Bay,Homa Bay
+add,KE,KE-09,Isiolo,,Isiolo,37.582,0.355,Wikidata and SimpleMaps agree,Isiolo,Isiolo
+add,KE,KE-12,Kericho,,Kericho,35.283,-0.368,Wikidata and SimpleMaps agree,Kericho,Kericho
+add,KE,KE-13,Kiambu,,Kiambu,36.836,-1.171,Wikidata and SimpleMaps agree,Kiambu,Kiambu
+add,KE,KE-14,Kilifi,,Kilifi,39.85,-3.63,Wikidata only,Kilifi,
+add,KE,KE-15,Kirinyaga,,Kerugoya,37.28,-0.499,Wikidata and SimpleMaps agree,Kerugoya,Kerugoya
+add,KE,KE-16,Kisii,,Kisii,34.767,-0.682,Wikidata and SimpleMaps agree,Kisii,Kisii
+add,KE,KE-18,Kitui,,Kitui,38.011,-1.367,Wikidata and SimpleMaps agree,Kitui,Kitui
+add,KE,KE-21,Lamu,,Lamu,40.902,-2.272,Wikidata and SimpleMaps agree,Lamu,Lamu
+add,KE,KE-22,Machakos,,Machakos,37.265,-1.522,Wikidata and SimpleMaps agree,Machakos,Machakos
+add,KE,KE-23,Makueni,,Makueni Boma,37.624,-1.804,Wikidata and SimpleMaps agree,Wote,Wote
+add,KE,KE-24,Mandera,,Mandera,41.857,3.937,Wikidata and SimpleMaps agree,Mandera,Mandera
+add,KE,KE-25,Marsabit,,Marsabit,37.991,2.335,Wikidata and SimpleMaps agree,Marsabit,Marsabit
+add,KE,KE-26,Meru,,Meru,37.656,0.046,Wikidata and SimpleMaps agree,Meru,Meru
+add,KE,KE-27,Migori,,Migori,34.473,-1.063,Wikidata and SimpleMaps agree,Migori,Migori
+add,KE,KE-33,Narok,,Narok,35.871,-1.081,Wikidata and SimpleMaps agree,Narok,Narok
+add,KE,KE-37,Samburu,,Maralal,36.698,1.097,Wikidata and SimpleMaps agree,Maralal,Maralal
+add,KE,KE-38,Siaya,,Siaya,34.288,0.061,SimpleMaps only,,Siaya
+add,KE,KE-42,Trans Nzoia,,Kitale,35.006,1.016,Wikidata and SimpleMaps agree,Kitale,Kitale
+add,KE,KE-43,Turkana,,Lodwar,35.596,3.12,Wikidata and SimpleMaps agree,Lodwar,Lodwar
+add,KE,KE-44,Uasin Gishu,,Eldoret,35.27,0.52,Wikidata and SimpleMaps agree,Eldoret,Eldoret
+add,KE,KE-46,Wajir,,Wajir,40.057,1.747,Wikidata and SimpleMaps agree,Wajir,Wajir
+add,KE,KE-47,West Pokot,,Kapenguria,35.112,1.239,Wikidata and SimpleMaps agree,Kapenguria,Kapenguria
+add,KH,KH-1,Banteay Meanchey,,Sisophon,102.974,13.586,Wikidata and SimpleMaps agree,Serei Saophoan,Sisophon
+add,KH,KH-8,Kandal,,Ta Khmau,104.95,11.483,Wikidata and SimpleMaps agree,Ta Khmau,Ta Khmau
+add,KH,KH-22,Oddar Meanchey,,Samraong,103.518,14.182,SimpleMaps only,Samraong,Samraong
+add,KH,KH-24,Pailin,,Pailin,102.609,12.849,Wikidata and SimpleMaps agree,Pailin Municipality,Pailin
+add,KH,KH-18,Preah Sihanouk,,Sihanoukville,103.53,10.609,Wikidata and SimpleMaps agree,Sihanoukville,Sihanoukville
+add,KH,KH-25,Tbong Khmum,,Suong,105.658,11.912,Wikidata and SimpleMaps agree,Suong,Suong
+add,KR,KR-47,North Gyeongsang,,Andong,128.723,36.566,Wikidata and SimpleMaps agree,Andong,Andong
+add,KR,KR-44,South Chungcheong,,Hongseong,126.665,36.601,Wikidata and SimpleMaps agree,Hongseong County,Hongseong
+add,KR,KR-48,South Gyeongsang,,Changwon,128.681,35.228,Wikidata and SimpleMaps agree,Changwon,Changwon
+add,KZ,KZ-19,Almaty Region,,Kapshagay,77.063,43.867,Wikidata and SimpleMaps agree,Qonayev,Qapshaghay
+add,KZ,KZ-61,Turkistan,,Turkestan,68.252,43.297,Wikidata and SimpleMaps agree,Turkistan,Türkistan
+add,LA,LA-BL,Bolikhamxay,,Pakxan,103.661,18.394,Wikidata and SimpleMaps agree,Pakxan,Pakxan
+add,LA,LA-XI,Xiangkhouang,,Muang Phônsavan,103.192,19.449,Wikidata and SimpleMaps agree,Phōnsavan,Phônsavan
+add,LB,LB-BH,Baalbek-Hermel,,Baalbek,36.218,34.006,SimpleMaps only,,Baalbek
+add,LI,LI-01,Balzers,,Balzers,9.503,47.067,SimpleMaps only,,Balzers
+add,LI,LI-02,Eschen,,Eschen,9.522,47.211,SimpleMaps only,,Eschen
+add,LI,LI-03,Gamprin,,Gamprin,9.509,47.22,SimpleMaps only,,Gamprin
+add,LI,LI-04,Mauren,,Mauren,9.544,47.218,SimpleMaps only,,Mauren
+add,LI,LI-07,Schaan,,Schaan,9.509,47.165,Wikidata only,Schaan,Schaan; Planken
+add,LI,LI-09,Triesen,,Triesen,9.528,47.108,SimpleMaps only,,Triesen
+add,LI,LI-10,Triesenberg,,Triesenberg,9.542,47.118,SimpleMaps only,,Triesenberg
+add,LK,LK-4,Northern,,Jaffna,80.007,9.668,Wikidata and SimpleMaps agree,Jaffna,Jaffna
+add,LT,LT-AL,Alytus,,Alytus,24.041,54.396,Wikidata only,Alytus,Alytus; Druskininkai; Varėna; Lazdijai
+add,LT,LT-MR,Marijampolė,,Marijampolė,23.354,54.56,Wikidata only,Marijampolė,Marijampolė; Vilkaviškis; Kazlų Rūda; Šakiai; Kalvarija
+add,LT,LT-TA,Tauragė,,Taurage,22.29,55.252,Wikidata only,Tauragė,Tauragė; Jurbarkas; Šilalė
+add,LT,LT-TE,Telšiai,,Telsiai,22.247,55.981,Wikidata only,Telšiai,Mažeikiai; Telšiai; Plungė; Rietavas
+add,LT,LT-UT,Utena,,Utena,25.599,55.498,Wikidata only,Utena,Utena; Visaginas; Anykščiai; Zarasai; Molėtai; Ignalina
+add,LU,LU-CA,Capellen,,Capellen,5.991,49.645,Wikidata and SimpleMaps agree,Capellen,Capellen
+add,LU,LU-CL,Clervaux,,Clervaux,6.031,50.055,Wikidata and SimpleMaps agree,Clervaux,Clervaux
+add,LU,LU-EC,Echternach,,Echternach,6.418,49.812,Wikidata and SimpleMaps agree,Echternach,Echternach
+add,LU,LU-ES,Esch-sur-Alzette,,Esch-sur-Alzette,5.981,49.496,Wikidata and SimpleMaps agree,Esch-sur-Alzette,Esch-sur-Alzette
+add,LU,LU-ME,Mersch,,Mersch,6.106,49.749,Wikidata and SimpleMaps agree,Mersch,Mersch
+add,LU,LU-RD,Redange,,Redange-sur-Attert,5.89,49.764,Wikidata and SimpleMaps agree,Redange-sur-Attert,Redange-sur-Attert
+add,LU,LU-RM,Remich,,Remich,6.367,49.545,Wikidata and SimpleMaps agree,Remich,Remich
+add,LU,LU-VD,Vianden,,Vianden,6.209,49.935,Wikidata and SimpleMaps agree,Vianden,Vianden
+add,LU,LU-WI,Wiltz,,Wiltz,5.934,49.965,Wikidata and SimpleMaps agree,Wiltz,Wiltz
+add,ME,ME-01,Andrijevica,,Andrijevica,19.792,42.734,Wikidata and SimpleMaps agree,Andrijevica,Andrijevica
+add,ME,ME-02,Bar,,Bar,19.098,42.094,Wikidata and SimpleMaps agree,Bar,Bar
+add,ME,ME-03,Berane,,Berane,19.873,42.843,Wikidata and SimpleMaps agree,Berane,Berane
+add,ME,ME-04,Bijelo Polje,,Bijelo Polje,19.748,43.038,Wikidata and SimpleMaps agree,Bijelo Polje,Bijelo Polje
+add,ME,ME-05,Budva,,Budva,18.84,42.286,Wikidata and SimpleMaps agree,Budva,Budva
+add,ME,ME-06,Cetinje,,Cetinje,18.914,42.391,Wikidata and SimpleMaps agree,Cetinje,Cetinje
+add,ME,ME-07,Danilovgrad,,Danilovgrad,19.146,42.554,Wikidata and SimpleMaps agree,Danilovgrad,Danilovgrad
+add,ME,ME-08,Herceg Novi,,Herceg Novi,18.538,42.453,Wikidata and SimpleMaps agree,Herceg Novi,Herceg Novi
+add,ME,ME-09,Kolašin,,Kolašin,19.517,42.822,Wikidata and SimpleMaps agree,Kolašin,Kolašin
+add,ME,ME-10,Kotor,,Kotor,18.768,42.421,Wikidata and SimpleMaps agree,Kotor,Kotor
+add,ME,ME-11,Mojkovac,,Mojkovac,19.583,42.96,Wikidata and SimpleMaps agree,Mojkovac,Mojkovac
+add,ME,ME-12,Nikšić,,Nikšić,18.944,42.773,Wikidata and SimpleMaps agree,Nikšić,Nikšić
+add,ME,ME-13,Plav,,Plav,19.946,42.597,Wikidata and SimpleMaps agree,Plav,Plav
+add,ME,ME-14,Pljevlja,,Pljevlja,19.358,43.357,Wikidata and SimpleMaps agree,Pljevlja,Pljevlja
+add,ME,ME-15,Plužine,,Plužine,18.839,43.153,Wikidata and SimpleMaps agree,Plužine,Plužine
+add,ME,ME-17,Rožaje,,Rožaje,20.167,42.833,Wikidata and SimpleMaps agree,Rožaje,Rožaje
+add,ME,ME-19,Tivat,,Tivat,18.694,42.436,Wikidata and SimpleMaps agree,Tivat,Tivat
+add,ME,ME-20,Ulcinj,,Ulcinj,19.224,41.929,Wikidata and SimpleMaps agree,Ulcinj,Ulcinj
+add,ME,ME-21,Žabljak,,Žabljak,19.123,43.154,Wikidata and SimpleMaps agree,Žabljak,Žabljak
+add,MN,MN-069,Bayankhongor,,Bayanhongor,100.718,46.194,Wikidata and SimpleMaps agree,Bayankhongor,Bayanhongor
+add,MN,MN-037,Darkhan-Uul,,Darhan,105.923,49.487,Wikidata and SimpleMaps agree,Darkhan,Darhan
+add,MN,MN-065,Govi-Altai,,Altai,96.258,46.372,Wikidata and SimpleMaps agree,Altai,Altay
+add,MY,MY-15,Labuan,,Labuan,115.248,5.28,Wikidata and SimpleMaps agree,Victoria,Labuan
+add,NA,NA-KE,Kavango East,,Rundu,19.767,-17.933,Wikidata and SimpleMaps agree,Rundu,Rundu
+add,NA,NA-ON,Oshana,,Oshakati,15.704,-17.788,Wikidata and SimpleMaps agree,Oshakati,Oshakati
+add,NA,NA-CA,Zambezi,,Katima Mulilo,24.267,-17.5,Wikidata and SimpleMaps agree,Katima Mulilo,Katima Mulilo
+add,NG,NG-BY,Bayelsa,,Yenagoa,6.268,4.927,Wikidata and SimpleMaps agree,Yenegoa,Yenagoa
+add,NG,NG-DE,Delta,,Asaba,6.732,6.198,Wikidata and SimpleMaps agree,Asaba,Asaba
+add,NG,NG-EB,Ebonyi,,Abakaliki,8.114,6.325,Wikidata and SimpleMaps agree,Abakaliki,Abakaliki
+add,NG,NG-LA,Lagos,,Ikeja,3.342,6.597,Wikidata and SimpleMaps agree,Ikeja,Ikeja
+add,NL,NL-FL,Flevoland,,Lelystad,5.475,52.508,Wikidata and SimpleMaps agree,Lelystad,Lelystad
+add,NL,NL-ZH,South Holland,,The Hague,4.299,52.077,Wikidata only,The Hague,
+add,NP,NP-P6,Karnali,,Birendranagar,81.634,28.602,Wikidata and SimpleMaps agree,Birendranagar,Birendranagar
+add,NZ,NZ-MBH,Marlborough,,Blenheim,173.953,-41.516,Wikidata and SimpleMaps agree,Blenheim,Blenheim
+add,OM,OM-DA,Ad Dakhiliyah,,Nizwá,57.533,22.933,Wikidata and SimpleMaps agree,Nizwa,Nizwá
+add,OM,OM-ZA,Ad Dhahirah,,‘Ibrī,56.516,23.226,Wikidata and SimpleMaps agree,Ibri,‘Ibrī
+add,OM,OM-BS,Al Batinah North,,Sohar,56.709,24.347,Wikidata and SimpleMaps agree,Sohar,Şuḩār
+add,OM,OM-BJ,Al Batinah South,,Rustaq,57.424,23.391,Wikidata and SimpleMaps agree,Rustaq,Ar Rustāq
+add,OM,OM-BU,Al Buraimi,,Al Buraymī,55.793,24.251,SimpleMaps only,,Al Buraymī
+add,OM,OM-SS,Ash Sharqiyah North,,Ibrā’,58.533,22.691,Wikidata and SimpleMaps agree,Ibra,Ibrā’
+add,OM,OM-SJ,Ash Sharqiyah South,,Sur,59.529,22.567,Wikidata and SimpleMaps agree,Sur,Şūr
+add,OM,OM-ZU,Dhofar,,Şalālah,54.092,17.015,Wikidata and SimpleMaps agree,Salalah,Şalālah
+add,OM,OM-MU,Musandam,,Khasab,56.248,26.18,Wikidata and SimpleMaps agree,Khasab,Khaşab
+add,PA,PA-10,Panamá Oeste,,La Chorrera,-79.783,8.88,Wikidata and SimpleMaps agree,La Chorrera,La Chorrera
+add,PH,PH-14,Bangsamoro (BARMM),,Cotabato,124.246,7.224,Wikidata only,Cotabato City,Cotabato; Marawi City; Jolo; City of Isabela; Bongao; Buluan
+add,PH,PH-05,Bicol Region,,Legaspi,123.741,13.141,Wikidata only,Legazpi,Naga City; Legazpi City; Sorsogon; Daet; Masbate; Virac
+add,PH,PH-02,Cagayan Valley,,Tuguegarao,121.723,17.616,Wikidata only,Tuguegarao,Tuguegarao; Ilagan; Santiago; Bayombong
+add,PH,PH-13,Caraga,,Butuan,125.544,8.949,Wikidata only,Butuan,Butuan; Surigao; Prosperidad; Cabadbaran; Tandag
+add,PH,PH-03,Central Luzon,,San Fernando,120.684,15.034,Wikidata only,San Fernando,Angeles City; Tarlac City; San Fernando; Malolos; Olongapo; Balanga; Iba; Palayan City
+add,PH,PH-07,Central Visayas,,Cebu City,123.891,10.317,Wikidata only,Cebu City,Cebu City; Lapu-Lapu City; Mandaue City
+add,PH,PH-11,Davao Region,,Davao,125.613,7.073,Wikidata only,Davao City,Davao; Tagum; Digos; Mati; Malita; Nabunturan
+add,PH,PH-08,Eastern Visayas,,Tacloban,125.005,11.243,Wikidata only,Tacloban,Tacloban; Ormoc; Catbalogan; Catarman; Maasin; Borongan
+add,PH,PH-01,Ilocos Region,,San Fernando,120.317,16.616,Wikidata only,San Fernando,Dagupan City; San Fernando; Laoag; Lingayen; Vigan
+add,PH,PH-41,Mimaropa,,Calapan,121.18,13.412,Wikidata only,Calapan,Puerto Princesa; Calapan; Mamburao; Romblon
+add,PH,PH-10,Northern Mindanao,,Cagayan de Oro,124.647,8.482,Wikidata only,Cagayan de Oro,Cagayan de Oro; Iligan; Malaybalay; Oroquieta
+add,PH,PH-12,Soccsksargen,,Koronadal,124.847,6.503,Wikidata only,Koronadal,General Santos; Kidapawan; Isulan; Alabel
+add,PH,PH-06,Western Visayas,,Iloilo,122.564,10.697,Wikidata only,Iloilo City,Iloilo; Roxas City; Kalibo
+add,PH,PH-09,Zamboanga Peninsula,,Pagadian,123.437,7.826,Wikidata only,Pagadian,Zamboanga City; Pagadian; Dipolog; Ipil
+add,PK,PK-JK,Azad Jammu and Kashmir,,Muzaffarābād,73.471,34.37,Wikidata only,Muzaffarabad,
+add,PS,PS-BTH,Bethlehem,,Bethlehem,35.204,31.705,Wikidata only,Bethlehem,
+add,PS,PS-DEB,Deir al-Balah,,Dayr al Balaḩ,34.349,31.418,Wikidata only,Deir al-Balah,
+add,PS,PS-HBN,Hebron,,Hebron,35.094,31.529,Wikidata only,Hebron,
+add,PS,PS-JEN,Jenin,,Janīn,35.301,32.459,Wikidata only,Jenin,
+add,PS,PS-JRH,Jericho,,Jericho,35.45,31.867,Wikidata only,Jericho,
+add,PS,PS-JEM,Jerusalem,,Old City,35.234,31.777,Wikidata only,Jerusalem,
+add,PS,PS-KYS,Khan Yunis,,Khān Yūnis,34.306,31.34,Wikidata only,Khan Yunis,
+add,PS,PS-NBS,Nablus,,Nablus,35.254,32.221,Wikidata only,Nablus,
+add,PS,PS-QQA,Qalqilya,,Qalqīlyah,34.971,32.19,Wikidata only,Qalqilya,
+add,PS,PS-RFH,Rafah,,Rafaḩ,34.244,31.297,Wikidata only,Rafah,
+add,PS,PS-TBS,Tubas,,Ţūbās,35.37,32.321,Wikidata only,Tubas,
+add,PS,PS-TKM,Tulkarm,,Ţūlkarm,35.027,32.312,Wikidata only,Tulkarm,
+add,PY,PY-15,Presidente Hayes,,Villa Hayes,-57.524,-25.093,Wikidata and SimpleMaps agree,Villa Hayes,Villa Hayes
+add,QA,QA-KH,Al Khor,,Al Khawr,51.506,25.684,Wikidata and SimpleMaps agree,Al Khor,Al Khawr
+add,QA,QA-RA,Al Rayyan,,Ar Rayyān,51.424,25.292,Wikidata and SimpleMaps agree,Ar Rayyan,Ar Rayyān
+add,QA,QA-WA,Al Wakrah,,Al Wakrah,51.603,25.172,SimpleMaps only,,Al Wakrah
+add,QA,QA-US,Umm Salal,,Umm Şalāl Muḩammad,51.406,25.415,Wikidata and SimpleMaps agree,Umm Salal Mohammed,Umm Şalāl ‘Alī
+add,RS,RS-14,Bor,,Bor,22.096,44.075,Wikidata only,Bor,Negotin; Bor; Majdanpek
+add,RS,RS-11,Braničevo,,Požarevac,21.188,44.621,Wikidata only,Požarevac,Požarevac; Golubac
+add,RS,RS-02,Central Banat,,Zrenjanin,20.382,45.384,Wikidata only,Zrenjanin,Zrenjanin; Žitište; Sečanj; Nova Crnja
+add,RS,RS-23,Jablanica,,Leskovac,21.946,42.998,Wikidata and SimpleMaps agree,Leskovac,Leskovac
+add,RS,RS-09,Kolubara,,Valjevo,19.898,44.275,Wikidata only,Valjevo,Valjevo; Osečina; Ljig
+add,RS,RS-08,Mačva,,Šabac,19.69,44.747,Wikidata only,Šabac,Šabac; Krupanj; Vladimirci; Bogatić; Ljubovija
+add,RS,RS-17,Moravica,,Čačak,20.35,43.891,Wikidata only,Čačak,Čačak; Gornji Milanovac
+add,RS,RS-20,Nišava,,Niš,21.903,43.325,Wikidata and SimpleMaps agree,Niš,Niš
+add,RS,RS-03,North Banat,,Kikinda,20.465,45.83,Wikidata only,Kikinda,Kikinda; Senta; Kanjiža; Novi Kneževac; Čoka
+add,RS,RS-01,North Bačka,,Subotica,19.667,46.1,Wikidata only,Subotica,Subotica; Bačka Topola
+add,RS,RS-22,Pirot,,Pirot,22.586,43.153,Wikidata and SimpleMaps agree,Pirot,Pirot
+add,RS,RS-10,Podunavlje,,Smederevo,20.928,44.664,Wikidata only,Smederevo,Smederevo; Smederevska Palanka
+add,RS,RS-13,Pomoravlje,,Jagodina,21.261,43.977,Wikidata only,Jagodina,Paraćin; Jagodina; Ćuprija
+add,RS,RS-24,Pčinja,,Vranje,21.9,42.551,Wikidata and SimpleMaps agree,Vranje,Vranje
+add,RS,RS-19,Rasina,,Kruševac,21.334,43.58,Wikidata only,Kruševac,Kruševac; Trstenik
+add,RS,RS-18,Raška,,Kraljevo,20.689,43.726,Wikidata only,Kraljevo,Kraljevo; Novi Pazar; Vrnjačka Banja
+add,RS,RS-04,South Banat,,Pančevo,20.642,44.872,Wikidata only,Pančevo,Pančevo; Kovin; Vršac; Bela Crkva; Kovačica; Opovo; Plandište; Alibunar
+add,RS,RS-07,Srem,,Sremska Mitrovica,19.612,44.976,Wikidata only,Sremska Mitrovica,Sremska Mitrovica; Stara Pazova; Ruma; Inđija; Pećinci; Irig
+add,RS,RS-21,Toplica,,Prokuplje,21.588,43.234,Wikidata and SimpleMaps agree,Prokuplje,Prokuplje
+add,RS,RS-05,West Bačka,,Sombor,19.112,45.774,Wikidata only,Sombor,Sombor; Apatin
+add,RS,RS-15,Zaječar,,Zaječar,22.264,43.904,Wikidata and SimpleMaps agree,Zaječar,Zaječar
+add,RS,RS-16,Zlatibor,,Užice,19.849,43.859,Wikidata only,Užice,Užice; Bajina Bašta; Arilje; Čajetina
+add,RS,RS-12,Šumadija,,Kragujevac,20.917,44.017,Wikidata only,Kragujevac,Kragujevac; Aranđelovac; Lapovo
+add,RU,RU-LEN,Leningrad Oblast,,Gatchina,30.128,59.576,Wikidata and SimpleMaps agree,Gatchina,Gatchina
+add,RU,RU-MOS,Moscow Oblast,,Krasnogorsk,37.33,55.82,Wikidata only,Krasnogorsk,
+add,SK,SK-NI,Nitra,,Nitra,18.085,48.308,Wikidata and SimpleMaps agree,Nitra,Nitra
+add,SK,SK-TC,Trenčín,,Trenčín,18.044,48.895,Wikidata and SimpleMaps agree,Trenčín,Trenčín
+add,SM,SM-01,Acquaviva,,Acquaviva,12.419,43.946,SimpleMaps only,,Acquaviva
+add,SM,SM-06,Borgo Maggiore,,Borgo Maggiore,12.447,43.942,SimpleMaps only,,Borgo Maggiore
+add,SM,SM-03,Domagnano,,Domagnano,12.468,43.95,SimpleMaps only,,Domagnano
+add,SM,SM-04,Faetano,,Faetano,12.498,43.928,SimpleMaps only,,Faetano
+add,SM,SM-09,Serravalle,,Serravalle,12.482,43.969,SimpleMaps only,,Serravalle
+add,SN,SN-KA,Kaffrine,,Kaffrine,-15.551,14.106,Wikidata and SimpleMaps agree,Kaffrine,Kaffrine
+add,SN,SN-KE,Kédougou,,Kédougou,-12.181,12.556,Wikidata and SimpleMaps agree,Kédougou,Kédougou
+add,SN,SN-MT,Matam,,Matam,-13.255,15.656,Wikidata and SimpleMaps agree,Matam,Matam
+add,SN,SN-SE,Sédhiou,,Sédhiou,-15.557,12.708,Wikidata and SimpleMaps agree,Sédhiou,Sédhiou
+add,TH,TH-37,Amnat Charoen,,Amnat Charoen,104.629,15.859,Wikidata and SimpleMaps agree,Amnat Charoen,Amnat Charoen
+add,TH,TH-49,Mukdahan,,Mukdahan,104.724,16.545,Wikidata and SimpleMaps agree,Mukdahan,Mukdahan
+add,TH,TH-39,Nong Bua Lamphu,,Nong Bua Lamphu,102.441,17.204,Wikidata and SimpleMaps agree,Nong Bua Lam Phu,Nong Bua Lamphu
+add,TH,TH-27,Sa Kaeo,,Sa Kaeo,102.072,13.814,Wikidata and SimpleMaps agree,Sa Kaeo,Sa Kaeo
+add,TN,TN-13,Ben Arous,,Ben Arous,10.222,36.755,Wikidata and SimpleMaps agree,Ben Arous,Ben Arous
+add,TN,TN-14,Manouba,,Manouba,10.096,36.81,Wikidata and SimpleMaps agree,Manouba,Manouba
+add,TN,TN-61,Sfax,,Sfax,10.76,34.741,Wikidata and SimpleMaps agree,Sfax,Sfax
+add,TR,TR-68,Aksaray,,Aksaray,34.025,38.373,Wikidata and SimpleMaps agree,Aksaray,Aksaray
+add,TR,TR-75,Ardahan,,Ardahan,42.702,41.109,Wikidata and SimpleMaps agree,Ardahan,Ardahan
+add,TR,TR-74,Bartın,,Bartın,32.338,41.636,Wikidata and SimpleMaps agree,Bartın,Bartın
+add,TR,TR-69,Bayburt,,Bayburt,40.223,40.256,Wikidata and SimpleMaps agree,Bayburt,Bayburt
+add,TR,TR-81,Düzce,,Düzce,31.164,40.839,Wikidata and SimpleMaps agree,Düzce,Düzce
+add,TR,TR-76,Iğdır,,Iğdır,44.045,39.924,Wikidata and SimpleMaps agree,Iğdır,Iğdır
+add,TR,TR-78,Karabük,,Karabük,32.628,41.205,Wikidata and SimpleMaps agree,Karabük,Karabük
+add,TR,TR-71,Kırıkkale,,Kırıkkale,33.506,39.845,Wikidata and SimpleMaps agree,Kırıkkale,Kırıkkale
+add,TR,TR-80,Osmaniye,,Osmaniye,36.248,37.074,Wikidata and SimpleMaps agree,Osmaniye,Osmaniye
+add,TR,TR-77,Yalova,,Yalova,29.277,40.655,Wikidata and SimpleMaps agree,Yalova,Yalova
+add,TR,TR-73,Şırnak,,Şırnak,42.454,37.514,Wikidata and SimpleMaps agree,Şırnak,Şırnak
+add,TW,TW-KIN,Kinmen County,,Jincheng,118.317,24.434,Wikidata and SimpleMaps agree,Jincheng Township,Jincheng
+add,TZ,TZ-03,Dodoma,,Dodoma,35.739,-6.172,Wikidata only,Dodoma,
+add,TZ,TZ-27,Geita,,Geita,32.233,-2.872,Wikidata and SimpleMaps agree,Geita,Geita
+add,TZ,TZ-28,Katavi,,Mpanda,31.07,-6.344,Wikidata and SimpleMaps agree,Mpanda,Mpanda
+add,TZ,TZ-29,Njombe,,Njombe,34.772,-9.349,Wikidata and SimpleMaps agree,Njombe,Njombe
+add,TZ,TZ-30,Simiyu,,Bariadi,33.983,-2.8,Wikidata and SimpleMaps agree,Bariadi,Bariadi
+add,TZ,TZ-31,Songwe,,Vwawa,32.935,-9.108,Wikidata and SimpleMaps agree,Vwawa,Vwawa
+add,VI,US-VI,U.S. Virgin Islands,,Charlotte Amalie,-64.931,18.342,Wikidata only,Charlotte Amalie,
+add,VN,VN-71,Điện Biên,,Dien Bien Phu,103.023,21.386,Wikidata and SimpleMaps agree,Điện Biên Phủ,Điện Biên Phủ
+fix,AL,AL-05,Gjirokastër,Tepelenë,Gjirokastër,20.139,40.076,Wikidata and SimpleMaps agree,Gjirokastër,Gjirokastër
+fix,AL,AL-06,Korçë,Ersekë,Korçë,20.781,40.619,Wikidata and SimpleMaps agree,Korçë,Korçë
+fix,BD,BD-H,Mymensingh,Jamālpur,Mymensingh,90.406,24.756,Wikidata and SimpleMaps agree,Mymensingh,Mymensingh
+fix,CA,CA-ON,Ontario,Ottawa,Toronto,-79.416,43.7,Wikidata and SimpleMaps agree,Toronto,Toronto
+fix,DK,DK-84,Capital Region (Hovedstaden),København,Hillerød,12.301,55.928,Wikidata and SimpleMaps agree,Hillerød,Hillerød
+fix,FR,FR-NOR,Normandie,Caen,Rouen,1.099,49.443,Wikidata and SimpleMaps agree,Rouen,Rouen
+fix,GE,GE-SK,Shida Kartli,Ts’khinvali,Gori,44.116,41.984,Wikidata and SimpleMaps agree,Gori,Gori
+fix,GH,GH-TV,Volta,Lomé,Ho,0.471,6.601,Wikidata and SimpleMaps agree,Ho,Ho
+fix,GR,GR-H,Central Greece,Chalkída,Lamía,22.433,38.9,Wikidata and SimpleMaps agree,Lamia,Lamía
+fix,GR,GR-A,East Macedonia and Thrace,Xánthi,Komotiní,25.405,41.119,Wikidata and SimpleMaps agree,Komotini,Komotiní
+fix,GR,GR-J,Peloponnese,Kalamata,Trípoli,22.379,37.509,Wikidata and SimpleMaps agree,Tripoli,Trípoli
+fix,GR,GR-L,South Aegean,Ródos,Ermoúpolis,24.943,37.445,Wikidata and SimpleMaps agree,Ermoupolis,Ermoúpoli
+fix,IQ,IQ-SD,Saladin,Sāmarrā’,Tikrīt,43.679,34.616,Wikidata and SimpleMaps agree,Tikrit,Tikrīt
+fix,KH,KH-16,Ratanakiri,Lumphat,Banlung,106.987,13.739,Wikidata and SimpleMaps agree,Banlung,Banlung
+fix,LK,LK-6,North Western,Puttalan,Kurunegala,80.368,7.484,Wikidata and SimpleMaps agree,Kurunegala,Kurunegala
+fix,NG,NG-YO,Yobe,Gashua,Damaturu,11.961,11.747,Wikidata and SimpleMaps agree,Damaturu,Damaturu
+fix,NO,NO-42,Agder,Kristiansand,Arendal,8.773,58.462,Wikidata and SimpleMaps agree,Arendal,Arendal
+fix,NO,NO-34,Innlandet,Lillehammer,Hamar,11.068,60.795,Wikidata and SimpleMaps agree,Hamar,Hamar
+fix,NP,NP-P3,Bagmati,Kathmandu,Hetauda,85.032,27.428,Wikidata and SimpleMaps agree,Hetauda,Heṭauḍā
+fix,NZ,NZ-BOP,Bay of Plenty,Tauranga,Whakatane,176.985,-37.959,Wikidata and SimpleMaps agree,Whakatāne,Whakatane
+fix,NZ,NZ-MWT,Manawatū-Whanganui,Wanganui,Palmerston North,175.611,-40.356,Wikidata and SimpleMaps agree,Palmerston North,Palmerston North
+fix,RO,RO-GL,Galați,Cahul,Galaţi,28.05,45.437,Wikidata and SimpleMaps agree,Galați,Galaţi
+fix,RU,RU-KAM,Kamchatka Krai,Palana,Petropavlovsk-Kamchatsky,158.651,53.044,Wikidata and SimpleMaps agree,Petropavlovsk-Kamchatsky,Petropavlovsk-Kamchatskiy
+fix,RW,RW-02,Eastern,Kibungo,Rwamagana,30.435,-1.949,Wikidata and SimpleMaps agree,Rwamagana,Rwamagana
+fix,RW,RW-04,Western,Gisenyi,Kibuye,29.348,-2.06,Wikidata and SimpleMaps agree,Kibuye,Kibuye

@@ -1,0 +1,23 @@
+ISO 3166-2,Region,Decision,Capital (GeoNames town),Why,Source
+AR-B,Buenos Aires,set,La Plata,"Viedma is Río Negro's capital; La Plata is the province's",Wikidata Q44754 / SimpleMaps
+IE-MH,Meath,set,Navan,"County council seat (Trim is the historic county town)",Wikidata; Meath County Council
+KR-46,South Jeolla,set,Muan,"Provincial government moved from Gwangju to Namak, Muan County, in 2005",Wikidata
+NO-31,Østfold,set,Sarpsborg,"Seat of Østfold county since the 2024 split from Viken",Wikidata
+NP-P2,Madhesh,set,Janakpur,"Declared the permanent provincial capital",Wikidata / SimpleMaps
+VN-02,Lào Cai,set,Yên Bái,"2025 merger of Lào Cai and Yên Bái: centre in present-day Yên Bái",Government of Viet Nam news portal (baochinhphu.vn)
+VN-07,Tuyên Quang,set,Tuyên Quang,"2025 merger of Tuyên Quang and Hà Giang: centre in Tuyên Quang city",baochinhphu.vn
+VN-25,Quảng Trị,keep,,"2025 merger of Quảng Bình and Quảng Trị: centre in Đồng Hới, as we have",baochinhphu.vn
+VN-29,Quảng Ngãi,set,Quảng Ngãi,"2025 merger of Kon Tum and Quảng Ngãi: centre in Quảng Ngãi city",baochinhphu.vn
+VN-30,Gia Lai,set,Qui Nhon,"2025 merger of Gia Lai and Bình Định: centre in Quy Nhơn",baochinhphu.vn
+VN-44,An Giang,set,Rạch Giá,"2025 merger of An Giang and Kiên Giang: centre in Rạch Giá",baochinhphu.vn
+VN-45,Đồng Tháp,keep,,"2025 merger of Tiền Giang and Đồng Tháp: centre in Mỹ Tho, as we have",baochinhphu.vn
+VN-49,Vĩnh Long,set,Vĩnh Long,"2025 merger of Bến Tre, Vĩnh Long and Trà Vinh: centre in Vĩnh Long city",baochinhphu.vn
+VN-59,Cà Mau,set,Cà Mau,"2025 merger of Bạc Liêu and Cà Mau: centre in Cà Mau city",baochinhphu.vn
+VN-66,Hưng Yên,set,Hưng Yên,"2025 merger of Thái Bình and Hưng Yên: centre in Hưng Yên city",baochinhphu.vn
+VN-68,Phú Thọ,set,Việt Trì,"2025 merger of Vĩnh Phúc, Phú Thọ and Hòa Bình: centre in Việt Trì",baochinhphu.vn
+PL-08,Lubusz,keep,,"Two seats: governor in Gorzów Wielkopolski, regional assembly in Zielona Góra; we keep Zielona Góra",
+BA-SRP,Republika Srpska,keep,,"Sarajevo is the de jure capital, Banja Luka the de facto seat; we keep Banja Luka",
+UA-14,Donetsk,keep,,"Kramatorsk is the oblast's wartime administrative centre; we keep Donetsk, the official capital",
+PT-20,Azores,keep,,"Three seats; Ponta Delgada holds the regional presidency",
+PS-JEM,Jerusalem,none,,"Our GeoNames match is 'Old City'; left empty rather than pick a contested seat",
+NP-P5,Lumbini,review,,"Capital moved to Deukhuri (Dang); that town is not in our town list. Nepalganj is wrong; a person should pick a stand-in",
