@@ -481,7 +481,7 @@
       return {top: 0, bottom: 0, left: 0, right: Math.round(2 * Math.min(CARD_W / 2, Math.max(0, wrap.clientWidth / 2 - R0 * 0.7)))};
     };
     const syncPad = (ms) => {
-      const p = wantPad(); if (Math.abs(p.right - padNow.right) + Math.abs(p.bottom - padNow.bottom) + Math.abs(p.left - padNow.left) < 1) return; padNow = p; // left: the side panel can fold (desktop/sidebar.js)
+      const p = wantPad(); if (Math.abs(p.right - padNow.right) + Math.abs(p.bottom - padNow.bottom) + Math.abs(p.left - padNow.left) < 1) return; padNow = p; // left: the Key Card and the page around the map can change
       if (ms <= 0 || reduceMotion()) map.setPadding(p); else map.easeTo({padding: p, duration: ms});
     };
     const kFor = (area) => (area < 0.0004 ? 4.8 : area < 0.002 ? 3.4 : area < 0.008 ? 2.3 : area < 0.03 ? 1.8 : area < 0.1 ? 1.4 : 1.1);

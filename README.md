@@ -12,11 +12,11 @@ Live site: [letmeguess-it.github.io/Geoguessr](https://letmeguess-it.github.io/G
 - **Real photos:** open a country and the Key Card's Photos tab (next to Routes) has a sub-tab per clue (plates, bollards, poles, Google car, houses, road lines, chevrons, full guides) linking straight to the real photos on Plonk It, Geometas and GeoCoach (133 countries).
 - **Decode search:** type what you read on a sign and the matching countries, regions and towns light up. Pick a town or any place name (even a bridge or a hamlet, from OpenStreetMap) and the map flies to that exact spot with a red pin.
 - **Study, Practice, Look-alikes:** a 10-step learning path, a clue quiz, and 99 confusable pairs.
-- **3D view:** the sidebar's 3D view switch tilts the map as you zoom in and raises mountains and buildings.
+- **3D view:** the map's 3D button tilts the map as you zoom in and raises mountains and buildings.
 - **Compare and share:** two countries side by side; every view has its own link.
 
 ## Known gaps
-- **Google sign-in is a placeholder.** The "Sign in with Google" button (bottom of the sidebar, above GeoGuessr) is there so you can later track your Practice and Study progress across devices, but there is no real sign-in yet. Until then, progress is saved in your browser only and is lost if site data is cleared.
+- **Google sign-in is a placeholder.** The Google sign-in button (the G at the right of the top bar on desktop, in the tab row on phones) is there so you can later track your Practice and Study progress across devices, but there is no real sign-in yet. Until then, progress is saved in your browser only and is lost if site data is cleared.
 - **The street map and the place search need the internet.** Offline, the globe still shows the countries, regions and land colours, and the search still finds the 71,000 towns on our list.
 - More gaps and ideas, including the Room for improvement list, are in the [project notes](docs/notes.md).
 

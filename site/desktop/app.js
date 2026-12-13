@@ -213,7 +213,7 @@ const TAB_ICON = { // small line icons for the sidebar
   practice: ic('<path d="M10 3v2M10 15v2M3 10h2M15 10h2"/><circle cx="10" cy="10" r="4.5"/><circle cx="10" cy="10" r="1.3"/>')};
 function buildChrome() {
   const nR = C.filter((c) => sideOf(c) === 'R').length, nL = C.length - nR;
-  $('#tabs').innerHTML = VIEWS.map(([id, l]) => `<button class="tab" role="tab" data-v="${id}" aria-selected="false">${TAB_ICON[id] || ''}<span>${l}</span></button>`
+  $('#tabs').innerHTML = VIEWS.map(([id, l]) => `<button class="tab" role="tab" data-v="${id}" aria-selected="false" title="${esc(l)}">${TAB_ICON[id] || ''}<span>${l}</span></button>`
     + (id === 'table' ? `<a class="tab tab-link" href="${REPO_URL}" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="GitHub (opens in a new tab)">${TAB_ICON.code}<span>GitHub</span><span class="ext" aria-hidden="true">↗</span></a>` : '')).join('');
   const on3d = (() => { try { return localStorage.getItem('geo.3d.v1') === '1'; } catch (e) { return false; } })();
   $('#t3d').innerHTML = `${ic('<path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2"/>')}<span>3D view</span><span class="sw" aria-hidden="true"></span>`;
@@ -314,13 +314,12 @@ function resetAll() {
   if (searchSet) searchSet(''); S.hl = S.hw = S.why = S.hp = null; S.hlq = '';
   if (S.sel) select(null); else refresh();
 }
-// liquid glass: with a country open on the globe (desktop), the map fills the page behind the sidebar and the Key Card
+// liquid glass: with a country open on the globe (desktop), the map fills the page below the top bar, behind the Key Card
 const immersive = () => document.querySelector('.body').classList.contains('immersive');
 function syncImmersive() { document.querySelector('.body').classList.toggle('immersive', !!S.sel && S.view === 'globe' && !S.landing && !S.cmp && !isMobile()); }
 function freeSpace() { // the part of the map not under a panel, in map pixels: {l, r} insets from the left and right
   if (!S.sel) return {l: 0, r: 0};
-  if (immersive()) { const R = document.documentElement.classList, away = R.contains('side-closed') || getComputedStyle($('.side')).visibility === 'hidden' || R.contains('side-open'); // folded, or open over the map (desktop/sidebar.js)
-    return {l: away ? 12 : Math.max(0, Math.round($('.side').getBoundingClientRect().right)) + 12, r: $('#card').offsetWidth + 22}; }
+  if (immersive()) return {l: 12, r: $('#card').offsetWidth + 22}; // the views bar is across the top, so nothing covers the map's left side
   return {l: 0, r: isMobile() ? 0 : $('#card').offsetWidth + 16};
 }
 window.addEventListener('resize', () => { const was = immersive(); syncImmersive(); if (was !== immersive() && VIEW && VIEW.update) VIEW.update(); });
@@ -1943,7 +1942,7 @@ function paintLanding() {
       <button class="btn" data-l="random">Random country</button>
       <button class="btn" data-l="pair">Random look-alike pair ⇄</button>
     </div>
-    <p class="land-foot">Progress stays in this browser. The title “World Meta Explorer” (shown on the whole-globe view) brings you back here.</p>
+    <p class="land-foot">Progress stays in this browser. The title “World Meta Explorer” at the top brings you back here.</p>
   </div>`;
 }
 $('#land').addEventListener('click', (e) => {
@@ -2020,8 +2019,10 @@ function wirePhotos(el) { // sub-tabs inside the Photos tab
 /* ---------- phones: one row of tabs that slides sideways (views, then Sign in, GeoGuessr and About), search and filter below ---------- */
 const PHONE = window.LAYOUT ? window.LAYOUT.phone : window.matchMedia('(max-width: 760px)'); // the mobile layout (shared/engine/layout.js)
 function placeChrome() {
-  const side = $('.side'), nav = $('#tabs'), extra = [$('.sgn'), $('#info')];
+  const side = $('.side'), nav = $('#tabs'), extra = [$('.sgn'), $('#info')], ttl = $('#ttl');
   let slide = $('#mslide');
+  // the title: first item of the desktop top bar; on phones it goes back above the view (where the phone styles hide it)
+  if (ttl) { if (PHONE.matches) { if (ttl.parentNode !== $('#stage')) $('#stage').prepend(ttl); } else if (ttl.parentNode !== side) side.prepend(ttl); }
   if (PHONE.matches) {
     if (!slide) { slide = document.createElement('div'); slide.className = 'mslide'; slide.id = 'mslide'; side.prepend(slide); }
     slide.append(nav, $('#t3d'), ...extra);
@@ -2044,7 +2045,7 @@ placeChrome();
 if (PHONE.addEventListener) PHONE.addEventListener('change', () => { placeChrome(); syncImmersive(); if (VIEW && VIEW.update) VIEW.update(); showActiveTab(); });
 // mobile/keycard.js (mobile layout): the Key Card sheet changed height, or was swiped to the next / previous country
 document.addEventListener('geo-card-snap', () => { if (VIEW && VIEW.update) VIEW.update(); });
-document.addEventListener('geo-relayout', () => { syncImmersive(); if (VIEW && VIEW.update) VIEW.update(); }); // the side panel was folded or unfolded (desktop/sidebar.js)
+document.addEventListener('geo-relayout', () => { syncImmersive(); if (VIEW && VIEW.update) VIEW.update(); }); // the page around the map changed size
 document.addEventListener('geo-card-step', (e) => { if (!S.sel || S.cmp) return; const i = C.indexOf(BY.get(S.sel)); select(C[(i + (e.detail > 0 ? 1 : -1) + C.length) % C.length].n); });
 mountSearch();
 setTimeout(() => { // the route schematics (Key Card, Routes tab) are not needed for the first picture

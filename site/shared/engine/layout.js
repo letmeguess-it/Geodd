@@ -15,7 +15,7 @@
   }
   var cur = stored() || auto();
   root.setAttribute('data-ui', cur);
-  var touch = function () { if (mm('(pointer: coarse)')) root.setAttribute('data-touch', ''); else root.removeAttribute('data-touch'); }; // phones and tablets (mobile/sidebar.js)
+  var touch = function () { if (mm('(pointer: coarse)')) root.setAttribute('data-touch', ''); else root.removeAttribute('data-touch'); }; // phones and tablets
   touch();
   function update() {
     touch();

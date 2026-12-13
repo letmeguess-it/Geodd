@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="shared/engine/layout.js?v=2026-12-09c"></script><!-- picks desktop or mobile before the first paint -->
+<script src="shared/engine/layout.js?v=2026-12-13a"></script><!-- picks desktop or mobile before the first paint -->
 <link rel="stylesheet" href="mobile/mobile.css?v=2026-12-10d"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
 <title>World Meta Explorer</title>
 <link rel="stylesheet" href="shared/vendor/maplibre-gl.css?v=6.21.0">
@@ -637,20 +637,17 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 /* ---------- liquid glass: a country open on the globe (desktop) ----------
    The map fills the whole page; the sidebar, the Key Card and the title float over it as frosted glass,
    about 10% see-through over a heavy blur, so the map shows behind them without disturbing what they say. */
-.card,.body.immersive .side,.body.immersive .ttl .home{
+.card,.body.immersive .ttl .home{
   background:color-mix(in srgb,var(--surface) var(--glass-a),transparent);
   -webkit-backdrop-filter:blur(30px) saturate(175%);backdrop-filter:blur(30px) saturate(175%);
   border:1px solid var(--glass-edge);
   box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);
 }
 .kc-h{background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.body.immersive .side{position:absolute;top:10px;left:10px;bottom:10px;border-radius:18px;animation:glassIn .28s ease}
 .body.immersive .stage.on-globe #view{top:0}
-.body.immersive .stage.on-globe .ttl{top:10px;height:46px;left:274px;right:382px} /* centred between the glass sidebar (274px) and the Key Card (372px + 10px) */
 .body.immersive .ttl .home{border-radius:999px;padding:7px 16px 6px}
 .body.immersive .card{top:10px;right:10px;max-height:calc(100% - 20px);border-radius:18px}
-@keyframes glassIn{from{opacity:.6;transform:translateX(-6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-transparency: reduce){.card,.body.immersive .side,.body.immersive .ttl .home{--glass-a:100%}}
+@media (prefers-reduced-transparency: reduce){.card,.body.immersive .ttl .home{--glass-a:100%}}
 /* zoom slider beside the + and − buttons */
 .gctl{align-items:center}
 .gzs{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 12px;border-radius:999px;cursor:pointer;
@@ -664,7 +661,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .gzs input[type=range]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
 .gzs output{min-width:34px;text-align:right;font-size:.74rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2)}
 .gctl{transition:left .25s ease}
-.body.immersive .gctl{left:286px;bottom:12px} /* clear of the glass sidebar */
+.body.immersive .gctl{bottom:12px}
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .gzs input[type=range]{width:96px}:where(html[data-ui="mobile"]) .gctl{bottom:44px}:where(html[data-ui="mobile"]) .gmsg{bottom:88px} /* above the map's credit line */
 /* sidebar: the 3D view switch, under the views */
 .t3d{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:8px 10px;margin-top:2px;border-radius:9px;cursor:pointer;color:var(--text-2);font:inherit;font-weight:500;font-size:.92rem;text-align:left}
@@ -786,31 +783,34 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 @media (max-width: 430px){ :where(html[data-ui="mobile"]) .dchip{padding:4px 8px} :where(html[data-ui="mobile"]) .slab{display:none} }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 
-/* side panel (search, filter, views) can be folded away in the desktop layout: the « handle on its edge closes it, the ☰ button
-   over the map opens it, remembered in localStorage geo.side.v1 (desktop/sidebar.js). On a short touch screen (a phone turned
-   sideways) it starts folded and opens over the map instead. Map buttons and the title move left while it is folded. */
-.side-tg,.side-x{display:none}
-html[data-ui="desktop"] .side-x{display:flex;align-items:center;justify-content:center;position:absolute;top:16px;right:-13px;z-index:3;width:26px;height:26px;padding:0;border:1px solid var(--line-2);border-radius:50%;background:var(--pop);color:var(--text-2);box-shadow:var(--shadow);cursor:pointer}
-html[data-ui="desktop"] .side-x:hover{color:var(--text)}
-html[data-ui="desktop"] .side-x svg,html[data-ui="desktop"] .side-tg svg{width:16px;height:16px}
-html[data-ui="desktop"] .side-tg{align-items:center;justify-content:center;position:absolute;top:10px;left:10px;z-index:45;width:42px;height:42px;padding:0;border:1px solid var(--line-2);border-radius:12px;background:var(--pop);color:inherit;box-shadow:var(--shadow);cursor:pointer}
-html[data-ui="desktop"] .side-tg svg{width:20px;height:20px}
-html[data-ui="desktop"] .side-x:focus-visible,html[data-ui="desktop"] .side-tg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-html[data-ui="desktop"].side-closed .side{display:none}
-html[data-ui="desktop"].side-closed .side-tg{display:flex}
-html[data-ui="desktop"].side-closed .immersive .gctl{left:12px}
-html[data-ui="desktop"].side-closed .immersive .stage.on-globe .ttl{left:64px}
-html[data-ui="desktop"].side-closed #view:not(.fill){padding-top:58px} /* Study, Table…: start below the ☰ button */
-@media (max-height: 500px){
-  html[data-ui="desktop"][data-touch] .side{position:absolute;top:8px;left:8px;bottom:8px;border-radius:18px;transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;overflow-y:auto;box-shadow:var(--shadow);animation:none}
-  html[data-ui="desktop"][data-touch].side-open .side{transform:none;visibility:visible;transition:transform .22s ease}
-  html[data-ui="desktop"][data-touch] .side-tg{display:flex}
-  html[data-ui="desktop"][data-touch] .side-x{right:8px;top:auto;bottom:8px}
-  html[data-ui="desktop"][data-touch] #view:not(.fill){padding-top:58px}
-  html[data-ui="desktop"][data-touch] .immersive .gctl{left:12px}
-  html[data-ui="desktop"][data-touch] .immersive .stage.on-globe .ttl{left:64px}
-}
-@media (max-height: 500px) and (prefers-reduced-motion: reduce){html[data-ui="desktop"][data-touch] .side{transition:none}}
+/* desktop: the side panel is one row across the top (2026-12-13), so the views get the full width. Left to right: the title
+   (home), search, the driving-side switch, the views as icons (names in their tooltips and for screen readers), then Sign in and
+   About as icons whose panels drop down. app.js (placeChrome) moves the title into the bar; phones keep their own layout above */
+html[data-ui="desktop"] .body{flex-direction:column}
+html[data-ui="desktop"] .side{width:auto;height:52px;flex-direction:row;align-items:center;gap:12px;padding:0 12px;border-right:0;border-bottom:1px solid var(--line)}
+html[data-ui="desktop"] .side>.ttl{position:static;display:flex;height:auto;margin:0;font-size:1.05rem;flex:none;opacity:1;visibility:visible;pointer-events:auto;white-space:nowrap}
+html[data-ui="desktop"] .side>.ttl .hico{display:block;width:22px;height:22px}
+html[data-ui="desktop"] .side>.ttl .home{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 6px;border-radius:8px} /* no glass pill in the bar, also with a country open */
+html[data-ui="desktop"] .sbar{position:relative;flex:1 1 260px;max-width:440px;min-width:160px}
+html[data-ui="desktop"] .sres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--pop);border:1px solid var(--line-2);border-radius:10px;padding:5px 8px;box-shadow:var(--shadow);z-index:31}
+html[data-ui="desktop"] .sbar:has(.sug:not([hidden])) .sres{display:none} /* the suggestions list takes that spot while open */
+html[data-ui="desktop"] .sug{left:0;top:calc(100% + 6px);width:min(520px,calc(100vw - 24px))}
+html[data-ui="desktop"] .fgrp{flex:none;padding:0;gap:6px}
+html[data-ui="desktop"] .dchips{flex:none}
+html[data-ui="desktop"] .dchip{flex:none;padding:3px 9px}
+html[data-ui="desktop"] .tabs{flex-direction:row;gap:2px;flex:none}
+html[data-ui="desktop"] .tab{padding:0;width:38px;height:38px;justify-content:center;gap:0}
+html[data-ui="desktop"] .tab>span,html[data-ui="desktop"] .sgn-t,html[data-ui="desktop"] .abt-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* hidden on screen, still read out */
+html[data-ui="desktop"] .tab svg,html[data-ui="desktop"] .tab[aria-selected="true"] svg{width:30px;height:30px;padding:5px;border-radius:9px} /* the view icons are the labels now: a size up */
+html[data-ui="desktop"] .tab[aria-selected="true"]::before{left:9px;right:9px;top:auto;bottom:-7px;width:auto;height:3px;border-radius:3px 3px 0 0}
+html[data-ui="desktop"] .sgn{margin:0 0 0 auto;position:relative;flex:none}
+html[data-ui="desktop"] .sgn-b{width:36px;height:36px;padding:0;border-radius:50%;gap:0}
+html[data-ui="desktop"] .sgn-pop{left:auto;right:0;top:calc(100% + 8px);bottom:auto}
+html[data-ui="desktop"] .abt{flex:none;padding:4px;position:relative}
+html[data-ui="desktop"] .about{left:auto;right:8px;top:calc(100% + 6px);bottom:auto;max-height:min(70vh,640px);overflow:auto;z-index:70}
+html[data-ui="desktop"] .side{position:relative} /* the About panel hangs from the bar */
+html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the globe: the title is in the bar */
+@media (max-width: 1100px){ html[data-ui="desktop"] .side>.ttl .home>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} } /* narrow: the globe icon alone */
 </style>
 </head>
 <body>
@@ -825,7 +825,7 @@ html[data-ui="desktop"].side-closed #view:not(.fill){padding-top:58px} /* Study,
     <div class="sres" id="sres" aria-live="polite" hidden></div>
     </div>
     <div class="fgrp" id="fgrp" title="Filter the globe and lists by driving side"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg><b id="drive-l" class="fsr">Filter by driving side</b><div class="dchips" id="drive" role="group" aria-labelledby="drive-l"></div><button class="fclr" id="fclr" type="button" aria-label="Clear the driving-side filter" title="Clear the filter" hidden>✕</button></div>
-    <nav class="tabs" role="tablist" aria-label="Views" aria-orientation="vertical" id="tabs"></nav>
+    <nav class="tabs" role="tablist" aria-label="Views" aria-orientation="horizontal" id="tabs"></nav>
     <button class="t3d" id="t3d" type="button" aria-pressed="false" title="3D view of the map: it tilts as you zoom in, mountains and buildings rise. Right-drag or two fingers to turn and tilt."></button>
     <div class="sgn">
       <button class="sgn-b" id="sgn" type="button" aria-expanded="false" aria-controls="sgn-pop" title="Sign in to keep your Study and Practice progress"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg><span class="sgn-t">Sign in with Google</span></button>
@@ -863,11 +863,10 @@ html[data-ui="desktop"].side-closed #view:not(.fill){padding-top:58px} /* Study,
 <script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
 <script defer src="shared/data/credits.js?v=2026-12-13f"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
-<script defer src="shared/engine/map.js?v=2026-12-13i"></script>
+<script defer src="shared/engine/map.js?v=2026-12-13j"></script>
 <script defer src="shared/data/refs.js?v=2026-11-30a"></script>
-<script defer src="desktop/app.js?v=2026-12-13e"></script>
+<script defer src="desktop/app.js?v=2026-12-13f"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
 <script defer src="mobile/nav.js?v=2026-12-10a"></script>
-<script defer src="desktop/sidebar.js?v=2026-12-09a"></script>
 </body>
 </html>
