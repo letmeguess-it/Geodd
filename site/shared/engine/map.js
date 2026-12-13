@@ -136,6 +136,28 @@
       'text-letter-spacing': 0.05, 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'viewport'},
     paint: {'text-color': P.waterText, 'text-halo-color': 'rgba(255,255,255,.85)', 'text-halo-width': 1.4,
       'text-opacity': Z(4, RK(1, 1, 0, 0), 5.5, RK(1, 1, 1, 0), 6.5, 1, 8, 1, 8.8, 0)}};
+  // biomes (Phase 3): RESOLVE Ecoregions 2017 merged into 15 biomes (CC BY 4.0; scripts/landscape/build_biomes.py), off by default,
+  // switched by the Biomes button (geo.biomes.v1). The shapes (shared/data/biomes.js, about 235 KB gzipped) load the first time it is
+  // switched on. Drawn over the land colours, the imagery and the greyed countries, under roads and names, in RESOLVE's own colours;
+  // faded at street zoom. A legend beside the buttons names the colours
+  const BKEY = 'geo.biomes.v1', BIO_SRC = 'shared/data/biomes.js?v=2026-12-13a';
+  let bioOn = (() => { try { return localStorage.getItem(BKEY) === '1'; } catch (e) { return false; } })();
+  const bioNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('resolve'); };
+  let bioGeo = null;
+  function biomesGeo() { // window.BIOMES -> GeoJSON, once: one MultiPolygon per biome
+    if (bioGeo) return bioGeo;
+    const B = window.BIOMES, q = B.q;
+    const ring = (s) => { const o = []; let cur = 0, sh = 0, half = 0, have = false, x = 0, y = 0;
+      for (let j = 0; j < s.length; j++) { const b = s.charCodeAt(j) - 63; cur |= (b & 31) << sh; if (b >= 32) { sh += 5; continue; }
+        const v = cur & 1 ? -((cur + 1) >> 1) : cur >> 1; cur = 0; sh = 0; if (!have) { half = v; have = true; continue; } have = false; x += half; y += v; o.push([x / q, y / q]); }
+      if (o.length && (o[0][0] !== o[o.length - 1][0] || o[0][1] !== o[o.length - 1][1])) o.push(o[0].slice());
+      return o; };
+    return (bioGeo = {type: 'FeatureCollection', features: Object.keys(B.s).map((b) => ({type: 'Feature', properties: {b: +b},
+      geometry: {type: 'MultiPolygon', coordinates: B.s[b].split(';').map((p) => p.split(' ').map(ring))}}))});
+  }
+  const bioColor = () => { const B = window.BIOMES, m = ['match', ['get', 'b']]; Object.keys(B.b).forEach((k) => m.push(+k, B.b[k].c)); m.push('#cccccc'); return m; };
+  const BIO_LAYER = () => ({id: 'o-bio', type: 'fill', source: 'bio', maxzoom: 10, paint: {'fill-color': bioColor(), 'fill-antialias': false,
+    'fill-opacity': Z(0, 0.62, 5, 0.55, 7, 0.4, 9, 0)}});
   // switched off, the source and both layers are removed (a merely hidden layer could still fetch tiles), and added back when switched on
   const demSource = () => ({type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium',
     tileSize: 512, maxzoom: 11, // 512: one 256 px tile covers a 512 px square, a quarter of the downloads; past zoom 11 the zoom-11 tiles are stretched
@@ -375,7 +397,7 @@
     lcProtocol();
     const {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace} = X;
     host.innerHTML = `<div class="globewrap" id="gwrap"><div class="gmap" id="gmap" role="application" aria-label="Map. Drag to move, scroll or pinch to zoom, click a country to open its Key Card. The search line above the map gives keyboard access."></div>
-      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-3d" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button class="ib" id="g-ter" aria-pressed="true" aria-label="Terrain: shade mountains and tint land by height" title="Terrain (mountains and heights): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-sat" aria-pressed="false" aria-label="Satellite view: NASA Blue Marble imagery on the globe" title="Satellite view: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.2c1.6.4 2.2 1.6 1.7 3-.4 1.1.3 2 1.5 2.2 1.2.2 1.6 1.2 1.2 2.6M11.8 3.2c-.3 1.6.6 2.6 2 2.7 1.1.1 1.6.9 1.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-night" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg></button><button class="ib" id="g-riv" aria-pressed="false" aria-label="Rivers: the major rivers of the world, with their names" title="Rivers: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5c3 2.2-2.4 4.6.6 7.3 2.6 2.4 7.8.4 8.5 4.4.3 1.6-.6 2.6-1.4 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 3.2c-1.3 1.6-.2 3 1.6 3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></div>
+      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-3d" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button class="ib" id="g-ter" aria-pressed="true" aria-label="Terrain: shade mountains and tint land by height" title="Terrain (mountains and heights): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-sat" aria-pressed="false" aria-label="Satellite view: NASA Blue Marble imagery on the globe" title="Satellite view: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.2c1.6.4 2.2 1.6 1.7 3-.4 1.1.3 2 1.5 2.2 1.2.2 1.6 1.2 1.2 2.6M11.8 3.2c-.3 1.6.6 2.6 2 2.7 1.1.1 1.6.9 1.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-night" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg></button><button class="ib" id="g-riv" aria-pressed="false" aria-label="Rivers: the major rivers of the world, with their names" title="Rivers: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5c3 2.2-2.4 4.6.6 7.3 2.6 2.4 7.8.4 8.5 4.4.3 1.6-.6 2.6-1.4 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 3.2c-1.3 1.6-.2 3 1.6 3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button><button class="ib" id="g-bio" aria-pressed="false" aria-label="Biomes: the world's biomes in colour (forest, savanna, desert, tundra and more)" title="Biomes: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5V9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 10.4C6.4 10.6 4.2 8.4 4.3 4.6 8 4.4 10.2 6.6 10 10.4zM10 12.6c3.1.1 5.2-1.8 5.3-5.2-3.3-.1-5.3 1.9-5.3 5.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button><details class="bio-leg" id="g-bioleg" hidden open><summary>Biomes</summary><ul></ul><p>RESOLVE Ecoregions 2017</p></details></div>
       <div class="gmsg hide" id="gmsg" role="status" aria-live="polite"></div></div>`;
     const wrap = $('#gwrap'), msgEl = $('#gmsg');
     const Z_TOP = 16; // the zoom at 100% on the zoom slider
@@ -580,6 +602,26 @@
     };
     syncRivBtn();
     rivBtn.onclick = () => { rivOn = !rivOn; keep(RKEY, rivOn); syncRivBtn(); rivApply(); };
+    const bioBtn = $('#g-bio'), bioLeg = $('#g-bioleg');
+    const legend = () => { const B = window.BIOMES; if (!B || !bioLeg || bioLeg.dataset.built) return; bioLeg.dataset.built = '1';
+      const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#cccccc');
+      if (document.documentElement.dataset.ui === 'mobile') bioLeg.open = false; // folded on phones: the open list would cover the map
+      bioLeg.querySelector('ul').innerHTML = Object.keys(B.b).map((k) => `<li><i style="background:${hex(B.b[k].c)}"></i>${esc(B.b[k].n)}</li>`).join(''); };
+    const syncBioBtn = () => { bioBtn.setAttribute('aria-pressed', String(bioOn)); bioBtn.title = 'Biomes: ' + (bioOn ? 'on' : 'off'); if (bioLeg) bioLeg.hidden = !(bioOn && map.getLayer('o-bio')); };
+    const bioApply = () => { // add or remove the biomes to match bioOn; the shapes load the first time
+      if (!styleReady) return;
+      if (bioOn && !map.getLayer('o-bio')) {
+        LAYERS.lazyScript(BIO_SRC, () => !!window.BIOMES).then(() => {
+          if (dead || !bioOn || !window.BIOMES || map.getLayer('o-bio')) return;
+          if (!map.getSource('bio')) map.addSource('bio', {type: 'geojson', data: biomesGeo(), tolerance: 0.5, attribution: window.CREDITS ? CREDITS.attr('resolve') : 'Biomes: RESOLVE Ecoregions 2017'});
+          map.addLayer(BIO_LAYER(), 'o-cov'); bioNoted(); legend(); syncBioBtn();
+          if (window.BIO) BIO.load(); // the region tooltips name the biomes too
+        });
+      } else if (!bioOn && map.getLayer('o-bio')) { map.removeLayer('o-bio'); map.removeSource('bio'); }
+      syncBioBtn();
+    };
+    syncBioBtn();
+    bioBtn.onclick = () => { bioOn = !bioOn; keep(BKEY, bioOn); bioApply(); };
     $('#g-globe').onclick = () => { if (X.resetAll) X.resetAll(); home(); }; // the whole globe, nothing open
 
     /* ----- the 3D view: raised ground, standing buildings, sky and atmosphere, turning and tilting by hand. Switched by
@@ -793,7 +835,7 @@
     const tipPlace = (d) => { const i = CLUES.pinfo(d.kind, d.id), c = BYC.get(d.code); return `<div class="h">${c ? `<span class="fl">${c.flag}</span>` : ''}${esc(d.name)}</div><div class="tp">${d.kind === 'region' ? 'Region' : 'Town'} · ${esc(i ? i.sub : '')}${i && i.area && d.kind === 'town' ? ' · ☎ ' + esc(i.area) : ''}</div>`; }; // a state shows no calling code (it is only one of its towns'); no population
     const regionLine = (q) => {
       const R = window.REGIONS && window.REGIONS[q.r]; if (!R || (q.c && R.c !== q.c)) return '';
-      return `<div class="tp">${esc(R.n)}${R.e && R.e !== R.n ? ' (' + esc(R.e) + ')' : ''}${R.i ? ' · ' + esc(R.i) : ''}</div>`; // no calling code for a state: districts will carry their own
+      return `<div class="tp">${esc(R.n)}${R.e && R.e !== R.n ? ' (' + esc(R.e) + ')' : ''}${R.i ? ' · ' + esc(R.i) : ''}</div>${window.BIO ? BIO.tip(R) : ''}`; // no calling code for a state: districts will carry their own
     };
     const tipOf = (c, q) => `<div class="h"><span class="fl">${c.flag}</span>${esc(c.short)}</div>${q ? regionLine(q) : ''}${S.why && S.why.get(c.n) ? `<div class="tp">${esc(S.why.get(c.n))}</div>` : ''}`;
     const HIT = ['o-micro', 'o-plt', 'o-dist-fill', 'o-pl-fill', 'o-cov', 'o-base'];
@@ -885,7 +927,7 @@
     let styleReady = false;
     const onLoad = () => {
       if (dead) return; styleReady = true;
-      if (rivOn) rivApply(); // remembered from an earlier visit
+      if (rivOn) rivApply(); if (bioOn) bioApply(); // remembered from an earlier visit
       map.getSource('cov').setData(COV); map.getSource('base').setData(BASE); map.getSource('micro').setData(MICROS);
       syncMinZoom(); paint(); buildPlaces();
       if (on3d) add3d();

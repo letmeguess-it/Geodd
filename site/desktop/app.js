@@ -864,7 +864,7 @@ function mountCanvasGlobe(host) {
   function setHover(n) { if (S.hover !== n) { S.hover = n; schedule(); } }
   const regionLine = (q) => { // what the sheet says about the region under the pointer
     const R = window.REGIONS && window.REGIONS[q.r]; if (!R || (q.c && R.c !== q.c)) return ''; // never label a region of another country
-    return `<div class="tp">${esc(R.n)}${R.e && R.e !== R.n ? ' (' + esc(R.e) + ')' : ''}${R.i ? ' · ' + esc(R.i) : ''}</div>`;
+    return `<div class="tp">${esc(R.n)}${R.e && R.e !== R.n ? ' (' + esc(R.e) + ')' : ''}${R.i ? ' · ' + esc(R.i) : ''}</div>${BIO.tip(R)}`;
   };
   const tipOf = (c, q) => `<div class="h"><span class="fl">${c.flag}</span>${esc(c.short)}</div>${q ? regionLine(q) : ''}${S.why && S.why.get(c.n) ? `<div class="tp">${esc(S.why.get(c.n))}</div>` : ''}`;
   const regionUnder = (ll, d) => { // the region under the pointer: only in the open country, once it is big enough on screen for regions to be readable
@@ -1633,6 +1633,25 @@ function routePane(c) {
     <p class="rt-n">Simplified: main routes only, drawn as straight lines through the real towns they pass.${note ? ' ' + e(note) : ''}</p>`;
 }
 
+/* ---------- biomes (Phase 3): each country's and region's top three biomes by share of its area, from shared/data/biome_shares.js
+   (RESOLVE Ecoregions 2017, CC BY 4.0; scripts/landscape/build_biomes.py, 14 KB gzipped). Loaded with the first Key Card or comparison,
+   or with the map's Biomes layer; region rows are keyed by ISO 3166-2 code ("code|name" where regions share a code) ---------- */
+const BIO = (() => {
+  let p = null;
+  const ready = () => !!(window.BIOME_SHARES && window.BIOME_INFO);
+  const load = () => p || (p = ready() ? Promise.resolve() : new Promise((ok) => { const el = document.createElement('script'); el.src = 'shared/data/biome_shares.js?v=2026-12-13a'; el.onload = ok; el.onerror = ok; document.head.appendChild(el); }));
+  const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#cccccc');
+  const parse = (s) => (s || '').split(',').filter(Boolean).map((x) => { const [b, v] = x.split(':'), I = window.BIOME_INFO[b] || ['?', '']; return {b: +b, p: +v, n: I[0], col: hex(I[1])}; });
+  const country = (code) => (ready() ? parse(window.BIOME_SHARES.c[code]) : null);
+  const region = (R) => (ready() && R ? parse(window.BIOME_SHARES.r[R.i + '|' + R.n] || window.BIOME_SHARES.r[R.i]) : null);
+  const words = (L) => L.map((x) => `${x.n} ${x.p}%`).join(', ');
+  // a stacked bar and the names: the Key Card line and the Compare row
+  const html = (L) => (L && L.length ? `<span class="bio-bar" aria-hidden="true">${L.map((x) => `<i style="width:${x.p}%;background:${x.col}"></i>`).join('')}</span><span class="bio-t">${L.map((x) => `<span><i style="background:${x.col}"></i>${esc(x.n)} <b>${x.p}%</b></span>`).join('')}</span>` : '');
+  const tip = (R) => { const L = region(R); return L && L.length ? `<div class="tp bio-tp">${L.slice(0, 2).map((x) => `<i style="background:${x.col}"></i>${esc(x.n)} ${x.p}%`).join(' · ')}</div>` : ''; };
+  return {load, ready, country, region, words, html, tip};
+})();
+window.BIO = BIO;
+
 function renderCard() {
   const el = $('#card'), c = S.sel ? BY.get(S.sel) : null;
   el.classList.toggle('open', !!c); el.inert = !c; el.setAttribute('aria-hidden', String(!c));
@@ -1728,9 +1747,15 @@ function renderCard() {
     <div class="kc-r" id="kcp-r" role="tabpanel" aria-labelledby="kct-r" hidden>${routePane(c)}</div>
     <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c"><div class="g2">${plate}${lang}</div>${roadside}
       ${reads}
+      <div class="kc-bio" id="kc-bio" tabindex="0" data-ti="${ti(tp('Biomes', 'Share of the country\'s land in each biome (RESOLVE Ecoregions 2017). Vegetation often tells look-alikes apart. The map\'s Biomes button shows them on the globe.'))}"${BIO.ready() ? '' : ' hidden'}><span class="bio-k">Biomes</span>${BIO.html(BIO.country(c.code))}</div>
       ${camChip ? `<div class="meta">${camChip}</div>` : ''}${houses}${twins}${foot}</div>`;
   el.scrollTop = 0;
   const kb = el.querySelector('.kc-b');
+  if (!BIO.ready()) BIO.load().then(() => { // first card: the biome line arrives a moment later
+    const b = el.querySelector('#kc-bio'); if (!b || S.sel !== c.n) return;
+    const L = BIO.country(c.code); if (L && L.length) { b.insertAdjacentHTML('beforeend', BIO.html(L)); b.hidden = false; }
+  });
+  else { const b = el.querySelector('#kc-bio'); if (b && !(BIO.country(c.code) || []).length) b.hidden = true; }
   el.querySelectorAll('details.dd').forEach((d) => d.addEventListener('toggle', () => { hideTip(); if (d.open) ddClose(d); ddFit(kb); }));
   // show language i in the tile; st names the state it was picked for (the tile then reads "Tamil · in Tamil Nadu")
   const showLang = (i, st) => {
@@ -1810,6 +1835,7 @@ const CMP_ROWS = [
   {k: 'Street words', lab: (c) => CLUES.forCountry(c.code).street.slice(0, 5).map((w) => w.k).join(', ')},
   {k: 'Letters', lab: (c) => CLUES.forCountry(c.code).letters.slice(0, 10).join(' ')},
   {k: 'Domain · phone', lab: (c) => `${c.dom} · ${c.call}`},
+  {k: 'Biomes', key: (c) => { const L = BIO.country(c.code); return L && L.length ? L[0].b : null; }, html: (c) => BIO.html(BIO.country(c.code)), lab: (c) => '', txt: (c) => ''}, // main biome decides Same / Differs
   {k: 'Houses', txt: (c) => cap(c.arch ? strip(c, c.arch) : '')},
   {k: 'Car and camera', txt: (c) => D.cam[c.n] || ''}];
 function cmpPartner(n) { // a sensible second country: its first look-alike, else a neighbour on the same continent
@@ -1830,6 +1856,7 @@ function renderCompare() {
   const el = $('#cmp'), on = !!S.cmp;
   el.hidden = !on; $('#stage').classList.toggle('comparing', on);
   if (!on) { el.innerHTML = ''; return; }
+  if (!BIO.ready()) BIO.load().then(() => { if (S.cmp) renderCompare(); }); // the Biomes row fills in once its data is here
   const [a, b] = S.cmp.map((n) => BY.get(n));
   const pair = TW.find((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a));
   const opts = (sel) => Object.keys(REGIONS).concat('Other').map((r) => { const cs = C.filter((c) => regionOf(c) === r); return cs.length ? `<optgroup label="${r}">${cs.map((c) => `<option value="${esc(c.n)}"${c === sel ? ' selected' : ''}>${esc(c.short)}</option>`).join('')}</optgroup>` : ''; }).join('');
@@ -1838,11 +1865,12 @@ function renderCompare() {
   const rows = CMP_ROWS.map((r) => {
     const cell = (c) => {
       const art = r.art ? r.art(c) : '', lab = r.lab ? r.lab(c) : '', txt = r.txt ? r.txt(c) : '';
+      if (r.html) { const h = r.html(c); return h ? `<div class="cmp-cell cmp-bio">${h}</div>` : `<div class="cmp-cell na">${BIO.ready() ? 'Not documented' : 'Loading…'}</div>`; }
       if (!art && !lab && !txt) return `<div class="cmp-cell na">Not documented</div>`;
       return `<div class="cmp-cell">${art ? `<div class="cmp-art">${art}</div>` : ''}${lab ? `<b>${esc(lab)}</b>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}</div>`;
     };
     const ka = r.key ? r.key(a) : undefined, kb = r.key ? r.key(b) : undefined;
-    const has = (c) => (r.art && r.art(c)) || (r.lab && r.lab(c)) || (r.txt && r.txt(c));
+    const has = (c) => (r.html && (r.html(c) || !BIO.ready())) || (r.art && r.art(c)) || (r.lab && r.lab(c)) || (r.txt && r.txt(c));
     if (!has(a) && !has(b)) return '';
     nRows++;
     const known = r.key && ka != null && kb != null;

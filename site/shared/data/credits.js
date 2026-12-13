@@ -26,6 +26,8 @@
     // Phase 3
     {id: 'nerivers', name: 'Natural Earth 1:10m rivers and lake centerlines', url: 'https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/', licence: 'Public domain (Natural Earth)', licenceUrl: 'https://www.naturalearthdata.com/about/terms-of-use/',
       attr: `Rivers: ${a('https://www.naturalearthdata.com/', 'Natural Earth')}`, changes: 'Global file only (no regional supplements); lake centerlines left out; pieces of one river joined, simplified and encoded', files: 'site/shared/data/rivers.js'},
+    {id: 'resolve', name: 'RESOLVE Ecoregions 2017 (Dinerstein et al. 2017)', url: 'https://ecoregions.appspot.com/', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      attr: `Biomes: ${a('https://ecoregions.appspot.com/', 'RESOLVE Ecoregions 2017')} (${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')})`, changes: '846 ecoregions merged into their 14 biomes plus Rock and Ice; simplified to about 5 km; islands under 250 km² left out; shares per region computed against our region shapes', files: 'site/shared/data/biomes.js, site/shared/data/biome_shares.js'},
     // our own test layer (?debug=grid): no third-party data
     {id: 'debug-grid', name: 'Tile test grid (ours)', licence: 'MIT', attr: 'Test grid', changes: '', files: 'site/shared/engine/layers.js', legacy: true}
   ];
