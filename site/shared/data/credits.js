@@ -21,8 +21,8 @@
       attr: `Imagery: ${a('https://visibleearth.nasa.gov/images/73909', 'NASA Blue Marble')}`, changes: 'December 2004 with topography and bathymetry, 5,400 px, resized and cut into map tiles', files: 'site/shared/imagery/day/'},
     {id: 'blackmarble', name: 'NASA Black Marble', url: 'https://earthobservatory.nasa.gov/features/NightLights', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
       attr: `Night lights: ${a('https://earthobservatory.nasa.gov/features/NightLights', 'NASA Black Marble')}`, changes: 'Resized, dark tones lifted, cut into tiles', files: 'site/shared/imagery/'},
-    {id: 'etopo', name: 'NOAA ETOPO 2022 Global Relief Model', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', licence: 'Public domain (US Government)',
-      attr: `Relief: ${a('https://www.ncei.noaa.gov/products/etopo-global-relief-model', 'NOAA ETOPO 2022')}`, changes: 'Hillshade and depth bands computed, resized', files: 'site/shared/imagery/'},
+    {id: 'etopo', name: 'NOAA ETOPO1 Global Relief Model (Amante and Eakins 2009)', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', licence: 'Public domain (US Government)',
+      attr: `Relief: ${a('https://doi.org/10.7289/V5C8276M', 'NOAA ETOPO1')}`, changes: 'Read every 4 arc-minutes; hill shading and sea-depth tint computed, cut into map tiles', files: 'site/shared/imagery/relief/'},
     // our own test layer (?debug=grid): no third-party data
     {id: 'debug-grid', name: 'Tile test grid (ours)', licence: 'MIT', attr: 'Test grid', changes: '', files: 'site/shared/engine/layers.js', legacy: true}
   ];

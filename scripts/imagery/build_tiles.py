@@ -38,7 +38,7 @@ def tile_lonlat(z, x, y):
 
 
 def build(src_path, out_dir, maxzoom, quality, minzoom=0):
-    src = cv2.imread(src_path, cv2.IMREAD_COLOR)
+    src = cv2.imread(src_path, cv2.IMREAD_UNCHANGED)  # keeps an alpha channel when there is one
     if src is None:
         sys.exit(f'cannot read {src_path}')
     H, W = src.shape[:2]
@@ -65,7 +65,8 @@ def build(src_path, out_dir, maxzoom, quality, minzoom=0):
                 d = os.path.join(out_dir, str(z), str(x))
                 os.makedirs(d, exist_ok=True)
                 p = os.path.join(d, f'{y}.webp')
-                Image.fromarray(cv2.cvtColor(tile, cv2.COLOR_BGR2RGB)).save(p, 'WEBP', quality=quality, method=6)
+                rgb = cv2.cvtColor(tile, cv2.COLOR_BGRA2RGBA if tile.ndim == 3 and tile.shape[2] == 4 else cv2.COLOR_BGR2RGB)
+                Image.fromarray(rgb).save(p, 'WEBP', quality=quality, method=6)
                 total += os.path.getsize(p)
                 count += 1
         print(f'z{z}: {n * n} tiles from a {sw}x{sh} source', flush=True)
