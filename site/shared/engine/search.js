@@ -114,7 +114,10 @@ function placeIndex(R, T, rI, tI) { // the sorted key lists are only needed for 
 }
 // the same index built in slices of a few milliseconds while the page is idle, so dragging the globe never waits for it
 function attachAsync(R, T) {
-  return new Promise((done) => {
+  // the extra region names (names_regions.js, from Wikidata) load first, so they are in the index from the start; never blocks for long:
+  // a failed load resolves too
+  const pre = window.NAMES_EXTRA && window.NAMES_EXTRA.loadRegions ? window.NAMES_EXTRA.loadRegions() : Promise.resolve();
+  return pre.then(() => new Promise((done) => {
     const rI = new Map(), tI = new Map();
     const put2 = (m, k, i) => { let a = m.get(k); if (!a) m.set(k, (a = [])); if (a[a.length - 1] !== i) a.push(i); };
     let ri = 0, ti = 0;
@@ -132,7 +135,7 @@ function attachAsync(R, T) {
       PL = placeIndex(R, T, rI, tI); done();
     };
     later(step);
-  });
+  }));
 }
 const cname = (c) => (NAMES[c] && NAMES[c][0]) || c;
 const regionName = (i) => (i >= 0 && PL ? PL.R[i].n : '');
