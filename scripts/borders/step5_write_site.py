@@ -23,6 +23,8 @@ g = open(GEO + 'geo.js').read().split('\n', 1)[0]
 g = re.sub(r';?window\.UNIT_TOPO\.build="[^"]*";?$', '', g).rstrip().rstrip(';')
 open(GEO + 'geo.js', 'w').write(g + ';window.UNIT_TOPO.build="%s";\n' % BUILD)
 h = open(SITE + 'index.html').read()
-h = re.sub(r'<script src="([a-z_0-9.\-]+\.js)(\?v=[^"]*)?"></script>', lambda m: '<script src="%s?v=%s"></script>' % (m.group(1), BUILD), h)
+# the stamped map files loaded at start (geo.js, regions.js, places.js load later with ?v=<stamp> from app.js)
+h, n = re.subn(r'(<script defer src="shared/geo/(?:geo_lite|world|clues_world)\.js)(\?v=[^"]*)?(")', lambda m: '%s?v=%s%s' % (m.group(1), BUILD, m.group(3)), h)
+assert n == 3, 'index.html: expected 3 map script tags, found %d' % n
 open(SITE + 'index.html', 'w').write(h)
 print('site updated:', len(R), 'regions,', len(areas), 'sheet rows, build', BUILD)

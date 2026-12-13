@@ -4,7 +4,8 @@
 Inputs, both in scripts/names/ (data/ is not tracked):
   region_capital_fixes.csv   written by decide_capitals.py: 'fix' and 'add' rows where Wikidata and SimpleMaps agree, or where
                              only one source has a capital that sits in the region;
-  region_capital_manual.csv  a person's decisions, which win: set (to the named GeoNames town in the region), keep, none, review.
+  region_capital_manual.csv  a person's decisions, which win: set (to the named GeoNames town in the region, or with Lon/Lat to a
+                             capital our town list lacks), keep, none, review.
 Only regions named in those files change. Names and coordinates come from our GeoNames towns (places.js), as before, so a
 capital's label matches the town label. Running it twice gives the same file.
 
@@ -53,7 +54,10 @@ for r in csv.DictReader(open(os.path.join(ROOT, 'scripts/names/region_capital_fi
 for iso, r in manual.items():
     i = region(iso)
     if r['Decision'] == 'set':
-        new = town(i, r['Capital (GeoNames town)'])
+        if r.get('Lon'):  # a capital that is not in our town list: its name and the point given (from Wikidata)
+            new = [r['Capital (GeoNames town)'], round(float(r['Lon']), 3), round(float(r['Lat']), 3)]
+        else:
+            new = town(i, r['Capital (GeoNames town)'])
         if caps.get(str(i)) != new:
             log.append(('manual', iso, (caps.get(str(i)) or [''])[0], new[0]))
             caps[str(i)] = new
