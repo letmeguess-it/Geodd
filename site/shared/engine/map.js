@@ -109,6 +109,33 @@
     attribution: window.CREDITS ? CREDITS.attr('etopo') : 'Relief: NOAA ETOPO1'});
   const RELIEF_LAYER = {id: 'b-relief0', type: 'raster', source: 'relief0', maxzoom: 4, paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 1, 2.5, 1, 3.5, 0], 'raster-fade-duration': 0, 'raster-resampling': 'linear'}};
   const reliefNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('etopo'); };
+  // major rivers (Phase 3): Natural Earth 1:10m (public domain; scripts/landscape/build_rivers.py), off by default, switched by the
+  // Rivers button (geo.rivers.v1). The data (shared/data/rivers.js, about 150 KB gzipped) loads the first time it is switched on.
+  // Biggest rivers on the whole globe, smaller ones as you zoom in (Natural Earth's own ranks); fades out by zoom 8.5, where the
+  // street map's own waterways (b-river, from zoom 8) take over
+  const RKEY = 'geo.rivers.v1', RIV_SRC = 'shared/data/rivers.js?v=2026-12-13a';
+  let rivOn = (() => { try { return localStorage.getItem(RKEY) === '1'; } catch (e) { return false; } })();
+  const rivNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('nerivers'); };
+  let rivGeo = null;
+  function riversGeo() { // window.RIVERS -> GeoJSON, once (same line encoding as geo.js: zig-zag deltas, 5 bits a character, +63)
+    if (rivGeo) return rivGeo;
+    const R = window.RIVERS, q = R.q;
+    const line = (s) => { const o = []; let cur = 0, sh = 0, half = 0, have = false, x = 0, y = 0;
+      for (let j = 0; j < s.length; j++) { const b = s.charCodeAt(j) - 63; cur |= (b & 31) << sh; if (b >= 32) { sh += 5; continue; }
+        const v = cur & 1 ? -((cur + 1) >> 1) : cur >> 1; cur = 0; sh = 0; if (!have) { half = v; have = true; continue; } have = false; x += half; y += v; o.push([x / q, y / q]); }
+      return o; };
+    return (rivGeo = {type: 'FeatureCollection', features: R.l.map((l, i) => ({type: 'Feature', properties: {n: R.n[i], r: R.r[i]},
+      geometry: {type: 'MultiLineString', coordinates: l.split(' ').map(line)}}))});
+  }
+  const RK = (a, b, c, d) => ['case', ['<=', ['get', 'r'], 2], a, ['<=', ['get', 'r'], 4], b, ['<=', ['get', 'r'], 6], c, d]; // by rank: 0-2, 3-4, 5-6, 7+
+  const RIV_LINE = {id: 'o-riv', type: 'line', source: 'riv', maxzoom: 9, layout: {'line-join': 'round', 'line-cap': 'round'},
+    paint: {'line-color': P.water, 'line-width': Z(1, RK(1.4, 0.9, 0.6, 0.5), 5, RK(2.2, 1.5, 1.1, 0.8), 8, RK(3, 2.2, 1.6, 1.2)),
+      'line-opacity': Z(0, RK(0.95, 0, 0, 0), 2, RK(0.95, 0.85, 0, 0), 3.5, RK(0.95, 0.9, 0.8, 0), 5, RK(0.95, 0.9, 0.9, 0.75), 7.5, 0.9, 8.5, 0)}};
+  const RIV_LAB = {id: 'o-riv-lab', type: 'symbol', source: 'riv', minzoom: 4, maxzoom: 9, filter: ['all', ['!=', ['get', 'n'], ''], ['<=', ['get', 'r'], 7]],
+    layout: {'text-field': ['get', 'n'], 'text-font': ITAL, 'text-size': Z(4, 10, 8, 12), 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-max-angle': 30,
+      'text-letter-spacing': 0.05, 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'viewport'},
+    paint: {'text-color': P.waterText, 'text-halo-color': 'rgba(255,255,255,.85)', 'text-halo-width': 1.4,
+      'text-opacity': Z(4, RK(1, 1, 0, 0), 5.5, RK(1, 1, 1, 0), 6.5, 1, 8, 1, 8.8, 0)}};
   // switched off, the source and both layers are removed (a merely hidden layer could still fetch tiles), and added back when switched on
   const demSource = () => ({type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium',
     tileSize: 512, maxzoom: 11, // 512: one 256 px tile covers a 512 px square, a quarter of the downloads; past zoom 11 the zoom-11 tiles are stretched
@@ -348,7 +375,7 @@
     lcProtocol();
     const {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace} = X;
     host.innerHTML = `<div class="globewrap" id="gwrap"><div class="gmap" id="gmap" role="application" aria-label="Map. Drag to move, scroll or pinch to zoom, click a country to open its Key Card. The search line above the map gives keyboard access."></div>
-      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-3d" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button class="ib" id="g-ter" aria-pressed="true" aria-label="Terrain: shade mountains and tint land by height" title="Terrain (mountains and heights): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-sat" aria-pressed="false" aria-label="Satellite view: NASA Blue Marble imagery on the globe" title="Satellite view: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.2c1.6.4 2.2 1.6 1.7 3-.4 1.1.3 2 1.5 2.2 1.2.2 1.6 1.2 1.2 2.6M11.8 3.2c-.3 1.6.6 2.6 2 2.7 1.1.1 1.6.9 1.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-night" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg></button></div>
+      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-3d" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button class="ib" id="g-ter" aria-pressed="true" aria-label="Terrain: shade mountains and tint land by height" title="Terrain (mountains and heights): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-sat" aria-pressed="false" aria-label="Satellite view: NASA Blue Marble imagery on the globe" title="Satellite view: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.2c1.6.4 2.2 1.6 1.7 3-.4 1.1.3 2 1.5 2.2 1.2.2 1.6 1.2 1.2 2.6M11.8 3.2c-.3 1.6.6 2.6 2 2.7 1.1.1 1.6.9 1.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-night" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg></button><button class="ib" id="g-riv" aria-pressed="false" aria-label="Rivers: the major rivers of the world, with their names" title="Rivers: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5c3 2.2-2.4 4.6.6 7.3 2.6 2.4 7.8.4 8.5 4.4.3 1.6-.6 2.6-1.4 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 3.2c-1.3 1.6-.2 3 1.6 3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></div>
       <div class="gmsg hide" id="gmsg" role="status" aria-live="polite"></div></div>`;
     const wrap = $('#gwrap'), msgEl = $('#gmsg');
     const Z_TOP = 16; // the zoom at 100% on the zoom slider
@@ -539,6 +566,20 @@
     }, 30000);
     const onTier = () => { syncSatBtn(); syncNightBtn(); reliefApply(); satApply(); };
     window.addEventListener('geo-tier', onTier);
+    const rivBtn = $('#g-riv');
+    const syncRivBtn = () => { rivBtn.setAttribute('aria-pressed', String(rivOn)); rivBtn.title = 'Rivers: ' + (rivOn ? 'on' : 'off'); };
+    const rivApply = () => { // add or remove the rivers to match rivOn; the data loads the first time
+      if (!styleReady) return;
+      if (rivOn && !map.getLayer('o-riv')) {
+        LAYERS.lazyScript(RIV_SRC, () => !!window.RIVERS).then(() => {
+          if (dead || !rivOn || !window.RIVERS || map.getLayer('o-riv')) return;
+          if (!map.getSource('riv')) map.addSource('riv', {type: 'geojson', data: riversGeo(), attribution: window.CREDITS ? CREDITS.attr('nerivers') : 'Rivers: Natural Earth'});
+          map.addLayer(RIV_LINE, 'b-building'); map.addLayer(RIV_LAB, 'b-water-name'); rivNoted();
+        });
+      } else if (!rivOn && map.getLayer('o-riv')) { map.removeLayer('o-riv-lab'); map.removeLayer('o-riv'); map.removeSource('riv'); }
+    };
+    syncRivBtn();
+    rivBtn.onclick = () => { rivOn = !rivOn; keep(RKEY, rivOn); syncRivBtn(); rivApply(); };
     $('#g-globe').onclick = () => { if (X.resetAll) X.resetAll(); home(); }; // the whole globe, nothing open
 
     /* ----- the 3D view: raised ground, standing buildings, sky and atmosphere, turning and tilting by hand. Switched by
@@ -844,6 +885,7 @@
     let styleReady = false;
     const onLoad = () => {
       if (dead) return; styleReady = true;
+      if (rivOn) rivApply(); // remembered from an earlier visit
       map.getSource('cov').setData(COV); map.getSource('base').setData(BASE); map.getSource('micro').setData(MICROS);
       syncMinZoom(); paint(); buildPlaces();
       if (on3d) add3d();

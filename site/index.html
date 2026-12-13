@@ -684,6 +684,10 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 #g-sat[hidden]{display:none}
 #g-night{position:absolute;left:0;bottom:calc(400% + 24px)} /* Day and night on top of Satellite */
 #g-night[hidden]{display:none}
+#g-riv{position:absolute;left:0;bottom:calc(500% + 30px)} /* Rivers on top of Day and night (Phase 3; vector, so shown at every device tier) */
+#g-sat[hidden]~#g-riv{bottom:calc(300% + 18px)} /* with no imagery buttons, Rivers sits straight on 3D */
+#g-bio{position:absolute;left:0;bottom:calc(600% + 36px)} /* Biomes on top of Rivers */
+#g-sat[hidden]~#g-bio{bottom:calc(400% + 24px)}
 .t3d{display:none!important} /* the old sidebar switch: replaced by the map's 3D button (#g-3d) */
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .gctl{gap:4px}:where(html[data-ui="mobile"]) .gzs input[type=range]{width:56px}
 /* Poles, Bollards, Road lines: one full-width row each; the drawing keeps its size, the name | description and detail sit beside it */
@@ -840,9 +844,9 @@ html[data-ui="desktop"].side-closed #view:not(.fill){padding-top:58px} /* Study,
 <!-- Every script is deferred (MapLibre 6 is an ES module, deferred too): all download at once, then run in this order once the page is parsed. Plain blocking scripts were fetched one after another, one round trip each. -->
 <script type="module" src="shared/vendor/maplibre-boot.js?v=6.21.0"></script>
 <script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
-<script defer src="shared/data/credits.js?v=2026-12-13d"></script>
+<script defer src="shared/data/credits.js?v=2026-12-13e"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
-<script defer src="shared/engine/map.js?v=2026-12-13e"></script>
+<script defer src="shared/engine/map.js?v=2026-12-13f"></script>
 <script defer src="shared/data/refs.js?v=2026-11-30a"></script>
 <script defer src="desktop/app.js?v=2026-12-13d"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
