@@ -14,7 +14,7 @@ NOAA's ERDDAP server:
 
 Usage:
   python3 scripts/imagery/build_relief.py etopo180_4min.nc /tmp/relief.png
-  python3 scripts/imagery/build_tiles.py /tmp/relief.png site/shared/imagery/relief --maxzoom 3 --quality 82
+  python3 scripts/imagery/build_tiles.py /tmp/relief.png site/shared/imagery/relief --maxzoom 2 --quality 75 --alpha-quality 50
 
 Needs: netCDF4, numpy, opencv-python (build step only).
 """

@@ -22,7 +22,7 @@
     {id: 'blackmarble', name: 'NASA Black Marble 2016', url: 'https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
       attr: `Night lights: ${a('https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps', 'NASA Black Marble 2016')}`, changes: 'Colour, 3 km (13,500 px); dark tones lifted slightly (gamma 0.85), resized and cut into map tiles; blended with Blue Marble by the live sun position', files: 'site/shared/imagery/night/'},
     {id: 'etopo', name: 'NOAA ETOPO1 Global Relief Model (Amante and Eakins 2009)', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', licence: 'Public domain (US Government)',
-      attr: `Relief: ${a('https://doi.org/10.7289/V5C8276M', 'NOAA ETOPO1')}`, changes: 'Read every 4 arc-minutes; hill shading and sea-depth tint computed, cut into map tiles', files: 'site/shared/imagery/relief/'},
+      attr: `Relief: ${a('https://doi.org/10.7289/V5C8276M', 'NOAA ETOPO1')}`, changes: 'Read every 4 arc-minutes; hill shading and sea-depth tint computed, cut into map tiles (zoom 0-2)', files: 'site/shared/imagery/relief/'},
     // our own test layer (?debug=grid): no third-party data
     {id: 'debug-grid', name: 'Tile test grid (ours)', licence: 'MIT', attr: 'Test grid', changes: '', files: 'site/shared/engine/layers.js', legacy: true}
   ];

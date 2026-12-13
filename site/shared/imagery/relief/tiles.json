@@ -5,10 +5,12 @@
   2700
  ],
  "minzoom": 0,
- "maxzoom": 3,
+ "maxzoom": 2,
  "tileSize": 256,
  "format": "webp",
- "quality": 82,
- "tiles": 85,
- "bytes": 2368090
+ "quality": 75,
+ "gamma": 1.0,
+ "alphaQuality": 50,
+ "tiles": 21,
+ "bytes": 348870
 }

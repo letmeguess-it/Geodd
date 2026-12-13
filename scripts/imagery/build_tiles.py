@@ -40,7 +40,7 @@ def tile_lonlat(z, x, y):
     return lon, lat
 
 
-def build(src_path, out_dir, maxzoom, quality, minzoom=0, gamma=1.0):
+def build(src_path, out_dir, maxzoom, quality, minzoom=0, gamma=1.0, alpha_quality=100):
     src = cv2.imread(src_path, cv2.IMREAD_UNCHANGED)  # keeps an alpha channel when there is one
     if src is None:
         sys.exit(f'cannot read {src_path}')
@@ -72,12 +72,12 @@ def build(src_path, out_dir, maxzoom, quality, minzoom=0, gamma=1.0):
                 os.makedirs(d, exist_ok=True)
                 p = os.path.join(d, f'{y}.webp')
                 rgb = cv2.cvtColor(tile, cv2.COLOR_BGRA2RGBA if tile.ndim == 3 and tile.shape[2] == 4 else cv2.COLOR_BGR2RGB)
-                Image.fromarray(rgb).save(p, 'WEBP', quality=quality, method=6)
+                Image.fromarray(rgb).save(p, 'WEBP', quality=quality, method=6, alpha_quality=alpha_quality)
                 total += os.path.getsize(p)
                 count += 1
         print(f'z{z}: {n * n} tiles from a {sw}x{sh} source', flush=True)
     info = {'source': os.path.basename(src_path), 'sourceSize': [W, H], 'minzoom': minzoom, 'maxzoom': maxzoom,
-            'tileSize': TILE, 'format': 'webp', 'quality': quality, 'gamma': gamma, 'tiles': count, 'bytes': total}
+            'tileSize': TILE, 'format': 'webp', 'quality': quality, 'gamma': gamma, 'alphaQuality': alpha_quality, 'tiles': count, 'bytes': total}
     with open(os.path.join(out_dir, 'tiles.json'), 'w') as f:
         json.dump(info, f, indent=1)
     print(json.dumps(info))
@@ -91,5 +91,6 @@ if __name__ == '__main__':
     ap.add_argument('--minzoom', type=int, default=0)
     ap.add_argument('--quality', type=int, default=80)
     ap.add_argument('--gamma', type=float, default=1.0)
+    ap.add_argument('--alpha-quality', type=int, default=100, help='lossy alpha for overlays (100 = lossless)')
     a = ap.parse_args()
-    build(a.source, a.out, a.maxzoom, a.quality, a.minzoom, a.gamma)
+    build(a.source, a.out, a.maxzoom, a.quality, a.minzoom, a.gamma, a.alpha_quality)

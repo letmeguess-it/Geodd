@@ -101,8 +101,11 @@
   // relief at globe zoom (Phase 1): hill shading on land and a depth tint at sea from NOAA ETOPO1 (scripts/imagery/build_relief.py),
   // drawn above the water and fading out by zoom 3.5, where the AWS terrain shading (from 2.5) has taken over. Part of Terrain:
   // the Terrain button switches it with the rest; not drawn when the device tier is off
-  const reliefWanted = () => terrainOn && satAllowed();
-  const reliefSource = () => ({type: 'raster', tiles: [IMG_BASE + 'relief/{z}/{x}/{y}.webp?v=' + SAT_V], tileSize: 256, minzoom: 0, maxzoom: 3,
+  // not with Satellite on (the imagery covers it and has its own relief); added only after the map's first idle (reliefApply), so it
+  // never competes with the first picture
+  let reliefLate = false;
+  const reliefWanted = () => reliefLate && terrainOn && satAllowed() && !satOn;
+  const reliefSource = () => ({type: 'raster', tiles: [IMG_BASE + 'relief/{z}/{x}/{y}.webp?v=' + SAT_V], tileSize: 256, minzoom: 0, maxzoom: 2,
     attribution: window.CREDITS ? CREDITS.attr('etopo') : 'Relief: NOAA ETOPO1'});
   const RELIEF_LAYER = {id: 'b-relief0', type: 'raster', source: 'relief0', maxzoom: 4, paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 1, 2.5, 1, 3.5, 0], 'raster-fade-duration': 0, 'raster-resampling': 'linear'}};
   const reliefNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('etopo'); };
@@ -261,7 +264,6 @@
           'symbol-sort-key': ['get', 'k'], 'text-max-width': 9, 'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport'},
         paint: {'text-color': P.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 2}}
     ];
-    if (reliefWanted()) { L.splice(L.findIndex((l) => l.id === 'o-base'), 0, RELIEF_LAYER); reliefNoted(); }
     if (satOn && satAllowed()) { L.splice(L.findIndex((l) => l.id === 'o-base'), 0, SAT_LAYER); satNoted(); }
     if (window.LAYERS && LAYERS.has('debug-grid')) L.push({id: 'dbg-grid', type: 'raster', source: 'dbg', paint: {'raster-fade-duration': 0, 'raster-resampling': 'nearest'}}); // ?debug=grid: the tile test grid, on top
     return {
@@ -272,7 +274,6 @@
         omt: {type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'},
         ...(terrainOn ? {dem: demSource()} : {}),
         ...(satOn && satAllowed() ? {sat: satSource()} : {}),
-        ...(reliefWanted() ? {relief0: reliefSource()} : {}),
         lc: (window.LAYERS && LAYERS.source('landcover')) || {type: 'raster', tiles: ['lc://{z}/{x}/{y}'], tileSize: 512, maxzoom: 3, attribution: 'Land colours: Köppen-Geiger climate map, Rubel et al. 2016'},
         ...(window.LAYERS && LAYERS.has('debug-grid') ? {dbg: LAYERS.source('debug-grid')} : {}),
         cov: gj(), base: gj(), micro: gj(), reg: gj(), hreg: gj(), pl: gj(), pllab: gj(),
@@ -519,7 +520,9 @@
       if (!styleReady) return;
       if (map.getLayer('b-sat')) map.removeLayer('b-sat'); if (map.getSource('sat')) map.removeSource('sat');
       if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, 'o-base'); satNoted(); }
+      reliefApply();
     };
+    map.once('idle', () => { reliefLate = true; reliefApply(); }); // the globe-zoom relief comes after the first picture
     const nightBtn = $('#g-night');
     const hhmm = () => { const d = new Date(nightBucket() * NIGHT_STEP); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
     const syncNightBtn = () => { const on = nightOn && satOn && satAllowed(); nightBtn.hidden = !satAllowed(); nightBtn.setAttribute('aria-pressed', String(on));
