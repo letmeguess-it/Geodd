@@ -50,6 +50,23 @@
     return toPNG(c);
   }
 
+  /* ---------- the sun (Phase 1, Night view) ---------- */
+  // the point on Earth where the sun is overhead at a moment (NOAA's general solar position formulas: declination and the
+  // equation of time from the fractional year; good to about half a degree, plenty for a day/night line at globe scale)
+  function sun(date) {
+    const d = date || new Date();
+    const start = Date.UTC(d.getUTCFullYear(), 0, 1), doy = Math.floor((d.getTime() - start) / 864e5); // 0 on 1 January
+    const hours = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const g = (2 * Math.PI / (leap(d.getUTCFullYear()) ? 366 : 365)) * (doy + (hours - 12) / 24);
+    const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g)); // minutes
+    const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    let lon = -15 * (hours - 12 + eqt / 60); lon = ((lon + 540) % 360) - 180;
+    return {lat: dec * R2D, lon};
+  }
+  // the sun's height above the horizon (degrees) at lon/lat, for a sun from sun()
+  const sunHeight = (s, lon, lat) => { const p = lat / R2D, d = s.lat / R2D; return R2D * Math.asin(Math.max(-1, Math.min(1, Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos((lon - s.lon) / R2D)))); };
+
   /* ---------- registry ---------- */
   // spec: {id, protocol, tileSize, maxzoom, load(): Promise, tile({z, x, y}): Promise<ArrayBuffer>}
   function register(spec) {
@@ -110,5 +127,5 @@
   // a layer served as plain tile files (no protocol): only its credit needs noting
   function shown(id) { if (window.CREDITS && !CREDITS.isShown(id)) { CREDITS.markShown(id); window.dispatchEvent(new CustomEvent('geo-layers', {detail: {id}})); } }
 
-  window.LAYERS = {register, shown, ready, source, all: () => Object.fromEntries(reg), has: (id) => reg.has(id), lazyScript, b64buf, decode, compose, tileLonLat, lonAt, latAt, selfTest, debug};
+  window.LAYERS = {register, shown, sun, sunHeight, ready, source, all: () => Object.fromEntries(reg), has: (id) => reg.has(id), lazyScript, b64buf, decode, compose, tileLonLat, lonAt, latAt, selfTest, debug};
 })();

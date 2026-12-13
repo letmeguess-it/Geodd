@@ -12,6 +12,9 @@ Sources (see CREDITS.md):
   day  NASA Blue Marble: Next Generation, December 2004, topography and bathymetry, 5,400 x 2,700
        (world.topo.bathy.200412.3x5400x2700.jpg; public domain, NASA). Taken from the basemap-data package
        (`pip download --no-deps basemap-data`, file mpl_toolkits/basemap_data/bmng.jpg), which ships this NASA image.
+  night NASA Black Marble 2016, colour, 3 km (13,500 x 6,750; BlackMarble_2016_3km.jpg; public domain, NASA), from
+       https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg
+       built with --gamma 0.85 (dark tones lifted a little so small towns show).
 
 Needs: opencv-python, numpy, Pillow (build step only; nothing is added to the site's runtime).
 """
@@ -37,10 +40,13 @@ def tile_lonlat(z, x, y):
     return lon, lat
 
 
-def build(src_path, out_dir, maxzoom, quality, minzoom=0):
+def build(src_path, out_dir, maxzoom, quality, minzoom=0, gamma=1.0):
     src = cv2.imread(src_path, cv2.IMREAD_UNCHANGED)  # keeps an alpha channel when there is one
     if src is None:
         sys.exit(f'cannot read {src_path}')
+    if gamma != 1.0:  # < 1 lifts dark tones (applied to the colour channels only)
+        lut = np.clip(((np.arange(256) / 255.0) ** gamma) * 255 + 0.5, 0, 255).astype(np.uint8)
+        src[..., :3] = cv2.LUT(src[..., :3], lut)
     H, W = src.shape[:2]
     if W != 2 * H:
         sys.exit(f'{src_path}: expected a 2:1 equirectangular image, got {W}x{H}')
@@ -71,7 +77,7 @@ def build(src_path, out_dir, maxzoom, quality, minzoom=0):
                 count += 1
         print(f'z{z}: {n * n} tiles from a {sw}x{sh} source', flush=True)
     info = {'source': os.path.basename(src_path), 'sourceSize': [W, H], 'minzoom': minzoom, 'maxzoom': maxzoom,
-            'tileSize': TILE, 'format': 'webp', 'quality': quality, 'tiles': count, 'bytes': total}
+            'tileSize': TILE, 'format': 'webp', 'quality': quality, 'gamma': gamma, 'tiles': count, 'bytes': total}
     with open(os.path.join(out_dir, 'tiles.json'), 'w') as f:
         json.dump(info, f, indent=1)
     print(json.dumps(info))
@@ -84,5 +90,6 @@ if __name__ == '__main__':
     ap.add_argument('--maxzoom', type=int, default=4)
     ap.add_argument('--minzoom', type=int, default=0)
     ap.add_argument('--quality', type=int, default=80)
+    ap.add_argument('--gamma', type=float, default=1.0)
     a = ap.parse_args()
-    build(a.source, a.out, a.maxzoom, a.quality, a.minzoom)
+    build(a.source, a.out, a.maxzoom, a.quality, a.minzoom, a.gamma)

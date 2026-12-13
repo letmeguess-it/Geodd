@@ -1,0 +1,15 @@
+{
+ "source": "BlackMarble_2016_3km.jpg",
+ "sourceSize": [
+  13500,
+  6750
+ ],
+ "minzoom": 0,
+ "maxzoom": 4,
+ "tileSize": 256,
+ "format": "webp",
+ "quality": 80,
+ "gamma": 0.85,
+ "tiles": 341,
+ "bytes": 444666
+}

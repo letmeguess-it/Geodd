@@ -19,8 +19,8 @@
     // Phase 1 (not drawn until its layer is registered)
     {id: 'bluemarble', name: 'NASA Blue Marble: Next Generation', url: 'https://visibleearth.nasa.gov/images/73909', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
       attr: `Imagery: ${a('https://visibleearth.nasa.gov/images/73909', 'NASA Blue Marble')}`, changes: 'December 2004 with topography and bathymetry, 5,400 px, resized and cut into map tiles', files: 'site/shared/imagery/day/'},
-    {id: 'blackmarble', name: 'NASA Black Marble', url: 'https://earthobservatory.nasa.gov/features/NightLights', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
-      attr: `Night lights: ${a('https://earthobservatory.nasa.gov/features/NightLights', 'NASA Black Marble')}`, changes: 'Resized, dark tones lifted, cut into tiles', files: 'site/shared/imagery/'},
+    {id: 'blackmarble', name: 'NASA Black Marble 2016', url: 'https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
+      attr: `Night lights: ${a('https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps', 'NASA Black Marble 2016')}`, changes: 'Colour, 3 km (13,500 px); dark tones lifted slightly (gamma 0.85), resized and cut into map tiles; blended with Blue Marble by the live sun position', files: 'site/shared/imagery/night/'},
     {id: 'etopo', name: 'NOAA ETOPO1 Global Relief Model (Amante and Eakins 2009)', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', licence: 'Public domain (US Government)',
       attr: `Relief: ${a('https://doi.org/10.7289/V5C8276M', 'NOAA ETOPO1')}`, changes: 'Read every 4 arc-minutes; hill shading and sea-depth tint computed, cut into map tiles', files: 'site/shared/imagery/relief/'},
     // our own test layer (?debug=grid): no third-party data

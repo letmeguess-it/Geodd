@@ -56,8 +56,44 @@
   const IMG_BASE = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'shared/imagery/';
   const satAllowed = () => !!window.TIER && window.TIER.get() !== 'off'; // window.: map.js has its own TIER (city name tiers)
   let satOn = (() => { try { return localStorage.getItem(SKEY) === '1'; } catch (e) { return false; } })();
-  const satSource = () => ({type: 'raster', tiles: [IMG_BASE + 'day/{z}/{x}/{y}.webp?v=' + SAT_V], tileSize: 256, minzoom: 0, maxzoom: window.TIER.get() === 'high' ? 4 : 3,
-    attribution: window.CREDITS ? CREDITS.attr('bluemarble') : 'Imagery: NASA Blue Marble'});
+  // Night (Phase 1): the satellite view with a live day/night line. Each tile is the Blue Marble day tile and the Black Marble
+  // night tile (site/shared/imagery/night) blended pixel by pixel by the sun's height there (layers.js: sun, compose): full day
+  // above 2 degrees, full night below -6 degrees (civil twilight), smooth between. The sun is taken every 10 minutes; the source's
+  // tile address carries that moment (?t=), so a new moment re-blends the tiles on screen from images already decoded.
+  const NKEY = 'geo.night.v1', NIGHT_STEP = 6e5, TW_LO = Math.sin(-6 / 57.29578), TW_HI = Math.sin(2 / 57.29578);
+  let nightOn = (() => { try { return localStorage.getItem(NKEY) === '1'; } catch (e) { return false; } })();
+  const nightBucket = () => Math.floor(Date.now() / NIGHT_STEP);
+  let nightReg = false;
+  const nightProtocol = () => { // registered on first use, so Black Marble is credited only once Night has been shown
+    if (nightReg || !window.LAYERS || !window.maplibregl) return; nightReg = true;
+    const cache = new Map(); // decoded day and night tiles, most recent last, at most 400
+    const img = (kind, z, x, y) => {
+      const k = kind + '/' + z + '/' + x + '/' + y;
+      if (cache.has(k)) { const v = cache.get(k); cache.delete(k); cache.set(k, v); return v; }
+      const p = fetch(IMG_BASE + k + '.webp?v=' + SAT_V).then((r) => { if (!r.ok) throw new Error('tile ' + r.status); return r.arrayBuffer(); }).then(LAYERS.decode);
+      p.catch(() => cache.delete(k)); cache.set(k, p); if (cache.size > 400) cache.delete(cache.keys().next().value);
+      return p;
+    };
+    LAYERS.register({id: 'blackmarble', protocol: 'nt', tileSize: 256, maxzoom: 4, tile: async ({z, x, y, url}) => {
+      const m = /[?&]t=(\d+)/.exec(url), sun = LAYERS.sun(new Date((m ? +m[1] : nightBucket()) * NIGHT_STEP));
+      const [day, night] = await Promise.all([img('day', z, x, y), img('night', z, x, y)]);
+      const sd = Math.sin(sun.lat / 57.29578), cd = Math.cos(sun.lat / 57.29578), colCos = new Float64Array(256).fill(NaN);
+      let lastLa = NaN, sp = 0, cp = 0;
+      return LAYERS.compose({z, x, y, size: 256, inputs: [day, night], blend: (lo, la, ins, i, out) => {
+        if (la !== lastLa) { lastLa = la; sp = Math.sin(la / 57.29578) * sd; cp = Math.cos(la / 57.29578) * cd; }
+        const px = (i >> 2) & 255; let c = colCos[px]; if (c !== c) c = colCos[px] = Math.cos((lo - sun.lon) / 57.29578);
+        const h = sp + cp * c; // sine of the sun's height
+        let w = (h - TW_LO) / (TW_HI - TW_LO); w = w <= 0 ? 0 : w >= 1 ? 1 : w * w * (3 - 2 * w);
+        const a = ins[0], b = ins[1];
+        out[i] = a[i] * w + b[i] * (1 - w); out[i + 1] = a[i + 1] * w + b[i + 1] * (1 - w); out[i + 2] = a[i + 2] * w + b[i + 2] * (1 - w); out[i + 3] = 255;
+      }});
+    }});
+    LAYERS.ready();
+  };
+  const dayAttr = () => (window.CREDITS ? CREDITS.attr('bluemarble') : 'Imagery: NASA Blue Marble');
+  const satSource = () => (nightOn ? (nightProtocol(), {type: 'raster', tiles: ['nt://{z}/{x}/{y}?t=' + nightBucket()], tileSize: 256, minzoom: 0, maxzoom: window.TIER.get() === 'high' ? 4 : 3,
+      attribution: dayAttr() + (window.CREDITS ? ' | ' + CREDITS.attr('blackmarble') : '')})
+    : {type: 'raster', tiles: [IMG_BASE + 'day/{z}/{x}/{y}.webp?v=' + SAT_V], tileSize: 256, minzoom: 0, maxzoom: window.TIER.get() === 'high' ? 4 : 3, attribution: dayAttr()});
   // above the land and sea colours and the terrain tint, below our greyed countries, roads, borders and every name; it fades out
   // between zoom 5.5 and 7.5, where the street map takes over (the imagery is about 10 km a pixel at zoom 4)
   const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', maxzoom: 8, paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.5, 1, 7.5, 0], 'raster-fade-duration': 100, 'raster-resampling': 'linear'}};
@@ -311,7 +347,7 @@
     lcProtocol();
     const {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace} = X;
     host.innerHTML = `<div class="globewrap" id="gwrap"><div class="gmap" id="gmap" role="application" aria-label="Map. Drag to move, scroll or pinch to zoom, click a country to open its Key Card. The search line above the map gives keyboard access."></div>
-      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-3d" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button class="ib" id="g-ter" aria-pressed="true" aria-label="Terrain: shade mountains and tint land by height" title="Terrain (mountains and heights): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-sat" aria-pressed="false" aria-label="Satellite view: NASA Blue Marble imagery on the globe" title="Satellite view: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.2c1.6.4 2.2 1.6 1.7 3-.4 1.1.3 2 1.5 2.2 1.2.2 1.6 1.2 1.2 2.6M11.8 3.2c-.3 1.6.6 2.6 2 2.7 1.1.1 1.6.9 1.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-3d" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button class="ib" id="g-ter" aria-pressed="true" aria-label="Terrain: shade mountains and tint land by height" title="Terrain (mountains and heights): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-sat" aria-pressed="false" aria-label="Satellite view: NASA Blue Marble imagery on the globe" title="Satellite view: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.2c1.6.4 2.2 1.6 1.7 3-.4 1.1.3 2 1.5 2.2 1.2.2 1.6 1.2 1.2 2.6M11.8 3.2c-.3 1.6.6 2.6 2 2.7 1.1.1 1.6.9 1.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="g-night" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg></button></div>
       <div class="gmsg hide" id="gmsg" role="status" aria-live="polite"></div></div>`;
     const wrap = $('#gwrap'), msgEl = $('#gmsg');
     const Z_TOP = 16; // the zoom at 100% on the zoom slider
@@ -484,9 +520,21 @@
       if (map.getLayer('b-sat')) map.removeLayer('b-sat'); if (map.getSource('sat')) map.removeSource('sat');
       if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, 'o-base'); satNoted(); }
     };
-    syncSatBtn();
-    satBtn.onclick = () => { satOn = !satOn; try { localStorage.setItem(SKEY, satOn ? '1' : '0'); } catch (e) { /* storage off: this visit only */ } syncSatBtn(); satApply(); };
-    const onTier = () => { syncSatBtn(); reliefApply(); satApply(); };
+    const nightBtn = $('#g-night');
+    const hhmm = () => { const d = new Date(nightBucket() * NIGHT_STEP); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+    const syncNightBtn = () => { const on = nightOn && satOn && satAllowed(); nightBtn.hidden = !satAllowed(); nightBtn.setAttribute('aria-pressed', String(on));
+      nightBtn.title = 'Day and night: ' + (on ? `on, the sun as at ${hhmm()} UTC (updates every 10 minutes)` : 'off'); };
+    const keep = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* storage off: this visit only */ } };
+    syncSatBtn(); syncNightBtn();
+    satBtn.onclick = () => { satOn = !satOn; if (!satOn && nightOn) { nightOn = false; keep(NKEY, false); } keep(SKEY, satOn); syncSatBtn(); syncNightBtn(); satApply(); };
+    nightBtn.onclick = () => { // Night is a kind of satellite view: switching it on switches Satellite on too
+      nightOn = !(nightOn && satOn); if (nightOn && !satOn) { satOn = true; keep(SKEY, true); } keep(NKEY, nightOn); syncSatBtn(); syncNightBtn(); satApply(); };
+    let nightAt = nightBucket();
+    const nightTick = setInterval(() => { // a new 10-minute step: the tiles on screen are blended again for the new sun
+      const b = nightBucket(); if (b === nightAt) return; nightAt = b;
+      if (nightOn && satOn && styleReady && map.getSource('sat') && map.getSource('sat').setTiles) { map.getSource('sat').setTiles(['nt://{z}/{x}/{y}?t=' + b]); syncNightBtn(); }
+    }, 30000);
+    const onTier = () => { syncSatBtn(); syncNightBtn(); reliefApply(); satApply(); };
     window.addEventListener('geo-tier', onTier);
     $('#g-globe').onclick = () => { if (X.resetAll) X.resetAll(); home(); }; // the whole globe, nothing open
 
@@ -1061,7 +1109,7 @@
     return {update, focusOn, focusPlace, home, fitCountry: flyToCountry, bias, camera, flyCam, stat: STAT, map, destroy() {
       if (pin) pin.remove(); if (selPin) selPin.remove();
       dead = true; GEO.onFull.splice(GEO.onFull.indexOf(onFull), 1); if (ro) ro.disconnect(); PHONE.removeEventListener('change', onPhone); clearInterval(pendPick);
-      clearTimeout(msgT); clearTimeout(intent); cancelAnimationFrame(ampRaf); window.removeEventListener('geo-3d', on3dEvt); window.removeEventListener('geo-tier', onTier); hideTip(); map.remove(); if (window.__map === map) window.__map = null;
+      clearTimeout(msgT); clearTimeout(intent); cancelAnimationFrame(ampRaf); window.removeEventListener('geo-3d', on3dEvt); window.removeEventListener('geo-tier', onTier); clearInterval(nightTick); hideTip(); map.remove(); if (window.__map === map) window.__map = null;
     }};
   };
 })();
