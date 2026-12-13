@@ -96,10 +96,12 @@ let PL = null;
 const PFOLD = {'ł': 'l', 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ß': 'ss'};
 const pk = (s) => s.replace(/[łøæœđðþıß]/g, (c) => PFOLD[c]); // so that Lodz finds Łódź and Kobenhavn finds København
 const pn = (s) => pk(norm(s));
+// extra region names (names_extra.js, from Wikidata), keyed by ISO 3166-2 code so they survive rebuilds of regions.js
+const xreg = (r) => (r.i && window.NAMES_EXTRA && window.NAMES_EXTRA.regions && window.NAMES_EXTRA.regions[r.i]) || [];
 function attach(R, T) {
   const rI = new Map(), tI = new Map();
   const put2 = (m, k, i) => { let a = m.get(k); if (!a) m.set(k, (a = [])); if (a[a.length - 1] !== i) a.push(i); };
-  R.forEach((r, i) => [r.n, r.e, ...(r.a ? r.a.split('|') : [])].forEach((n) => { if (!n) return; const k = pn(n); if (k.length >= 2) put2(rI, k, i); }));
+  R.forEach((r, i) => [r.n, r.e, ...(r.a ? r.a.split('|') : []), ...xreg(r)].forEach((n) => { if (!n) return; const k = pn(n); if (k.length >= 2) put2(rI, k, i); }));
   for (let i = 0; i < T.n.length; i++) { // towns are stored biggest first, so every list below is already in population order
     put2(tI, pn(T.n[i]), i);
     const a = T.a[i]; if (a) a.split('|').forEach((n) => { const k = pn(n); if (k) put2(tI, k, i); });
@@ -120,7 +122,7 @@ function attachAsync(R, T) {
     const step = () => {
       const end = performance.now() + 6;
       while (ri < R.length && performance.now() < end) for (let k = 0; k < 100 && ri < R.length; k++, ri++) {
-        const r = R[ri]; [r.n, r.e, ...(r.a ? r.a.split('|') : [])].forEach((n) => { if (!n) return; const q = pn(n); if (q.length >= 2) put2(rI, q, ri); });
+        const r = R[ri]; [r.n, r.e, ...(r.a ? r.a.split('|') : []), ...xreg(r)].forEach((n) => { if (!n) return; const q = pn(n); if (q.length >= 2) put2(rI, q, ri); });
       }
       while (ri >= R.length && ti < T.n.length && performance.now() < end) for (let k = 0; k < 400 && ti < T.n.length; k++, ti++) {
         put2(tI, pn(T.n[ti]), ti);
