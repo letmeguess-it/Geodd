@@ -1,9 +1,8 @@
-"""Drop aliases that belong to another region (reviewed list in alias_fixes.json). Shared by step3b_clean_names.py and
-scripts/names/fix_region_aliases.py, so a rebuild and the one-off patch give the same result."""
+"""Drop aliases that belong to another region: the reviewed, explicit list in alias_fixes.json. Shared by
+step3b_clean_names.py and scripts/names/fix_region_aliases.py, so a rebuild and the one-off patch give the same result."""
 import json, os, re, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WIKIDATA = os.path.join(HERE, '..', '..', 'data', 'names', 'wikidata_regions.json')
 
 
 def k(s):
@@ -12,27 +11,16 @@ def k(s):
 
 
 def apply(regs):
-    """regs: list of dicts with n (name), a ('|'-joined aliases) and i (ISO 3166-2). Edits a in place; returns the drops."""
-    pairs = {a: b for a, b in json.load(open(os.path.join(HERE, 'alias_fixes.json'))).items() if not a.startswith('_')}
-    wd = json.load(open(WIKIDATA))['regions'] if os.path.exists(WIKIDATA) else {}
-    by = {r.get('i'): r for r in regs if r.get('i')}
-
-    def names(r, with_aliases):
-        out = [r['n']] + re.findall(r'\((.*?)\)', r['n']) + list(wd.get(r.get('i'), []))
-        if with_aliases:
-            out += [x for x in r['a'].split('|') if x]
-        return {k(x) for x in out if k(x)}
-    # read every region's names before changing any, so a pair that points both ways (BY-HM / BY-MI) uses the originals
-    theirs = {a: ({k(x) for x in bs['drop']} if isinstance(bs, dict) else set().union(*(names(by[b], True) for b in bs if b in by)))
-              for a, bs in pairs.items() if a in by}
+    """regs: list of dicts with a ('|'-joined aliases) and i (ISO 3166-2). Edits a in place; returns the (ISO, alias) dropped."""
+    fixes = {a: v for a, v in json.load(open(os.path.join(HERE, 'alias_fixes.json'), encoding='utf-8')).items() if not a.startswith('_')}
     dropped = []
-    for a, bad in theirs.items():
-        r, own = by[a], names(by[a], False)
+    for r in regs:
+        f = fixes.get(r.get('i'))
+        if not f:
+            continue
+        bad = {k(x) for x in f['drop']}
         keep = []
         for x in [x for x in r['a'].split('|') if x]:
-            if k(x) in bad and (isinstance(pairs[a], dict) or k(x) not in own):
-                dropped.append((a, x))
-            else:
-                keep.append(x)
+            (dropped.append((r['i'], x)) if k(x) in bad else keep.append(x))
         r['a'] = '|'.join(keep)
     return dropped
