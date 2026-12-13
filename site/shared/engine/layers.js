@@ -107,5 +107,8 @@
     return {ok: worst < 0.01, points: n, worstDegrees: worst};
   }
 
-  window.LAYERS = {register, ready, source, all: () => Object.fromEntries(reg), has: (id) => reg.has(id), lazyScript, b64buf, decode, compose, tileLonLat, lonAt, latAt, selfTest, debug};
+  // a layer served as plain tile files (no protocol): only its credit needs noting
+  function shown(id) { if (window.CREDITS && !CREDITS.isShown(id)) { CREDITS.markShown(id); window.dispatchEvent(new CustomEvent('geo-layers', {detail: {id}})); } }
+
+  window.LAYERS = {register, shown, ready, source, all: () => Object.fromEntries(reg), has: (id) => reg.has(id), lazyScript, b64buf, decode, compose, tileLonLat, lonAt, latAt, selfTest, debug};
 })();

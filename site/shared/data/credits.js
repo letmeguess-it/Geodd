@@ -18,7 +18,7 @@
       attr: 'Land colours: Köppen-Geiger climate map, Rubel et al. 2016', changes: 'Recoloured to the Google Maps palette, cut into tiles', files: 'site/shared/data/landcover.js', legacy: true},
     // Phase 1 (not drawn until its layer is registered)
     {id: 'bluemarble', name: 'NASA Blue Marble: Next Generation', url: 'https://visibleearth.nasa.gov/images/73909', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
-      attr: `Imagery: ${a('https://visibleearth.nasa.gov/images/73909', 'NASA Blue Marble')}`, changes: 'Resized, cut into tiles', files: 'site/shared/imagery/'},
+      attr: `Imagery: ${a('https://visibleearth.nasa.gov/images/73909', 'NASA Blue Marble')}`, changes: 'December 2004 with topography and bathymetry, 5,400 px, resized and cut into map tiles', files: 'site/shared/imagery/day/'},
     {id: 'blackmarble', name: 'NASA Black Marble', url: 'https://earthobservatory.nasa.gov/features/NightLights', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
       attr: `Night lights: ${a('https://earthobservatory.nasa.gov/features/NightLights', 'NASA Black Marble')}`, changes: 'Resized, dark tones lifted, cut into tiles', files: 'site/shared/imagery/'},
     {id: 'etopo', name: 'NOAA ETOPO 2022 Global Relief Model', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', licence: 'Public domain (US Government)',
@@ -33,6 +33,7 @@
     get: (id) => by.get(id) || null,
     attr: (id) => (by.get(id) || {}).attr || '',
     markShown(id) { if (by.has(id)) shown.add(id); },
+    isShown: (id) => shown.has(id),
     // one sentence for the About popover: every registered layer's source that the hand-written text does not already name
     aboutHTML() {
       const rows = list.filter((r) => shown.has(r.id) && !r.legacy);

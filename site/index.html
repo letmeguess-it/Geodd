@@ -680,6 +680,8 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 /* map controls: Terrain sits just above the whole-globe button, so the row stays short */
 #g-ter{position:absolute;left:0;bottom:calc(100% + 6px)}
 #g-3d{position:absolute;left:0;bottom:calc(200% + 12px)} /* 3D sits on top of Terrain */
+#g-sat{position:absolute;left:0;bottom:calc(300% + 18px)} /* Satellite on top of 3D (shown only when the device tier allows imagery, tier.js) */
+#g-sat[hidden]{display:none}
 .t3d{display:none!important} /* the old sidebar switch: replaced by the map's 3D button (#g-3d) */
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .gctl{gap:4px}:where(html[data-ui="mobile"]) .gzs input[type=range]{width:56px}
 /* Poles, Bollards, Road lines: one full-width row each; the drawing keeps its size, the name | description and detail sit beside it */
@@ -835,9 +837,9 @@ html[data-ui="desktop"].side-closed #view:not(.fill){padding-top:58px} /* Study,
 <!-- Every script is deferred (MapLibre 6 is an ES module, deferred too): all download at once, then run in this order once the page is parsed. Plain blocking scripts were fetched one after another, one round trip each. -->
 <script type="module" src="shared/vendor/maplibre-boot.js?v=6.21.0"></script>
 <script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
-<script defer src="shared/data/credits.js?v=2026-12-13a"></script>
-<script defer src="shared/engine/layers.js?v=2026-12-13a"></script>
-<script defer src="shared/engine/map.js?v=2026-12-13a"></script>
+<script defer src="shared/data/credits.js?v=2026-12-13b"></script>
+<script defer src="shared/engine/layers.js?v=2026-12-13b"></script>
+<script defer src="shared/engine/map.js?v=2026-12-13b"></script>
 <script defer src="shared/data/refs.js?v=2026-11-30a"></script>
 <script defer src="desktop/app.js?v=2026-12-13a"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
