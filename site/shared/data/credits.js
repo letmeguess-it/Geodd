@@ -1,0 +1,43 @@
+/* Credits registry for map layers and their data sources (Phase 0 of the imagery plan).
+   One row per source. A layer's MapLibre source takes its corner credit from here (CREDITS.attr), so the credit shows exactly
+   while the layer is on the map; the About popover lists every row whose layer has been registered (CREDITS.aboutHTML).
+   Rows marked legacy are already written into the About text by hand (app.js) and are not listed twice.
+   Keep CREDITS.md in step with this file. Fields:
+     id        stable key, used by layers.js and map.js
+     name      source as people know it; url its home page
+     licence   short licence name; licenceUrl where to read it
+     attr      the short credit for the map corner (HTML, links open in a new tab)
+     changes   what we did to it (resized, recoloured, cut into tiles...)
+     files     where it lives in this repository, or 'streamed' when nothing is stored
+     legacy    true when app.js's About text already credits it */
+(function () {
+  'use strict';
+  const a = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+  const list = [
+    {id: 'landcover', name: 'Köppen-Geiger climate map (Rubel et al. 2016)', url: 'https://koeppen-geiger.vu-wien.ac.at/', licence: 'Freely provided by the authors; kgcpy BSD-3-Clause',
+      attr: 'Land colours: Köppen-Geiger climate map, Rubel et al. 2016', changes: 'Recoloured to the Google Maps palette, cut into tiles', files: 'site/shared/data/landcover.js', legacy: true},
+    // Phase 1 (not drawn until its layer is registered)
+    {id: 'bluemarble', name: 'NASA Blue Marble: Next Generation', url: 'https://visibleearth.nasa.gov/images/73909', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
+      attr: `Imagery: ${a('https://visibleearth.nasa.gov/images/73909', 'NASA Blue Marble')}`, changes: 'Resized, cut into tiles', files: 'site/shared/imagery/'},
+    {id: 'blackmarble', name: 'NASA Black Marble', url: 'https://earthobservatory.nasa.gov/features/NightLights', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
+      attr: `Night lights: ${a('https://earthobservatory.nasa.gov/features/NightLights', 'NASA Black Marble')}`, changes: 'Resized, dark tones lifted, cut into tiles', files: 'site/shared/imagery/'},
+    {id: 'etopo', name: 'NOAA ETOPO 2022 Global Relief Model', url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', licence: 'Public domain (US Government)',
+      attr: `Relief: ${a('https://www.ncei.noaa.gov/products/etopo-global-relief-model', 'NOAA ETOPO 2022')}`, changes: 'Hillshade and depth bands computed, resized', files: 'site/shared/imagery/'},
+    // our own test layer (?debug=grid): no third-party data
+    {id: 'debug-grid', name: 'Tile test grid (ours)', licence: 'MIT', attr: 'Test grid', changes: '', files: 'site/shared/engine/layers.js', legacy: true}
+  ];
+  const by = new Map(list.map((r) => [r.id, r]));
+  const shown = new Set(); // rows whose layer has been registered this visit
+  window.CREDITS = {
+    list,
+    get: (id) => by.get(id) || null,
+    attr: (id) => (by.get(id) || {}).attr || '',
+    markShown(id) { if (by.has(id)) shown.add(id); },
+    // one sentence for the About popover: every registered layer's source that the hand-written text does not already name
+    aboutHTML() {
+      const rows = list.filter((r) => shown.has(r.id) && !r.legacy);
+      if (!rows.length) return '';
+      return 'Map layers: ' + rows.map((r) => `${r.url ? a(r.url, r.name) : r.name} (${r.licence}${r.changes ? '; ' + r.changes.toLowerCase() : ''})`).join('; ') + '.';
+    }
+  };
+})();

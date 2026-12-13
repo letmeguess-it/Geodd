@@ -204,6 +204,7 @@
           'symbol-sort-key': ['get', 'k'], 'text-max-width': 9, 'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport'},
         paint: {'text-color': P.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 2}}
     ];
+    if (window.LAYERS && LAYERS.has('debug-grid')) L.push({id: 'dbg-grid', type: 'raster', source: 'dbg', paint: {'raster-fade-duration': 0, 'raster-resampling': 'nearest'}}); // ?debug=grid: the tile test grid, on top
     return {
       version: 8, glyphs: GLYPHS,
       projection: {type: 'globe'},
@@ -211,7 +212,8 @@
       sources: {
         omt: {type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'},
         ...(terrainOn ? {dem: demSource()} : {}),
-        lc: {type: 'raster', tiles: ['lc://{z}/{x}/{y}'], tileSize: 512, maxzoom: 3, attribution: 'Land colours: Köppen-Geiger climate map, Rubel et al. 2016'},
+        lc: (window.LAYERS && LAYERS.source('landcover')) || {type: 'raster', tiles: ['lc://{z}/{x}/{y}'], tileSize: 512, maxzoom: 3, attribution: 'Land colours: Köppen-Geiger climate map, Rubel et al. 2016'},
+        ...(window.LAYERS && LAYERS.has('debug-grid') ? {dbg: LAYERS.source('debug-grid')} : {}),
         cov: gj(), base: gj(), micro: gj(), reg: gj(), hreg: gj(), pl: gj(), pllab: gj(),
         cap: gj(), cname: gj(), rname: gj(), dist: gj(), dlab: gj(), dfill: gj(), dhov: gj(), dsel: gj()
       },
@@ -268,21 +270,15 @@
   const webgl = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } }; // MapLibre 6 needs WebGL2; without it the canvas globe loads
 
   // landcover.js (~0.44 MB) is not in index.html: it is fetched once the map starts, so the first picture does not wait for it;
-  // a land tile asked for before it arrives waits for it
-  let lcReady = false, lcP = null;
-  const lcLoad = () => lcP || (lcP = new Promise((ok) => {
-    if (window.LANDCOVER) { ok(); return; }
-    const el = document.createElement('script'); el.src = 'shared/data/landcover.js?v=2026-12-03a'; el.onload = ok; el.onerror = ok; document.head.appendChild(el);
-  }));
+  // a land tile asked for before it arrives waits for it. The lc:// protocol is a layer of the registry in layers.js.
+  const LC_SRC = 'shared/data/landcover.js?v=2026-12-03a';
+  let lcReady = false;
   const lcProtocol = () => {
-    if (lcReady || !window.maplibregl || !maplibregl.addProtocol) return; lcReady = true;
-    maplibregl.addProtocol('lc', async (params) => {
-      await lcLoad();
-      const b64 = window.LANDCOVER && window.LANDCOVER[params.url.slice(5)];
-      if (!b64) throw new Error('no land tile ' + params.url);
-      const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      return {data: u.buffer};
-    });
+    if (lcReady || !window.maplibregl || !maplibregl.addProtocol || !window.LAYERS) return; lcReady = true;
+    LAYERS.register({id: 'landcover', protocol: 'lc', tileSize: 512, maxzoom: 3,
+      load: () => LAYERS.lazyScript(LC_SRC, () => !!window.LANDCOVER),
+      tile: ({url}) => { const b64 = window.LANDCOVER && window.LANDCOVER[url.slice(5)]; if (!b64) throw new Error('no land tile ' + url); return LAYERS.b64buf(b64); }});
+    LAYERS.ready();
   };
 
   window.mountMapGlobe = function (host, X) {

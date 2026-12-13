@@ -5,7 +5,7 @@ This project combines our own work with open data and libraries. Each keeps its 
 ## Our own work
 | What | Files | Licence |
 |---|---|---|
-| Source code | `site/index.html`, `site/desktop/app.js`, `site/shared/engine/search.js`, `site/shared/engine/render.js`, `site/shared/engine/globe.js`, `site/shared/engine/map.js` (the MapLibre globe, its map style and colours), `site/shared/vendor/maplibre-boot.js` | MIT, see `LICENSE` |
+| Source code | `site/index.html`, `site/desktop/app.js`, `site/shared/engine/search.js`, `site/shared/engine/render.js`, `site/shared/engine/globe.js`, `site/shared/engine/map.js` (the MapLibre globe, its map style and colours), `site/shared/engine/tier.js`, `site/shared/engine/layers.js`, `site/shared/data/credits.js` (device tiers, the map-layer registry and its credits), `site/shared/vendor/maplibre-boot.js` | MIT, see `LICENSE` |
 | Route numbering, border and land-colour build scripts | `scripts/routes/*`, `scripts/borders/*`, `scripts/landcover/*` | MIT, see `LICENSE` |
 | Land-colour tiles (derived data) | `site/shared/data/landcover.js` | Made from the Köppen-Geiger map listed below; credit it when reusing |
 | Clue content: country rows, sign and road-line specs, bollard and pole specs, language notes, hand-written search clues, route numbering rules and schematics | `site/shared/data/data.js`, `site/shared/data/clues.js`, `site/shared/geo/clues_world.js`, `site/shared/data/routes.js`, `data/csv/*.csv` | CC BY 4.0, see `LICENSE-DATA` |
