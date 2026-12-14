@@ -1740,17 +1740,18 @@ function renderCard() {
   });
 })();
 
-/* Touch (15 Dec): press and hold any Plonk It photo (Key Card, Compare, Look-alikes, Practice) to see it large with its whole note;
-   the preview goes away when the finger lifts. A short tap opens the tip on Plonk It in a new tab. While a finger is on a photo
-   its link is switched off (href moved to data-href), so the phone offers no "open in new tab" menu and lifting the finger after
-   a long press opens nothing; the tap is opened by hand. Mouse and keyboard keep the plain link. */
+/* Press and hold (15 Dec), with a finger or the mouse: hold any Plonk It photo (Key Card, Compare, Look-alikes, Practice) to see
+   it large with its whole note; the preview goes away as soon as you let go, and nothing opens. A short tap or click opens the tip
+   on Plonk It in a new tab. While a photo is held its link is switched off (href moved to data-href), so a phone offers no "open in
+   new tab" menu and letting go opens nothing; the short tap or click is opened by hand. Ctrl-, Cmd-, Shift- and middle-clicks and
+   the keyboard keep the plain link. Hover tooltips on a desktop are unchanged. */
 (() => {
   const SEL = 'a.pk-ph, a.cmp-ph, a.tw-ph, a.pl-ph', HOLD = 400;
   let timer = 0, at = null, cur = null, held = false;
   const html = (a) => {
-    if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open[^<]*/g, 'lift your finger to close');
+    if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open[^<]*/g, 'let go to close');
     const c = a.dataset.c && BYC.get(a.dataset.c), h = c && a.dataset.cat ? pkTip(c, a.dataset.cat, 'tap') : '';
-    if (h) return h.replace(/tap to open[^<]*/g, 'lift your finger to close');
+    if (h) return h.replace(/tap to open[^<]*/g, 'let go to close');
     const im = a.querySelector('img'); if (!im || !im.getAttribute('src')) return ''; // Practice: the photo only, so the question's answer is not given away
     return `<div class="tph"><img src="${esc(im.getAttribute('src').replace('/resize/450/', '/resize/600/'))}" alt=""></div><div class="tcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</div>`;
   };
@@ -1759,7 +1760,7 @@ function renderCard() {
   const close = () => { if (tip.dataset.for === 'hold') hideTip(); };
   const end = (keepFlag) => { clearTimeout(timer); timer = 0; at = null; close(); const a = cur; if (!keepFlag) { held = false; cur = null; } setTimeout(() => relink(a), 400); };
   document.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' || !e.target.closest) return;
+    if (!e.target.closest || (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return;
     const a = e.target.closest(SEL); if (!a) return;
     cur = a; held = false; at = [e.clientX, e.clientY]; unlink(a); clearTimeout(timer);
     timer = setTimeout(() => { timer = 0; const h = html(a); if (!h) return; held = true; (a.dataset.tside ? showTipSide : showTipBeside)(a, h); tip.dataset.for = 'hold'; if (navigator.vibrate) navigator.vibrate(12); }, HOLD);
@@ -1809,7 +1810,7 @@ function pkTip(c, cat, verb) { // a Plonk It photo shown large with its whole no
 function cmpPhoto(c, cat) {
   const b = pkBest(c, cat); if (!b) return '';
   const {note, url} = b;
-  return `<a class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
+  return `<a class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.short)}: ${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
 }
 function cmpPartner(n) { // a sensible second country: its first look-alike, else a neighbour on the same continent
   const c = BY.get(n), tw = twinsOf(c);
