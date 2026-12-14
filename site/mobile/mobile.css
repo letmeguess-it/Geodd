@@ -44,20 +44,12 @@ html[data-ui="mobile"] .mm-note{margin:0 8px 6px 46px;font-size:.8rem;color:var(
 @media (prefers-color-scheme: dark){.mn[data-v="globe"]{--ic:#5aa2ff}.mn[data-v="study"]{--ic:#f2b33d}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#f07aa5}}
 /* the Key Card sheet stands on the tab bar */
 html[data-ui="mobile"] .card{bottom:var(--nav-h)}
-html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - var(--nav-h) - 60px)} /* the search line stays visible above it */
+html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - var(--nav-h) - 60px)} /* the search line stays visible above it *//* Key Card clue tiles in one row you swipe sideways (keycard.js): plate, language, poles, bollards, road lines, with dots */
 
-/* Key Card clue tiles in one row you swipe sideways (keycard.js): plate, language, poles, bollards, road lines, with dots */
-html:not([data-ui="mobile"]) .kc-sw-x,.kc-dots{display:none}
-html[data-ui="mobile"] .kc-b .g2.kc-swipe{display:flex;flex:none;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:2px}
-html[data-ui="mobile"] .kc-b .g2.kc-swipe::-webkit-scrollbar{display:none}
-html[data-ui="mobile"] .kc-b .g2.kc-swipe>*{flex:0 0 calc(100% - 44px);scroll-snap-align:start;min-height:128px}
-html[data-ui="mobile"] .kc-sw-x{display:flex;flex-direction:column}
-html[data-ui="mobile"] .kc-sw-x .art{flex:1;display:flex;align-items:flex-end;justify-content:center}
-html[data-ui="mobile"] .kc-sw-x .fr{width:100%;max-width:170px;height:96px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:6px;background:linear-gradient(#dfe8ef 93%,#b7c2a5 93%)}
-html[data-ui="mobile"] .kc-b.kc-swiped .rs{display:none} /* its drawings are in the row now */
-html[data-ui="mobile"] .kc-dots{display:flex;justify-content:center;gap:6px;padding:6px 0 2px}
-html[data-ui="mobile"] .kc-dots span{width:6px;height:6px;border-radius:50%;background:var(--line-2);transition:width .2s,background .2s}
-html[data-ui="mobile"] .kc-dots span.on{width:16px;border-radius:3px;background:var(--s1)}
+
+
+ /* its drawings are in the row now */
+
 
 /* open dropdowns (Language, Visible text clues) cover the card's content under the header, instead of hanging off the bottom
    of the locked card (keycard.js adds the title row with Done); the panel is placed against the card, not the scrolling part */

@@ -19,6 +19,7 @@ Detail moved out of the README to keep it short. The README has the overview.
 
 
 ## What's new (December 2026)
+- **Look-alikes with photos; clean-up (15 Dec):** each look-alike pair now shows two Plonk It photos side by side, one per country, for the clue that splits them (script & words → language, plates, bollards, poles, road lines, Google car → car & camera), loaded as the pair scrolls into view; the network of flags and the pair texts stay. A country without a Plonk It guide gets one line in its Key Card instead of text tiles and the visible-text list. Removed as unused: `refs.js` (photo links), `landcover.js` and its builder, the drawing helpers of the Key Card and lenses, the phone's swipe row of drawn tiles, 115 dead CSS selectors, and the Practice leftovers (an old #practice or #table link now shows #globe; the quiz's saved record is cleared). `render.js` stays: its parser reads the clue data.
 - **Phone map buttons (15 Dec):** with no Key Card open, the map buttons sit 12 px above the tab bar (the empty strip below them is gone); with a card open they sit 12 px above it again (the sheet's lift still used the old card height and let the card cover them). The map credits (ⓘ) stay at the right, one row above the buttons, and rise with them; the opening hint sits a row higher.
 - **Compare with photos (15 Dec):** the comparison keeps every clue name on the left, but in place of the drawings each country shows one Plonk It photo per clue (plate, language, poles, bollards, road lines, warning signs, guardrails, houses, car and camera): the tip its guide marks as important, else the first. Our text stays under it; each photo opens its guide. A country without a guide (or without that clue) shows the text only. The small car drawing of the driving-side row stays.
 - **Leaner Key Card (15 Dec):** the look-alike lines (script and words) at the foot of the Clues tab are gone, and the Compare tab lists the look-alikes by name only; the side-by-side comparison shows how they differ.
@@ -65,12 +66,11 @@ Detail moved out of the README to keep it short. The README has the overview.
 ## Repository layout
 | Folder | What is in it |
 |---|---|
-| `site/` | The original explorer: a static website, no build step, plus `refs.js` for the real-photo links |
+| `site/` | The explorer: a static website, no build step |
 | `data/csv/` | The source tables (countries, clues, languages, regions, route numbering) |
-| `scripts/refs/` | How the real-photo links in `site/shared/data/refs.js` were gathered and how to rebuild them |
+| `scripts/refs/` | How the Plonk It photos and notes in `site/shared/data/plonkit/` are gathered and rebuilt (`build_plonkit.py`) |
 | `scripts/routes/` | Builds `site/shared/data/routes.js`, the route numbering maps |
 | `scripts/meta/` | Builds `site/shared/data/data.js` from the sheet tables (`build_data.py`). `americas_2026_11.py` and `africa_2026_11.py` hold the Americas and Africa clue text. The pole and bollard specs are in `geocoach_2026_11.py`, `top50_2026_11.py` and `all_gaps_2026_11.py`; run them in that order, then `build_data.py`. `meta_extra.json` holds the look-alike pairs and camera notes |
-| `scripts/landcover/` | Builds `site/shared/data/landcover.js`, the green and cream land colours of the zoomed-out globe, from the Köppen-Geiger climate map (`build_landcover.py`) |
 | `scripts/borders/` | Builds the country and region outlines (`site/shared/geo/geo.js`, `world.js`, `regions.js`); after any change to `geo.js`, run `node scripts/borders/make_geo_lite.cjs site/shared/geo` to rebuild `site/shared/geo/geo_lite.js` |
 | `docs/cheatsheets/` | Beginner, Amateur and Pro cheatsheets (PDF) |
 | `.github/workflows/` | Publishes `site/` from `main` to GitHub Pages |

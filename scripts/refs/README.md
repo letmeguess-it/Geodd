@@ -1,44 +1,10 @@
-# Real-photo links (`site/shared/data/refs.js`)
+# Plonk It photos and notes
 
-The explorer draws plates, bollards, poles and road lines from descriptions. `site/shared/data/refs.js` adds links that open the real
-photos on three community guides, per country and per clue. No photos are copied; the site only links to them.
-
-## Format
-`window.REFS = {pk: {...}, gm: {...}, gc: {...}}`, keyed by our country code (`UK` for the United Kingdom).
-Each value is `site-slug:entries`, entries comma-separated: a category letter, then the anchor.
-
-| Letter | Clue |
-|---|---|
-| p | number plates |
-| b | bollards |
-| o | utility poles |
-| c | Google car and camera |
-| h | houses and roofs |
-| r | road lines |
-| v | chevrons |
-
-| Key | Site | Link built in `app.js` (`refLinks`) |
-|---|---|---|
-| pk | Plonk It | `https://www.plonkit.net/<slug>#<tip id>` (4-character tip anchor on the country guide) |
-| gm | Geometas | `https://www.geometas.com/metas/detail/<uuid>/` (one photo per page) |
-| gc | GeoCoach | `https://www.geocoach.me/theory/<slug>/identify#feature-<id>`; `<id>@n` = `https://www.geocoach.me/theory/meta/<page n>#feature-<id>` with pages `bollards, poles, license-plate, chevron` |
-
-At most two links per clue per site.
-
-## How it was gathered (2026-11-30)
-- **Plonk It:** each country guide loaded in the browser; every tip block (`div` with a 4-character id and an image)
-  was classified by its image file name (`tr_bollard.png`, `tr_licenceplate.png`, `tr_gen4car.png`, …), else by its text.
-- **Geometas:** the pre-rendered country pages (`/metas/countries/<slug>/`, multi-word slugs use underscores);
-  each meta's text was classified by keyword (bollard, pole, plate, car/camera/generation, chevron, house/roof, lines).
-- **GeoCoach:** the JSON embedded in each `/theory/<slug>/identify` page (`script#vike_pageContext`), using each
-  feature's `l1_feature_type` (Road Bollards, Utility Poles, Private/Commercial, Google Car, Roof Style, Lane Lines, Chevrons);
-  the `/theory/meta/*` pages fill countries whose page lists nothing.
-
-Countries with no link from any site: Afghanistan, Åland, Armenia, Aruba, Belize, Georgia, Kosovo, Maldives, Midway,
-Palestine (Geometas plate only), Paraguay (GeoCoach only) and a few small territories.
+The photo links of 30 Nov (`site/shared/data/refs.js`, the Key Card's Photos tab) were removed on 15 Dec: the
+Key Card, the Compare view and Look-alikes now show the Plonk It photos themselves (below).
 
 ## Plonk It photos in the Key Card (`site/shared/data/plonkit/`)
-The Key Card's Clues tab shows every tip of a country's Plonk It guide (except houses): its photo (from plonkit.net) and caption, one sub-tab per clue. These replace the drawn roadside clues and the visible-text list; a country without a guide keeps those.
+The Key Card's Clues tab shows every tip of a country's Plonk It guide (except houses): its photo (from plonkit.net) and caption, one sub-tab per clue. Compare and Look-alikes show one photo per country and clue (the tip marked important, else the first). These replace the drawn roadside clues and the visible-text list; a country without a guide keeps those.
 
 - **Data:** `site/shared/data/plonkit/<CODE>.js`, one file per country (130), loaded when that country's card opens, plus
   `index.js` (code → guide slug and tip count, loaded with the page). Row: `[tip id, clue, image path(s) under /images/ joined by |,
@@ -50,7 +16,7 @@ The Key Card's Clues tab shows every tip of a country's Plonk It guide (except h
 - **Clues:** Plonk It's own tags first (license plates, bollard, pole, roadline, chevron/sign, guardrail, language, coverage,
   architecture, landscape/vegetation), then the image file name, then the text; untagged tips in "Regional…" or "Spotlight"
   sections become `region`, the rest `other`. Tips tagged `important` also appear under "Key tips".
-- **Rebuild (12 Dec 2026: 130 guides, 5,088 tips):** in a browser on plonkit.net, for each slug in `refs.js` (`pk`), fetch
+- **Rebuild (12 Dec 2026: 130 guides, 5,088 tips):** in a browser on plonkit.net, for each slug in `site/shared/data/plonkit/index.js`, fetch
   `/<slug>` and read `<script id="__PRELOADED_DATA__">` → `data.public.steps`; collect every item with an `id` and
   `data.image`/`data.images` as `[id, imageUrl(s) joined by |, text lines joined by \n, section title, tags joined by ,]`
   into `{CODE: {slug, upd: updatedAt, rows}}`. Wait 1.5 s between pages (faster requests get empty pages). Then:

@@ -1,7 +1,7 @@
 /* Layer registry and tile compositor (Phase 0 of the imagery plan).
    - Registry: an extra raster layer is a MapLibre custom protocol (name://z/x/y) whose tiles we make in the page. Its data file
      loads on first use (lazyScript), so nothing is fetched before the globe first draws. Its corner credit comes from credits.js.
-     The land colours (lc://, landcover.js) were the first such layer; map.js now registers them here.
+     The land colours (lc://, landcover.js) were the first such layer; they were removed on 15 Dec (satellite imagery is the base).
    - Compositor: blends one or more decoded tiles pixel by pixel, with each pixel's longitude and latitude at hand, and returns
      a PNG for MapLibre. Phase 1's day/night line is built on it.
    - Tile maths: web-mercator tile pixel -> lon/lat. Longitude depends only on the column and latitude only on the row, so a

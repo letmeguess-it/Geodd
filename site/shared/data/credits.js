@@ -14,8 +14,6 @@
   'use strict';
   const a = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   const list = [
-    {id: 'landcover', name: 'Köppen-Geiger climate map (Rubel et al. 2016)', url: 'https://koeppen-geiger.vu-wien.ac.at/', licence: 'Freely provided by the authors; kgcpy BSD-3-Clause',
-      attr: 'Land colours: Köppen-Geiger climate map, Rubel et al. 2016', changes: 'Recoloured to the Google Maps palette, cut into tiles', files: 'site/shared/data/landcover.js', legacy: true},
     // Phase 1 (not drawn until its layer is registered)
     {id: 'bluemarble', name: 'NASA Blue Marble: Next Generation', url: 'https://visibleearth.nasa.gov/images/73909', licence: 'Public domain (NASA)', licenceUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
       attr: `Imagery: ${a('https://visibleearth.nasa.gov/images/73909', 'NASA Blue Marble')}`, changes: 'December 2004 with topography and bathymetry, 5,400 px, resized and cut into map tiles', files: 'site/shared/imagery/day/'},

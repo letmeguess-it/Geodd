@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.plonkit.net; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/engine/layout.js?v=2026-12-13a"></script><!-- picks desktop or mobile before the first paint -->
-<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-15e"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
+<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-15f"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
 <title>World Meta Explorer</title>
 <link rel="stylesheet" href="shared/vendor/maplibre-gl.css?v=6.21.0">
 <link rel="modulepreload" href="shared/vendor/maplibre-gl.mjs?v=6.21.0"><!-- MapLibre starts downloading at once, not after maplibre-boot.js -->
@@ -48,19 +48,16 @@ html,body{height:100%;margin:0;background:var(--surface);color:var(--text);font-
 button,input{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,.t:focus-visible,.chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app{height:100vh;height:100dvh;display:flex;flex-direction:column}
-
 /* no top bar: a sidebar on the left (search, driving-side filter, views, then sign-in, GeoGuessr and About at the bottom); the title sits above the globe */
 h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-spacing:-.01em;white-space:nowrap}
 .body{flex:1;min-height:0;display:flex;position:relative}
 .side{flex:none;width:264px;display:flex;flex-direction:column;gap:14px;padding:12px 10px;border-right:1px solid var(--line);background:var(--surface);position:relative;z-index:50;overflow:visible}
-.slab{display:block;font-size:.64rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 4px}
 .abt{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:6px 6px;border-radius:9px;cursor:pointer;color:var(--text-2);font-size:.85rem;text-align:left}
 .abt:hover{background:var(--surface-2);color:var(--text)}
 .abt[aria-expanded="true"]{background:var(--surface-2);color:var(--text)}
 .home{color:inherit;text-decoration:none;border-radius:6px;padding:2px 4px;margin:0 -4px}
 .home{display:inline-flex;align-items:center;gap:6px}
 .home:hover{background:var(--surface-2)}
-.hico{width:20px;height:20px;flex:none;display:block;color:var(--s1)}
 .home:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .sp{flex:1}
 .dchips{flex:1;display:flex;gap:2px;min-width:0;border:1px solid var(--line-2);background:var(--surface-2);border-radius:999px;padding:2px}
@@ -109,7 +106,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .about[hidden]{display:none}
 .about p{margin:0 0 6px}.about p:last-child{margin:0}
 .lay-sw{font:inherit;font-size:.85rem;color:inherit;background:none;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;cursor:pointer}.lay-sw:hover{background:var(--line)}
-
 /* stage: the view fills it, the Key Card floats on top */
 .stage{position:relative;flex:1;min-height:0;overflow:hidden}
 /* the title, centred above the globe (and over the view when the Key Card is open) */
@@ -118,7 +114,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 /* the title shows only on the start screen and on the globe at 0% zoom (0–5%; map.js / app.js set #stage.zoomed) */
 .ttl{transition:right .22s ease,opacity .2s ease,visibility 0s}
 #stage:not(.landing):not(.on-globe) .ttl,#stage.zoomed:not(.landing) .ttl{opacity:0;visibility:hidden;transition:right .22s ease,opacity .2s ease,visibility 0s linear .2s}
-.ttl .hico{width:24px;height:24px}
 .stage.on-globe .ttl{display:flex}
 .stage.on-globe #view{top:56px}
 .stage.shrink .ttl{right:537px}
@@ -128,7 +123,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .fl{display:inline-block;width:20px;height:13px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none;vertical-align:middle}
 .fl svg{width:100%;height:100%;display:block}
 .muted{color:var(--muted)}
-
 /* globe */
 .globewrap{position:absolute;inset:0}
 .gmap{position:absolute;inset:0;background:transparent}
@@ -146,15 +140,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .globe{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .globe.pt{cursor:pointer}
 .globe.grabbing{cursor:grabbing}
-.g-sea{fill:var(--sea);stroke:var(--line-2);stroke-width:1}
-.g-grat{fill:none;stroke:var(--line);stroke-width:.5;opacity:.6;pointer-events:none}
-.g-shade{pointer-events:none}
-.g-reg{fill:none;stroke:var(--surface);stroke-width:.55;opacity:.6;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.g-nat{fill:none;stroke:var(--surface);stroke-width:1.5;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.cn.byreg{stroke:none}
 .cn.lined{stroke-width:1.5;stroke-linejoin:round}
-.hl.hovr{stroke-width:1.6;fill:rgba(255,255,255,.28)}
-.g-base{fill:var(--ctx);stroke:var(--surface);stroke-width:.5;vector-effect:non-scaling-stroke}
 .ctx{fill:var(--ctx);stroke:var(--surface);stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
 .cn,.mk{cursor:pointer;transition:opacity .15s}
 .cn{stroke:var(--surface);stroke-width:.8;vector-effect:non-scaling-stroke}
@@ -163,17 +149,13 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .cn.dl,.mk.dl{fill:var(--s2)}
 .cn.off,.mk.off{opacity:.2}
 .hl{fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke:var(--focus)}
-.hl.hov{stroke-width:1.8}
 .hl.sel{stroke-width:3}
 .lab{fill:var(--text);font-weight:600;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--surface);stroke-linejoin:round;opacity:.92}
 .lab.off{opacity:.3}
 .gctl{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
 .gmsg{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:var(--pop);border:1px solid var(--line-2);font-size:.78rem;color:var(--text-2);box-shadow:var(--shadow);transition:opacity .5s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .gmsg.hide{opacity:0}
-
 /* look-alikes */
-.gview{position:absolute;inset:0}
-.gview svg{display:block;width:100%;height:100%}
 .edge{stroke:var(--text-2);stroke-opacity:.38;stroke-width:1.6;fill:none;transition:stroke-opacity .15s}
 .edge.on{stroke:var(--s1);stroke-opacity:1;stroke-width:3.4}
 .edge-hit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
@@ -182,12 +164,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .nodeg .ring{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
 .nodeg.sel .ring{stroke:var(--focus);stroke-width:3}
 .nodeg text{font-size:10.5px;fill:var(--text);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
-.pairbox{position:absolute;left:10px;top:10px;max-width:min(340px,70%);background:var(--pop);border:1px solid var(--line-2);border-radius:10px;padding:7px 10px;font-size:.8rem;color:var(--text-2);box-shadow:var(--shadow)}
-.pairbox b{color:var(--text);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pairbox .kind{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:0 7px;font-weight:500}
-.pairbox p{margin:3px 0 0}
-
-
 /* tooltip */
 .tip{position:fixed;z-index:70;pointer-events:none;background:var(--pop);border:1px solid var(--line-2);box-shadow:var(--shadow);border-radius:10px;padding:8px 10px;width:max-content;max-width:260px;font-size:.78rem;line-height:1.38;color:var(--text-2)}
 .tip[hidden]{display:none}
@@ -195,19 +171,8 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .tip .tt{font-weight:700;color:var(--text);margin-bottom:3px;font-size:.82rem}
 .tip .big{display:flex;justify-content:center;margin:5px 0}
 .tip .tp{margin-top:3px}
-
 /* drawings */
 .draw svg{width:100%;height:100%;display:block}
-.draw-pole{height:80px;aspect-ratio:120/200}
-.draw-bollard{height:80px;display:flex;justify-content:center}
-.draw-bollard svg{width:auto;max-width:100%;height:100%}
-.draw-road{width:96px;aspect-ratio:200/150}
-.draw-plate{width:100%;max-width:150px}
-.draw-plate svg{height:auto}
-.tip .draw-bollard,.tip .draw-pole{height:150px}
-.tip .draw-road{width:170px}
-.tip .draw-plate{width:180px;max-width:none}
-
 /* Key Card */
 .card{position:absolute;top:8px;right:8px;width:min(521px,calc(100% - 16px));bottom:auto;height:auto;max-height:calc(100% - 16px);overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow);z-index:20;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
 .card.open{transform:none;opacity:1;pointer-events:auto}
@@ -219,8 +184,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .pill{display:inline-flex;align-items:center;gap:5px;padding:1px 9px 1px 6px;border-radius:999px;border:1px solid var(--line-2);font-size:.74rem;white-space:nowrap;background:var(--surface-2);cursor:help}
 .pill svg{width:22px;height:14px}
 .kc-b{position:relative;padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:0 1 auto;min-height:0;overflow:auto}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .t{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:5px 6px 6px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:help}
 .t:hover{border-color:var(--line-2)}
 .tk{font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -229,7 +192,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .t .tl b{font-size:.74rem;font-weight:600}
 .t .tl span{font-size:.68rem;color:var(--muted)}
 .t.na{border-style:dashed;background:transparent}
-.t .ttxt{font-size:.68rem;line-height:1.25;color:var(--text-2);text-align:left;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .t.na .art{color:var(--muted);font-size:.7rem;text-align:center;line-height:1.2}
 .sample{font-size:.92rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:flex;align-items:center;flex:1;min-height:30px}
 .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
@@ -237,12 +199,8 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 /* tile header: the clue's name | a short description, on one line */
 .th{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
 .th .tk{white-space:nowrap}
-.tsep{margin:0 4px;color:var(--line-2);font-size:.7rem}
-.tds{font-size:.7rem;font-weight:600;color:var(--text)}
 /* Language tile: the welcome line, then the language (a dropdown when the country has several) */
-.lgt{gap:4px}
 .lg-s{font-size:.9rem;font-weight:700;line-height:1.25;color:var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;min-height:30px;align-content:center}
-.lgt .lg-n{font-size:.74rem;font-weight:500;color:var(--text-2)}
 .dd>summary{list-style:none;cursor:pointer;user-select:none}
 .dd>summary::-webkit-details-marker{display:none}
 .lg-b{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:7px;padding:1px 4px 1px 7px}
@@ -252,7 +210,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 @keyframes lgFlash{0%{color:var(--s1)}100%{color:inherit}}
 .lg-s.lg-flash{animation:lgFlash 1.2s ease-out}
 @media (prefers-reduced-motion:reduce){.lg-s.lg-flash{animation:none}}
-.lg-c,.dd .rn{flex:none;font-size:.62rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:1.5}
+.lg-c{flex:none;font-size:.62rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:1.5}
 .rv{width:12px;height:12px;flex:none;color:var(--muted);transition:transform .15s}
 .dd[open] .rv{transform:rotate(180deg)}
 /* the floating list: lines up with the card's edges and covers what is below it */
@@ -272,23 +230,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .lg-o[aria-selected="true"]{background:color-mix(in srgb,var(--s1) 10%,var(--surface))}
 .lg-o[aria-selected="true"] .lg-a{color:var(--text-2)}
 /* Visible text clues: one row; opens Streets, Roads, Regions and Signs together */
-.vt-b{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:6px 8px}
-.vt-r{display:flex;align-items:center;gap:7px;min-width:0}
 /* the preview: letters and street words, readable with the list closed */
-.vt-pv{display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-.vt-pv i{font-style:normal;flex:none;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;line-height:1.55;color:var(--text)}
-.vt-pv .pv-l{min-width:22px;text-align:center;padding:0 4px;font-size:.82rem}
-.vt-pv .pv-l.gv{font-weight:800;border-color:var(--line-2);background:var(--surface)}
-.vt-pv .pv-w{padding:0 6px;font-size:.74rem}
-.vt-pv .pv-s{border:0;background:none;width:1px;height:14px;background:var(--line-2);margin:0 4px;border-radius:0}
-.vt-b:hover,.vt-b:focus-visible,.vt[open] .vt-b{border-color:var(--s1)}
-.vt-t{flex:none;font-size:.62rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text)}
-.vt-c{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem;color:var(--muted)}
-.vt-p{max-height:19rem;padding:4px 10px 10px}
-.vt-g{padding-top:7px}
-.vt-g+.vt-g{border-top:1px solid var(--line);margin-top:7px}
-.vt-h{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:.62rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.chs{display:flex;flex-wrap:wrap;gap:3px 4px;min-width:0}
 /* the Language tooltip carries the letters that used to have their own row */
 .tlet{margin-top:7px;padding-top:6px;border-top:1px solid var(--line)}
 .tlet-k{font-size:.62rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
@@ -296,12 +238,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .tlet-l span{min-width:20px;text-align:center;border:1px solid var(--line);background:var(--surface-2);border-radius:5px;padding:0 4px;font-size:.84rem;line-height:1.5}
 .tlet-l span.gv{font-weight:800;border-color:var(--line-2);background:var(--surface)}
 .tlet-n{margin-top:4px;font-size:.68rem;color:var(--muted)}
-.wd{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:0 6px;font-size:.74rem;line-height:1.55;color:var(--text);cursor:help;white-space:nowrap}
-.wd.lt{font-size:.82rem;min-width:22px;text-align:center;padding:0 4px}
-.wd.gv{font-weight:700;border-color:var(--line-2);background:var(--surface)}
-.wd.pf{font-weight:600;font-variant-numeric:tabular-nums}
-.wd.rg{cursor:default;color:var(--text-2)}
-.wd.more{color:var(--muted);border-style:dashed}
 .sbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
 .sbox{position:relative;min-width:0}
 .sico{position:absolute;left:10px;top:16px;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
@@ -322,11 +258,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .sres .more{color:var(--muted);font-size:.72rem}
 .sres .nt{overflow-wrap:anywhere}
 .cn.wk,.mk.wk{opacity:.5}
-.preg{fill:rgba(255,255,255,.5);stroke:var(--text);stroke-width:1.7;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer}
-.ptown{fill:#fff;stroke:var(--text);stroke-width:2;cursor:pointer}
-.plab{fill:var(--text);font-weight:700;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
-.wd[data-q]{cursor:pointer;transition:border-color .12s,background .12s}
-.wd[data-q]:hover,.wd[data-q]:focus-visible{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 10%,var(--surface))}
 .lab.wk{opacity:.6}
 /* suggestions open beside the sidebar, over the map, so the views and filters under the search line stay visible */
 .sug{position:absolute;left:calc(100% + 20px);right:auto;width:min(460px,calc(100vw - 310px));top:-1px;margin:0;padding:4px;list-style:none;background:var(--pop);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--shadow);z-index:30;max-height:min(560px,calc(100dvh - 140px));overflow:auto}
@@ -339,8 +270,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .sug .fls{display:flex;gap:3px;align-items:center;flex:none}
 .sug .fl{width:18px;height:12px}
 .sug .more{font-size:.68rem;color:var(--muted)}
-
-
 /* look-alikes by continent */
 .twv{position:absolute;inset:0;display:flex;flex-direction:column}
 .tw-bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 6px}
@@ -385,8 +314,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .sd-sc{margin-left:auto;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .sd-arr{flex:none;color:var(--muted);display:grid;place-items:center}
 .sd-nextlv{display:flex;justify-content:flex-end;margin-top:6px}
-.sd-lv{margin:22px 0 8px;font-weight:700;font-size:1rem;display:flex;gap:10px;align-items:baseline}
-.sd-lv span{font-weight:400;color:var(--muted);font-size:.85rem}
 .sd-step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 .sd-step.next{border-color:var(--s1);box-shadow:0 0 0 1px var(--s1)}
 .sd-step.done{opacity:.7}
@@ -409,9 +336,9 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .btn:hover{border-color:var(--text-2)}
 .btn.pri{background:var(--text);color:var(--surface);border-color:var(--text)}
 .btn.pri .muted{color:inherit;opacity:.6;font-size:.75rem;margin-left:4px}
-.qz-track{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin-top:3px}
-.qz-track i{display:block;height:100%;background:#1f8a4c;border-radius:3px}
-.qz-track i.s{background:var(--s1)}
+.prog-track{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin-top:3px}
+.prog-track i{display:block;height:100%;background:#1f8a4c;border-radius:3px}
+.prog-track i.s{background:var(--s1)}
 /* Key Card tabs and route numbering */
 .kc-tabs{display:flex;gap:2px;margin:6px 10px 0;background:var(--surface-2);padding:2px;border-radius:9px;border:1px solid var(--line);flex:none}
 .kc-tab{flex:1;border:0;background:transparent;padding:3px 8px;border-radius:7px;cursor:pointer;color:var(--text-2);font:inherit;font-size:.78rem;font-weight:500}
@@ -445,9 +372,7 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .rt-s{font-size:.78rem;line-height:1.42;color:var(--text);margin:0}
 .rt-n{font-size:.68rem;line-height:1.38;color:var(--muted);margin:0;border-top:1px solid var(--line);padding-top:6px}
 .rt-k{font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
-
 /* narrower screens: the title shrinks to a globe icon that still leads home */
-
 /* start screen: over the globe, which stays visible around it */
 .land{position:absolute;inset:0;z-index:25;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:clamp(14px,5vh,56px) 14px 24px;background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:landIn .25s ease}
 .land[hidden]{display:none}
@@ -474,7 +399,6 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .land-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .land-foot{margin:14px 0 0;font-size:.75rem;color:var(--muted)}
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .land{padding:10px 8px 16px}:where(html[data-ui="mobile"]) .land-doors{grid-template-columns:minmax(0,1fr)}:where(html[data-ui="mobile"]) .land-in{border-radius:16px}
-
 /* compare: two countries side by side */
 .cmpv{position:absolute;inset:0;z-index:45;overflow:auto;padding:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .cmpv[hidden]{display:none}
@@ -504,7 +428,7 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .cmp-art{display:flex;align-items:center;min-height:30px}
 .cmp-car svg{width:34px;height:21px;display:block}
 /* 15 Dec: one Plonk It photo per country and clue, in place of the drawings */
-.cmp-ph{display:block;width:100%;max-width:300px;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:var(--surface-3)}
+.cmp-ph{display:block;text-decoration:none;color:inherit;width:100%;max-width:300px;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:var(--surface-3)}
 .cmp-ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
 .cmp-ph:hover img{transform:scale(1.04)}
 .cmp-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -513,8 +437,24 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .cmp-sample{font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
 .cmp-note{margin:10px 2px 0;font-size:.72rem;color:var(--muted)}
 .tw-item{position:relative}
-.tw-item .tw-row{padding-bottom:30px}
-.tw-cmp{position:absolute;right:9px;bottom:7px;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:1px 10px;font-size:.72rem;color:var(--text-2);cursor:pointer;min-height:24px}
+.tw-item{padding-bottom:8px;border-bottom:1px solid var(--line)}
+/* 15 Dec: under each pair, its two Plonk It photos for the clue that splits it, then Compare */
+.tw-phs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 9px 0}
+.tw-ph{display:flex;flex-direction:column;gap:3px;min-width:0;text-decoration:none;color:var(--text-2)}
+.tw-phc{display:flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-phc .fl{width:18px;height:12px;flex:none}
+.tw-pi{display:grid;place-items:center;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--surface-3)}
+.tw-pi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+a.tw-ph:hover .tw-pi img{transform:scale(1.05)}
+a.tw-ph:hover .tw-pi,a.tw-ph:focus-visible .tw-pi{box-shadow:0 0 0 2px var(--s1)}
+a.tw-ph:focus-visible{outline:none}
+.tw-ph.none .tw-pi span,.tw-ph.bad .tw-pi::after{font-size:.68rem;color:var(--muted);text-align:center;padding:0 8px}
+.tw-ph.bad .tw-pi img{display:none}.tw-ph.bad .tw-pi::after{content:"Photo unavailable"}
+.tw-ph.wait .tw-pi{animation:twpulse 1.2s ease-in-out infinite alternate}
+@keyframes twpulse{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.tw-ph.wait .tw-pi{animation:none}}
+.tw-cr{margin:0;padding:6px 12px;font-size:.7rem;color:var(--muted);border-top:1px solid var(--line)}
+.tw-cmp{display:block;margin:7px 9px 0 auto;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:1px 10px;font-size:.72rem;color:var(--text-2);cursor:pointer;min-height:24px}
 .tw-cmp:hover{border-color:var(--s1);color:var(--s1)}
 /* mobile layout (data-ui, set by shared/engine/layout.js) */
   :where(html[data-ui="mobile"]) .cmpv{position:fixed;top:auto;left:0;right:0;bottom:0;height:calc(100dvh - 90px);z-index:60;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -524,8 +464,6 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
   :where(html[data-ui="mobile"]) .cmp-hd .cmp-k{display:none}
   :where(html[data-ui="mobile"]) .cmp-hd{top:-10px}
   :where(html[data-ui="mobile"]) .cmp-col{flex-wrap:wrap}:where(html[data-ui="mobile"]) .cmp-col .kc-flag{display:none}:where(html[data-ui="mobile"]) .cmp-open{display:none}
-
-
 /* tablets: a narrower sidebar */
 @media (max-width: 1080px){ .side{width:232px} }
 /* phones: one tab at a time. A row of tabs that slides sideways (views, GitHub, Sign in, GeoGuessr, About), then one line with
@@ -536,7 +474,7 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
   :where(html[data-ui="mobile"]) .mslide{order:0;flex:0 0 calc(100% + 20px);min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -10px;padding:6px 10px 0;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
   :where(html[data-ui="mobile"]) .mslide::-webkit-scrollbar{display:none}
   :where(html[data-ui="mobile"]) .tabs{flex:none;flex-direction:row;gap:2px}
-  :where(html[data-ui="mobile"]) .tab,:where(html[data-ui="mobile"]) .mslide>.sgn,:where(html[data-ui="mobile"]) .mslide>.gg,:where(html[data-ui="mobile"]) .mslide>.abt{flex:none;scroll-snap-align:start}
+  :where(html[data-ui="mobile"]) .tab,:where(html[data-ui="mobile"]) .mslide>.sgn,:where(html[data-ui="mobile"]) .mslide>.abt{flex:none;scroll-snap-align:start}
   :where(html[data-ui="mobile"]) .tab{padding:9px 12px 11px;font-size:.9rem;gap:7px;border-radius:9px 9px 0 0}
   :where(html[data-ui="mobile"]) .tab svg{display:block;width:17px;height:17px}
   :where(html[data-ui="mobile"]) .tab[aria-selected="true"]{background:transparent;box-shadow:none}
@@ -560,7 +498,6 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
   :where(html[data-ui="mobile"]) .card{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:55vh;max-height:55dvh;border-radius:16px 16px 0 0;transform:translateY(105%);z-index:40}
   :where(html[data-ui="mobile"]) .card.open{transform:none}
   :where(html[data-ui="mobile"]) .stage.shrink #view{right:0}
-
 /* ---------- liquid glass: a country open on the globe (desktop) ----------
    The map fills the whole page; the sidebar, the Key Card and the title float over it as frosted glass,
    about 10% see-through over a heavy blur, so the map shows behind them without disturbing what they say. */
@@ -623,6 +560,7 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 @media (prefers-reduced-motion: reduce){.lyr-sw,.lyr-sw::after{transition:none}}
 .bio-leg{position:absolute;left:42px;bottom:calc(100% + 6px);max-height:calc(600% + 36px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:5px 8px;font-size:.68rem;color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.12);min-width:150px} /* beside the button column, shown while Biomes is on */
 .bio-leg[hidden]{display:none}
+.kc-nog{margin:10px 2px 8px;font-size:.8rem;line-height:1.45;color:var(--text-2)} /* a country without a Plonk It guide: one line, no clues */
 .kc-bio{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 2px;font-size:.74rem;color:var(--text-2);cursor:help} /* Key Card biome line (Phase 3) */
 .kc-bio[hidden]{display:none}
 .bio-k{font-weight:600;color:var(--text);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
@@ -641,37 +579,14 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .t3d{display:none!important} /* the old sidebar switch: replaced by the map's 3D button (#g-3d) */
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .gctl{gap:4px}:where(html[data-ui="mobile"]) .gzs input[type=range]{width:56px}
 /* Poles, Bollards, Road lines: one full-width row each; the drawing keeps its size, the name | description and detail sit beside it */
-.g3.rows{display:flex;flex-direction:column;gap:6px}
-.g3.rows .t{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:10px;row-gap:2px;align-items:start;padding:6px 8px}
-.g3.rows .t .art{grid-column:1;grid-row:1/3;min-height:0;align-self:center}
-.g3.rows .t .th{grid-column:2;grid-row:1;-webkit-line-clamp:1}
-.g3.rows .tdx{grid-column:2;grid-row:2;font-size:.72rem;line-height:1.35;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.g3.rows .t:has(.ttxt){grid-template-columns:minmax(0,1fr)}
-.g3.rows .t:has(.ttxt) .art{grid-column:1;grid-row:2;justify-content:flex-start}
-.g3.rows .t:has(.ttxt) .th{grid-column:1}
-.g3.rows .t.na{display:flex;align-items:center;gap:8px}
 /* a clue clicked on the Key Card, shown on the globe: its name and a button to clear it, under the (empty) search box */
 .sres .sclr{width:22px;height:22px;font-size:.7rem;margin-left:auto;flex:none}
 /* the three drawings in equal frames: 112 x 84, sky above and ground below, so a pole, a bollard and a road line line up */
-.g3.rows .t .art,.rs-th .fr{width:112px;height:84px;flex:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:6px;background:linear-gradient(#dfe8ef 93%,#b7c2a5 93%)}
-.g3.rows .t .art>*,.rs-th .fr>*{height:100%;width:auto;max-width:100%}
-.g3.rows .t .art .draw-road,.rs-th .fr .draw-road{width:100%;height:100%;aspect-ratio:auto}
-.g3.rows .t .art svg,.rs-th .fr svg{display:block;height:100%;width:auto;max-width:100%}
-.g3.rows .t .art .draw-road svg,.rs-th .fr .draw-road svg{width:100%;height:100%}
 /* Roadside clues: the sub-panel shows all three at once, no scrolling */
-.rs-p{max-height:none;overflow:visible;padding:8px}
-.rs-pv{display:flex;gap:8px;align-items:flex-end}
-.rs-th{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1}
-.rs-th .fr{width:100%;max-width:150px;height:87px} /* 30% taller again: the drawings grow with it */
+ /* 30% taller again: the drawings grow with it */
 .rs{cursor:default;padding:8px 8px 9px}
-.rs-th{cursor:help;border-radius:8px;padding:2px}
-.rs-th:hover .fr,.rs-th:focus-visible .fr{box-shadow:0 0 0 2px var(--s1)}
-.rs-th i{font-style:normal;font-size:.66rem;font-weight:600;color:var(--text-2)}
-/* the meta names inside the Key Card: very bold, in the accent colour, so they stand apart from the text */
-.kc-b .tk,.vt-t,.vt-h,.rt-k,.tlet-k{font-weight:800!important;letter-spacing:.09em;color:var(--s1)!important;font-size:.64rem}
-.kc-b .th .tds{font-weight:700}
+/* the meta names inside the Key Card: very bold, in the accent colour, so they stand apart from the text */.kc-b .tk,.rt-k,.tlet-k{font-weight:800!important;letter-spacing:.09em;color:var(--s1)!important;font-size:.64rem}
 /* the language bar runs the full width of its tile */
-.lgt details.lg{width:100%}
 .lg-b{display:flex;width:100%;max-width:none;box-sizing:border-box}
 .lg-b .lg-n{flex:1;min-width:0}
 .lg-b:has(.lg-st) .lg-n{flex:none}
@@ -688,7 +603,6 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .kc-l2 .pill svg{width:18px;height:11px}
 .kc-l2 .pill.call{padding:0 8px}
 /* the title: no globe icon */
-.ttl .hico{display:none}
 /* the search box: one ✕ clears the text and closes the list (no separate Close button) */
 .scl{display:none!important}
 /* the globe button and the Back button beside the zoom controls */
@@ -699,11 +613,9 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 /* the typing box sits exactly where the number was, the same size: the slider never moves */
 .gzi{width:40px;min-width:40px;height:20px;box-sizing:border-box;flex:none;margin:0;border:1px solid var(--s1);border-radius:5px;background:var(--surface);color:var(--text);
   font-family:inherit;font-size:.74rem;font-weight:600;line-height:18px;text-align:right;padding:0 3px;font-variant-numeric:tabular-nums;outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--s1) 25%,transparent)}
-@media (max-width: 430px){ :where(html[data-ui="mobile"]) .dchip{padding:4px 8px} :where(html[data-ui="mobile"]) .slab{display:none} }
+@media (max-width: 430px){ :where(html[data-ui="mobile"]) .dchip{padding:4px 8px}  }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
-
 /* Key Card (14 Dec): 40% wider; language and Compare in the header; Plonk It photos as sub-tabs in the Clues tab */
-.g2.g1{grid-template-columns:1fr}
 .kc-l2{flex-wrap:wrap;align-items:center;row-gap:4px}
 .kc-h .kc-lg{position:static}
 .kc-l2 .kc-lg{display:flex} /* laid out like the two pills beside it, so all three sit on one line */
@@ -795,6 +707,7 @@ html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the g
 .gfilt{display:none}
 html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;top:12px;left:12px;z-index:30}
 html[data-ui="mobile"] .stage.on-globe .gfilt{display:block;position:absolute;top:10px;left:10px;z-index:30} /* 15 Dec: phones too, under the search line */
+html[data-ui] .stage.landing.on-globe .gfilt{display:none} /* not over the start screen */
 html[data-ui="mobile"] .fgrp{display:none} /* the Right / Left chips gave way to the map's filter button */
 html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 .gfilt-b{width:36px;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--pop);color:var(--text-2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);position:relative}
@@ -866,11 +779,11 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 <!-- Every script is deferred (MapLibre 6 is an ES module, deferred too): all download at once, then run in this order once the page is parsed. Plain blocking scripts were fetched one after another, one round trip each. -->
 <script type="module" src="shared/vendor/maplibre-boot.js?v=6.21.0"></script>
 <script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
-<script defer src="shared/data/credits.js?v=2026-12-13f"></script>
+<script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14b"></script>
-<script defer src="desktop/app.js?v=2026-12-15g"></script>
-<script defer src="mobile/keycard.js?v=2026-12-15a"></script>
+<script defer src="desktop/app.js?v=2026-12-15i"></script>
+<script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15a"></script>
 </body>
 </html>

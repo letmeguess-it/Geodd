@@ -38,8 +38,7 @@ Opened straight from disk (`site/index.html`), the page uses the simpler drawn g
 
 ## More
 - [Project notes](docs/notes.md): feature details, what's new, repository layout, known gaps and ideas.
-- Real-photo links: `site/shared/data/refs.js`; how they were gathered: [scripts/refs/README.md](scripts/refs/README.md).
-- `site/shared/data/landcover.js` (land colours, built by [scripts/landcover/build_landcover.py](scripts/landcover/build_landcover.py)) and `site/shared/data/refs.js` (photo links) are no longer loaded since 14 Dec: the satellite imagery replaced the land colours and the Plonk It photos replaced the Photos tab.
+- Plonk It photos and notes: `site/shared/data/plonkit/`, built by [scripts/refs/build_plonkit.py](scripts/refs/build_plonkit.py); see [scripts/refs/README.md](scripts/refs/README.md).
 - Publishing: `.github/workflows/pages.yml` publishes `main`'s `site/` to GitHub Pages.
 
 ## Credits and licences
