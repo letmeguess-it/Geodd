@@ -33,8 +33,8 @@
   // a photo of a country for a clue, one not shown in this game lately (seen: Set of "CODE:tipid")
   async function photoOf(c, cats, seen) {
     const P = await loadP(c); if (!P) return null;
-    const all = P.tips.filter((t) => cats.includes(t[1]));
-    if (!all.length) return null;
+    const avail = cats.filter((k) => P.tips.some((t) => t[1] === k)); if (!avail.length) return null;
+    const k = pick(avail), all = P.tips.filter((t) => t[1] === k); // the clue first, then a photo of it: a clue with many tips (signs) does not crowd out the rest
     const fresh = all.filter((t) => !seen || !seen.has(c.code + ':' + t[0]));
     const r = pick(fresh.length ? fresh : all);
     return {c, cat: r[1], id: c.code + ':' + r[0], img: r[2].split('|')[0], text: r[3], sec: r[4] || '', url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
@@ -51,7 +51,8 @@
     add(pool.filter((o) => regionOf(o) === regionOf(c) && sideOf(o) === sideOf(c)));
     add(pool.filter((o) => regionOf(o) === regionOf(c)));
     if (!hard) add(pool);
-    add(C);
+    if (out.length < n - 1) add(pool);
+    for (const o of shuffle(C)) { if (out.length >= n - 1) break; if (o !== c && !out.includes(o)) out.push(o); } // a small pool: anyone, so there are always n choices
     return shuffle(out.concat(c));
   }
 
@@ -133,7 +134,7 @@
       const m = S0.cards[card.key] || {}, seen = new Set(m.last ? [m.last] : []);
       const p = await photoOf(card.c, [card.k], seen); if (dead) return;
       if (!p) { recent.push(card.key); return ask(); }
-      const opts = options(card.c, 4, pool(), false);
+      const opts = options(card.c, 4, pool().filter((o) => has(o, card.k)), false); // choices that have a photo for this clue too
       cur = {card, photo: p, opts, answer: card.c, cat: card.k};
       qEl.innerHTML = `<div class="pl-kind">${esc(CLUE[card.k])}${m.box ? ` · box ${m.box} of 5` : ' · new card'}</div><h3 class="pl-ask">Which country is this?</h3>${photoHTML(p)}
         <div class="pl-opts">${opts.map((o, i) => `<button type="button" class="pl-o" data-i="${i}"><span class="pl-key">${i + 1}</span>${fl(o)}<span>${esc(o.short)}</span></button>`).join('')}</div><div class="pl-fbx"></div>`;
@@ -179,7 +180,7 @@
     {id: 'roulette', name: 'Photo Roulette', ico: '🎲', line: 'A Plonk It photo of any clue. Which country?', rules: '10 rounds · 4 choices · streak bonus', kind: 'mcq', cats: ANY, rounds: 10, n: 4},
     {id: 'plates', name: 'Plate Rush', ico: '🚘', line: 'Number plates against the clock.', rules: '60 seconds · as many as you can · the clock stops while you read a miss', kind: 'mcq', cats: ['plate'], time: 60, n: 4},
     {id: 'survival', name: 'Survival Run', ico: '❤️', line: 'Any clue, three lives. How far can you go?', rules: '3 lives · the choices get harder every 5 right', kind: 'mcq', cats: ANY, lives: 3, n: 4, ramp: true},
-    {id: 'script', name: 'Script Sleuth', ico: '🔤', line: 'Read the writing on signs and shops.', rules: '10 rounds · 6 choices', kind: 'mcq', cats: ['lang', 'sign'], rounds: 10, n: 6},
+    {id: 'script', name: 'Script Sleuth', ico: '🔤', line: 'Read the writing on signs and shops.', rules: '10 rounds · 6 choices', kind: 'mcq', cats: ['lang', 'sign'], prefer: 'lang', rounds: 10, n: 6},
     {id: 'gauntlet', name: 'Roadside Gauntlet', ico: '🚧', line: 'Poles, bollards, road lines, guardrails. Only look-alikes as choices.', rules: '10 rounds · 4 hard choices', kind: 'mcq', cats: ROAD, rounds: 10, n: 4, hard: true},
     {id: 'twins', name: 'Twin Trouble', ico: '👯', line: 'A look-alike pair and one photo. Which of the two?', rules: '15 rounds · 2 choices · fast', kind: 'twins', rounds: 15},
     {id: 'ladder', name: 'Clue Ladder', ico: '🪜', line: 'Clues arrive one by one. Guess early for more points.', rules: '6 rounds · 6 choices · 100 points down to 25', kind: 'ladder', rounds: 6},
@@ -258,10 +259,11 @@
       if (g.src) return askText(R);
       const pool = photoPool(g.cats);
       const n = g.ramp ? (R.right >= 10 ? 6 : 4) : g.n, hard = g.hard || (g.ramp && R.right >= 5);
-      const c = bag(g.id, pool, (x) => x.code).next(), p = await photoOf(c, g.cats.filter((k) => has(c, k)), R.seen);
+      const c = bag(g.id, pool, (x) => x.code).next(), mine = g.prefer && has(c, g.prefer) && Math.random() < 0.75 ? [g.prefer] : g.cats.filter((k) => has(c, k));
+      const p = await photoOf(c, mine, R.seen);
       if (run !== R) return; if (!p) { R.i--; return next(); }
       R.seen.add(p.id);
-      const opts = options(c, n, pool, hard), q = {answer: c, cat: p.cat, photo: p, note: p.text.split('\n')[0]};
+      const opts = options(c, n, pool.filter((o) => has(o, p.cat)), hard), q = {answer: c, cat: p.cat, photo: p, note: p.text.split('\n')[0]}; // choices with a photo for the same clue
       qEl().innerHTML = `<div class="pl-kind">${esc(CLUE[p.cat] || 'Clue')}</div><h3 class="pl-ask">Which country is this?</h3>${photoHTML(p)}${optButtons(opts)}<div class="pl-fbx"></div>`;
       imgErr(qEl()); wireOpts(R, opts, q);
     }
