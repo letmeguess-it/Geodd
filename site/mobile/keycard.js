@@ -78,7 +78,7 @@
 
   var d = null, eat = false;
   // the three heights, as in mobile/mobile.css (computed, not measured: toggling classes to measure would animate the sheet)
-  function heightOf(s) { var H = window.innerHeight, nav = document.querySelector('.mnav'), nh = nav ? nav.offsetHeight : 0; return s === 'peek' ? Math.min(286, H * 0.44) : s === 'half' ? H * 0.58 : nav && nh ? H - nh - 60 : H - 100; } // the bottom tab bar (nav.js) takes nh
+  function heightOf(s) { var H = window.innerHeight, nav = document.querySelector('.mnav'), nh = nav ? nav.offsetHeight : 0; return s === 'peek' ? Math.min(330, H * 0.46) : s === 'half' ? H * 0.58 : nav && nh ? H - nh - 60 : H - 100; } // the bottom tab bar (nav.js) takes nh
   card.addEventListener('pointerdown', function (e) {
     if (!mobile() || !card.classList.contains('open') || e.button > 0) return;
     if (!e.target.closest('.kc-h')) return; // locked: only the header takes gestures (sideways = next / previous); the rest scrolls
