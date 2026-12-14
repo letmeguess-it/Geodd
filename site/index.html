@@ -76,9 +76,9 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .tab[aria-selected="true"]{background:var(--surface-2);color:var(--text);font-weight:600}
 .tab[aria-selected="true"]::before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--s1)}
 .tab[aria-selected="true"] svg{opacity:1;color:var(--s1)}
-/* each view has its own colour: a tinted tile behind a coloured icon (globe blue, study amber, look-alikes pink, table teal, practice red, GitHub grey) */
-.tab{--ic:#6b7280}.tab[data-v="globe"]{--ic:#2a78d6}.tab[data-v="study"]{--ic:#d4860b}.tab[data-v="look-alikes"]{--ic:#d4537e}.tab[data-v="table"]{--ic:#0f8f75}.tab[data-v="practice"]{--ic:#e0533d}
-@media (prefers-color-scheme: dark){.tab[data-v="globe"]{--ic:#5aa2ff}.tab[data-v="study"]{--ic:#f2b33d}.tab[data-v="look-alikes"]{--ic:#f07aa5}.tab[data-v="table"]{--ic:#3cc7a6}.tab[data-v="practice"]{--ic:#ff7a63}.tab{--ic:#9aa0a8}}
+/* each view has its own colour: a tinted tile behind a coloured icon (globe blue, study amber, look-alikes pink, GitHub grey) */
+.tab{--ic:#6b7280}.tab[data-v="globe"]{--ic:#2a78d6}.tab[data-v="study"]{--ic:#d4860b}.tab[data-v="look-alikes"]{--ic:#d4537e}
+@media (prefers-color-scheme: dark){.tab[data-v="globe"]{--ic:#5aa2ff}.tab[data-v="study"]{--ic:#f2b33d}.tab[data-v="look-alikes"]{--ic:#f07aa5}.tab{--ic:#9aa0a8}}
 .tab svg,.tab[aria-selected="true"] svg{width:26px;height:26px;padding:4px;box-sizing:border-box;border-radius:8px;opacity:1;color:var(--ic);background:color-mix(in srgb,var(--ic) 15%,transparent)}
 .tab[aria-selected="true"] svg{background:color-mix(in srgb,var(--ic) 24%,transparent)}
 .tab-link{text-decoration:none}
@@ -187,15 +187,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .pairbox .kind{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:0 7px;font-weight:500}
 .pairbox p{margin:3px 0 0}
 
-/* table */
-table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
-.tb th{position:sticky;top:0;background:var(--surface-2);text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-2);cursor:pointer;white-space:nowrap;z-index:2;font-weight:600}
-.tb td{padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tb tr{cursor:pointer}
-.tb tbody tr:hover td{background:var(--surface-2)}
-.tb tr.sel td{background:var(--surface-3)}
-.tb .cn-name{display:flex;gap:8px;align-items:center;font-weight:600}
-.tb .dom{color:var(--muted);font-weight:400}
 
 /* tooltip */
 .tip{position:fixed;z-index:70;pointer-events:none;background:var(--pop);border:1px solid var(--line-2);box-shadow:var(--shadow);border-radius:10px;padding:8px 10px;width:max-content;max-width:260px;font-size:.78rem;line-height:1.38;color:var(--text-2)}
@@ -416,69 +407,16 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .sd-ex .chip{cursor:pointer;font-size:.74rem;min-height:28px;padding:2px 9px;gap:6px}
 .sd-ex .muted{font-size:.75rem}
 .sd-acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.sd-m{display:inline-flex;flex-direction:column;gap:3px;font-size:.75rem;color:var(--text-2);min-width:130px;font-variant-numeric:tabular-nums}
 .sd-done{margin-left:auto;display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--text-2);cursor:pointer;min-height:38px}
 .sd-done input{width:18px;height:18px;accent-color:#1f8a4c}
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .sd-stages{flex-direction:column;align-items:stretch}:where(html[data-ui="mobile"]) .sd-arr{transform:rotate(90deg);height:22px}:where(html[data-ui="mobile"]) .sd-stage{min-width:0}:where(html[data-ui="mobile"]) .sd{padding:10px 10px 36px}:where(html[data-ui="mobile"]) .sd-head h2{font-size:1.4rem}:where(html[data-ui="mobile"]) .sd-step{grid-template-columns:30px minmax(0,1fr);padding:12px}:where(html[data-ui="mobile"]) .sd-num{width:28px;height:28px;font-size:.85rem}
-/* practice quiz */
-.qz{max-width:1180px;margin:0 auto;padding:14px 18px 40px}
-.qz-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.qz-chips,.qz-opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.qz .chip{cursor:pointer;font-size:.8rem;padding:4px 11px;min-height:32px;gap:6px}
-.qz .chip[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
-.qz-sel{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-size:.82rem}
-.qz-sel select{font:inherit;font-size:.85rem;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);min-height:32px}
-.qz-main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
-.qz-q{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;min-width:0}
-.qz-kind{font-size:.75rem;color:var(--muted);font-weight:600}
-.qz-ask{font-family:var(--serif);font-weight:600;font-size:1.45rem;line-height:1.15;margin:2px 0 12px;text-wrap:balance}
-.qz-art{display:flex;justify-content:center;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:200px}
-.qz-art .draw-pole{height:240px;width:auto}
-.qz-art .draw-bollard{height:240px}
-.qz-art .draw-road{width:min(340px,100%)}
-.qz-art .draw-plate{width:min(400px,100%);max-width:none}
-.qz-cmp .draw{margin:0 auto}
-.qz-cmp .draw-pole,.qz-cmp .draw-bollard{height:130px}
-.qz-cmp .draw-road{width:170px;max-width:100%}
-.qz-cmp .draw-plate{width:200px;max-width:100%}
-.qz-sample{font-size:clamp(1.4rem,4vw,2.2rem);font-weight:600;text-align:center;line-height:1.3;overflow-wrap:anywhere}
-.qz-ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
-.qz-a{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;text-align:left;font-size:.95rem}
-.qz-a:hover{border-color:var(--text-2)}
-.qz-a .fl{width:26px;height:17px}
-.qz-k{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums}
-.qz-an{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qz-a.ok{border-color:#1f8a4c;background:color-mix(in srgb,#1f8a4c 14%,var(--surface));font-weight:600}
-.qz-a.bad{border-color:#c33a32;background:color-mix(in srgb,#c33a32 12%,var(--surface))}
-.qz-a.dim{opacity:.55}
-.qz-a[aria-disabled="true"]{cursor:default}
-.qz-fb{margin-top:14px;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
-.qz-fb.ok{border-left:4px solid #1f8a4c}.qz-fb.bad{border-left:4px solid #c33a32}
-.qz-fb p{margin:6px 0 0;color:var(--text-2)}
-.qz-cmp{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-.qz-cmp figure{margin:0;flex:1 1 140px;text-align:center;font-size:.78rem;color:var(--text-2)}
-.qz-cmp .qz-sample{font-size:1.1rem}
-.qz-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .btn{border:1px solid var(--line-2);background:var(--surface);border-radius:9px;padding:7px 14px;min-height:38px;cursor:pointer;font-size:.88rem}
 .btn:hover{border-color:var(--text-2)}
 .btn.pri{background:var(--text);color:var(--surface);border-color:var(--text)}
 .btn.pri .muted{color:inherit;opacity:.6;font-size:.75rem;margin-left:4px}
-.qz-side{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.85rem}
-.qz-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.qz-stats div{display:flex;flex-direction:column}
-.qz-stats b{font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.1}
-.qz-stats span,.qz-note{color:var(--muted);font-size:.75rem}
-.qz-pl{display:flex;justify-content:space-between;color:var(--text-2);margin-top:6px;font-variant-numeric:tabular-nums}
 .qz-track{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin-top:3px}
 .qz-track i{display:block;height:100%;background:#1f8a4c;border-radius:3px}
 .qz-track i.s{background:var(--s1)}
-.qz-h{font-weight:600;margin:14px 0 2px}
-.qz-weak{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.qz-weak .chip{font-size:.74rem;min-height:28px;padding:2px 9px}
-.qz-note{margin:14px 0 8px}
-#qz-reset-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.qz-empty{display:flex;flex-direction:column;gap:6px;padding:30px 10px;text-align:center;color:var(--text-2)}
-/* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .qz{padding:10px 10px 30px}:where(html[data-ui="mobile"]) .qz-main{grid-template-columns:minmax(0,1fr)}:where(html[data-ui="mobile"]) .qz-ask{font-size:1.2rem}:where(html[data-ui="mobile"]) .qz-art{min-height:0}:where(html[data-ui="mobile"]) .qz-art .draw-pole,:where(html[data-ui="mobile"]) .qz-art .draw-bollard{height:180px}:where(html[data-ui="mobile"]) .qz-ans{grid-template-columns:minmax(0,1fr)}
 /* Key Card tabs and route numbering */
 .kc-tabs{display:flex;gap:2px;margin:6px 10px 0;background:var(--surface-2);padding:2px;border-radius:9px;border:1px solid var(--line);flex:none}
 .kc-tab{flex:1;border:0;background:transparent;padding:3px 8px;border-radius:7px;cursor:pointer;color:var(--text-2);font:inherit;font-size:.78rem;font-weight:500}
@@ -845,6 +783,9 @@ html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the g
 /* desktop: the driving-side filter as one button at the map's top-left (2026-12-14); its menu picks both sides, right or left */
 .gfilt{display:none}
 html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;top:12px;left:12px;z-index:30}
+html[data-ui="mobile"] .stage.on-globe .gfilt{display:block;position:absolute;top:10px;left:10px;z-index:30} /* 15 Dec: phones too, under the search line */
+html[data-ui="mobile"] .fgrp{display:none} /* the Right / Left chips gave way to the map's filter button */
+html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 .gfilt-b{width:36px;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--pop);color:var(--text-2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);position:relative}
 .gfilt-b svg{width:18px;height:18px}
 .gfilt-b:hover{color:var(--text)}
@@ -878,8 +819,8 @@ html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;t
     <nav class="tabs" role="tablist" aria-label="Views" aria-orientation="horizontal" id="tabs"></nav>
     <button class="t3d" id="t3d" type="button" aria-pressed="false" title="3D view of the map: it tilts as you zoom in, mountains and buildings rise. Right-drag or two fingers to turn and tilt."></button>
     <div class="sgn">
-      <button class="sgn-b" id="sgn" type="button" aria-expanded="false" aria-controls="sgn-pop" title="Sign in to keep your Study and Practice progress"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg><span class="sgn-t">Sign in with Google</span></button>
-      <div class="sgn-pop" id="sgn-pop" role="status" hidden><b>Sign-in is coming soon</b><p>It will keep your Study and Practice progress across devices. For now, progress is saved in this browser only.</p></div>
+      <button class="sgn-b" id="sgn" type="button" aria-expanded="false" aria-controls="sgn-pop" title="Sign in to keep your Study progress"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg><span class="sgn-t">Sign in with Google</span></button>
+      <div class="sgn-pop" id="sgn-pop" role="status" hidden><b>Sign-in is coming soon</b><p>It will keep your Study progress across devices. For now, progress is saved in this browser only.</p></div>
     </div>
     <button class="abt" id="info" aria-expanded="false" title="About and how to use"><span class="ib" aria-hidden="true">i</span><span class="abt-t">About &amp; help</span></button>
     <div class="about" id="about" hidden></div>
@@ -917,8 +858,8 @@ html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;t
 <script defer src="shared/data/credits.js?v=2026-12-13f"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14b"></script>
-<script defer src="desktop/app.js?v=2026-12-15a"></script>
+<script defer src="desktop/app.js?v=2026-12-15b"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
-<script defer src="mobile/nav.js?v=2026-12-10a"></script>
+<script defer src="mobile/nav.js?v=2026-12-15a"></script>
 </body>
 </html>

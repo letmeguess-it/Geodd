@@ -11,7 +11,7 @@ Live site: [letmeguess-it.github.io/Geoguessr](https://letmeguess-it.github.io/G
 - **Key Card:** plates, driving side, calling code and language, the Plonk It photos and notes for each clue (shown from plonkit.net, CC BY-NC-SA 4.0), regions and route numbering for each country.
 - **Real photos:** the Key Card's Clues tab shows the photos and notes of the country's Plonk It guide, one sub-tab per clue, narrowed to the state you clicked (shown from plonkit.net, CC BY-NC-SA 4.0).
 - **Decode search:** type what you read on a sign and the matching countries, regions and towns light up. Pick a town or any place name (even a bridge or a hamlet, from OpenStreetMap) and the map flies to that exact spot with a red pin.
-- **Study, Practice, Look-alikes:** a 10-step learning path, a clue quiz, and 99 confusable pairs.
+- **Study, Look-alikes:** a 10-step learning path and 99 confusable pairs.
 - **3D view:** 3D in the Map layers button tilts the map as you zoom in and raises mountains and buildings.
 - **Compare and share:** two countries side by side; every view has its own link.
 
