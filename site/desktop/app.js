@@ -1008,7 +1008,7 @@ function mountTwins(host) {
     if (!ready) return `<span class="tw-ph wait">${head}<span class="tw-pi"></span></span>`;
     const b = pkBest(c, cat);
     if (!b) return `<span class="tw-ph none">${head}<span class="tw-pi"><span>${(window.PLONKIT_INDEX || {})[c.code] ? 'No Plonk It photo for this clue' : 'No Plonk It guide yet'}</span></span></span>`;
-    return `<a class="tw-ph" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" title="${esc(b.note)} (Plonk It, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(b.note)}" loading="lazy" decoding="async"></span></a>`;
+    return `<a class="tw-ph" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.short)}: ${esc(b.note)} (Plonk It, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="" loading="lazy" decoding="async"></span></a>`;
   };
   const flagBox = (c) => `<span class="fl" style="width:22px;height:15px">${c.flag}</span>`;
   function build() {
