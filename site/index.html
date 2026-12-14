@@ -737,7 +737,6 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 .pl-filters .chip[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
 .pl-filters select{font:inherit;font-size:.84rem;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
 .pl-top{display:inline-flex;gap:6px;align-items:center;font-size:.84rem;color:var(--text-2)}
-.pl-main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
 .pl-q{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px;min-width:0}
 .pl-kind{font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--s1)}
 .pl-ask{font-family:var(--serif);font-weight:600;font-size:1.35rem;margin:2px 0 10px}
@@ -774,6 +773,30 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 .pl-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pl-acts .btn .fl{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:5px}
 .pl-side{display:flex;flex-direction:column;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.85rem}
+/* Practice on desktop (14 Dec): filters, stats and reset in a left column; the question and, beside it, the answer panel fill
+   the screen, the panel scrolling on its own when the comparison is open. Phones keep one column (rail contents, question, stats). */
+html:not([data-ui="mobile"]) .pl.pl-pr{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;max-width:none;height:100%;box-sizing:border-box;padding:14px 18px}
+html:not([data-ui="mobile"]) .pl-rail{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding-right:2px}
+html:not([data-ui="mobile"]) .pl-rail .pl-head h2{font-size:1.25rem}
+html:not([data-ui="mobile"]) .pl-rail .pl-head p{font-size:.82rem;margin:0}
+html:not([data-ui="mobile"]) .pl-rail .pl-filters{display:grid;grid-template-columns:1fr 1fr;margin:0;gap:5px}
+html:not([data-ui="mobile"]) .pl-rail .pl-filters .chip{justify-content:center;width:100%;min-height:30px;padding:3px 8px;font-size:.78rem}
+html:not([data-ui="mobile"]) .pl-rail .pl-filters select,html:not([data-ui="mobile"]) .pl-rail .pl-top{grid-column:1/-1}html:not([data-ui="mobile"]) .pl-rail .pl-filters select{width:100%;margin-top:4px}
+html:not([data-ui="mobile"]) .pl-rail .pl-top{padding:2px 2px 0}
+html:not([data-ui="mobile"]) .pl-rail .pl-side{padding:12px}
+html:not([data-ui="mobile"]) .pl-pr .pl-q{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:18px;min-height:0;overflow:hidden;align-content:start}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>:not(.pl-fbx){grid-column:1}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-wait,html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-empty{grid-column:1/-1}
+html:not([data-ui="mobile"]) .pl-pr .pl-opts{align-self:start}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-ph{width:min(100%,calc((100vh - 330px) * 4 / 3));margin:0}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx{grid-column:2;grid-row:1/-1;overflow:auto;min-height:0;max-height:100%}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx>.pl-fb{margin-top:0}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx:empty{display:grid;place-items:center;border:1px dashed var(--line-2);border-radius:12px;color:var(--muted);font-size:.85rem;text-align:center;padding:20px}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx:empty::before{content:"Pick a country (keys 1 to 4). The answer, both photos and the comparison appear here."}
+html:not([data-ui="mobile"]) .pl-pr .pl-fb .pl-acts{position:sticky;bottom:0;background:var(--surface);padding:8px 0 2px}
+html[data-ui="mobile"] .pl-rail{display:contents}
+html[data-ui="mobile"] .pl-pr{display:flex;flex-direction:column}
+html[data-ui="mobile"] .pl-pr .pl-head{order:1}html[data-ui="mobile"] .pl-pr .pl-filters{order:2}html[data-ui="mobile"] .pl-pr .pl-q{order:3}html[data-ui="mobile"] .pl-pr .pl-side{order:4;margin-top:14px}
 .pl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pl-stats div{display:flex;flex-direction:column}
 .pl-stats .pl-wide{grid-column:1/-1}
@@ -786,7 +809,6 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 .pl-cr{font-size:.72rem;color:var(--muted);margin:14px 0 0}
 .pl-wait,.pl-empty{padding:30px 10px;text-align:center;color:var(--text-2)}
 html[data-ui="mobile"] .pl{padding:10px 10px 30px}
-html[data-ui="mobile"] .pl-main{grid-template-columns:minmax(0,1fr)}
 html[data-ui="mobile"] .pl-q{padding:12px}
 html[data-ui="mobile"] .pl-opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}
 html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -847,7 +869,7 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14c"></script>
-<script defer src="desktop/play.js?v=2026-12-15k"></script><!-- Practice: before app.js, which mounts it -->
+<script defer src="desktop/play.js?v=2026-12-15l"></script><!-- Practice: before app.js, which mounts it -->
 <script defer src="desktop/app.js?v=2026-12-15n"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15b"></script>

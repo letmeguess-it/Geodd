@@ -82,14 +82,16 @@
     const S0 = st().practice; S0.prefs = Object.assign({cats: P_CATS.slice(), region: 'all', top: false}, S0.prefs || {}); S0.cards = S0.cards || {};
     const pr = S0.prefs, regions = ['all', 'Europe', 'Asia', 'Africa', 'Americas', 'Oceania'];
     let cur = null, busy = false, recent = [], dead = false, session = {n: 0, ok: 0, streak: 0, best: 0};
-    host.innerHTML = `<div class="pl pl-pr">
+    // desktop: the filters, stats and reset in a column on the left; the question, and the answer panel beside it, fill the rest
+    // of the screen, so photo, choices, both answer photos and the comparison are seen without scrolling the page
+    host.innerHTML = `<div class="pl pl-pr"><div class="pl-rail">
       <header class="pl-head"><div><h2>Practice with real photos</h2><p>One Plonk It photo, four countries. Wrong options are look-alikes and neighbours. Cards you miss come back sooner; ones you know rest longer.</p></div></header>
       <div class="pl-filters" role="group" aria-label="What to practise">${P_CATS.map((k) => `<button type="button" class="chip pl-f" data-k="${k}" aria-pressed="${pr.cats.includes(k)}">${CLUE[k]}</button>`).join('')}
         <select class="pl-reg" aria-label="Continent">${regions.map((r) => `<option value="${r}"${pr.region === r ? ' selected' : ''}>${r === 'all' ? 'Every continent' : r}</option>`).join('')}</select>
         <label class="pl-top"><input type="checkbox"${pr.top ? ' checked' : ''}> Top 50 only</label></div>
-      <div class="pl-main"><section class="pl-q" aria-live="polite"></section>
         <aside class="pl-side"><div class="pl-stats"></div><div class="pl-weak"></div><button type="button" class="btn pl-reset">Reset practice progress</button>
-          <p class="pl-cr">Photos: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net.</p></aside></div></div>`;
+          <p class="pl-cr">Photos: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net.</p></aside></div>
+      <section class="pl-q" aria-live="polite"></section></div>`;
     const qEl = host.querySelector('.pl-q'), side = host.querySelector('.pl-stats'), weak = host.querySelector('.pl-weak');
     const pool = () => C.filter((c) => (pr.region === 'all' || regionOf(c) === pr.region) && (!pr.top || isTop50(c)) && withAny(c, pr.cats));
     const cards = () => { const out = []; pool().forEach((c) => pr.cats.forEach((k) => { if (has(c, k)) out.push({c, k, key: c.code + ':' + k}); })); return out; };
