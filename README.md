@@ -17,7 +17,7 @@ Live site: [letmeguess-it.github.io/Geoguessr](https://letmeguess-it.github.io/G
 - **Compare and share:** two countries side by side; every view has its own link.
 
 ## Known gaps
-- **Google sign-in is a placeholder.** The Google sign-in button (the G at the right of the top bar on desktop, in the tab row on phones) is there so you can later track your Practice and Study progress across devices, but there is no real sign-in yet. Until then, progress is saved in your browser only and is lost if site data is cleared.
+- **Google sign-in is a placeholder.** The Google sign-in button (the G at the right of the top bar on desktop, under More on phones) is there so you can later track your Practice and Study progress across devices, but there is no real sign-in yet. Until then, progress is saved in your browser only and is lost if site data is cleared.
 - **The street map and the place search need the internet.** Offline, the globe still shows the satellite imagery (stored in the repo), countries and regions, and the search still finds the 71,000 towns on our list.
 - More gaps and ideas, including the Room for improvement list, are in the [project notes](docs/notes.md).
 
