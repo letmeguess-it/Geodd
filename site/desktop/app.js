@@ -1011,7 +1011,7 @@ function mountTwins(host) {
     if (!ready) return `<span class="tw-ph wait">${head}<span class="tw-pi"></span></span>`;
     const b = pkBest(c, cat);
     if (!b) return `<span class="tw-ph none">${head}<span class="tw-pi"><span>${(window.PLONKIT_INDEX || {})[c.code] ? 'No Plonk It photo for this clue' : 'No Plonk It guide yet'}</span></span></span>`;
-    return `<a class="tw-ph" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.short)}: ${esc(b.note)} (Plonk It, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="" loading="lazy" decoding="async"></span></a>`;
+    return `<a class="tw-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.short)}: ${esc(b.note)} (Plonk It, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="" loading="lazy" decoding="async"></span></a>`;
   };
   const flagBox = (c) => `<span class="fl" style="width:22px;height:15px">${c.flag}</span>`;
   function build() {
@@ -1089,9 +1089,8 @@ function mountTwins(host) {
   const kindOf = (t) => KIND_LABEL[t.k] || t.k;
   const tipPair = (t) => `<div class="h"><span class="fl">${t.a.flag}</span>${esc(t.a.short)} ↔ <span class="fl">${t.b.flag}</span>${esc(t.b.short)}</div><div class="tt" style="margin-top:4px">${esc(kindOf(t))}</div><div class="tp">${esc(t.t)}</div>`;
   const tipNode = (c) => { const tw = twinsOf(c); return `<div class="h"><span class="fl">${c.flag}</span>${esc(c.short)}</div><div class="tp">${esc(regionOf(c))} · drives on the ${c.side === 'L' ? 'left' : 'right'}</div><div class="tp">${tw.length} look-alike${tw.length === 1 ? '' : 's'}: ${tw.map((x) => esc(x.o.short)).join(', ')}</div><div class="tp muted">Click for its Key Card · drag to move it</div>`; };
-  const tipPhoto = (c, cat) => { const b = pkBest(c, cat); if (!b) return ''; const paras = b.text.split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
-    return `<div class="tph"><img src="${esc(PK_IMG(b.img, 600))}" alt=""></div><div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}${b.sec ? ' · ' + esc(b.sec) : ''}</div>${paras}${b.more ? `<div class="tp tmore">+${b.more} more photo${b.more > 1 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · click to open on Plonk It</div>`; };
-  const on = (el, html) => { el.addEventListener('pointerenter', (e) => { if (mouse(e)) { const h = html(); if (h) showTipFor(el, h); } }); el.addEventListener('pointerleave', hideTip); };
+  const tipPhoto = (c, cat) => pkTip(c, cat, 'click');
+  const on = (el, html) => { el.addEventListener('pointerenter', (e) => { if (mouse(e)) { const h = html(); if (h) showTipFor(el, h); } }); el.addEventListener('pointerleave', (e) => { if (mouse(e)) hideTip(); }); };
   host.querySelectorAll('.tw-r').forEach((b) => on(b, () => { const r = b.dataset.r, n = count(r); return `<div class="tt">${r === 'All' ? 'Every continent' : esc(r)}</div><div class="tp">${n} look-alike pair${n === 1 ? '' : 's'}${r === 'All' ? '' : ' with a country in ' + esc(r)}. Click to show them.</div>`; }));
   list.addEventListener('scroll', hideTip, {passive: true});
   wireTips = (pairs) => {
@@ -1102,7 +1101,7 @@ function mountTwins(host) {
       const t = pairs[+box.dataset.i], c = a === box.children[0] ? t.a : t.b, h = tipPhoto(c, KIND_PK[t.k]);
       if (h) showTipBeside(a, h); else showTipFor(a, `<div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}</div><div class="tp">${(window.PLONKIT_INDEX || {})[c.code] ? (window.PLONKIT || {})[c.code] ? 'Its Plonk It guide has no photo for this clue.' : 'Loading its Plonk It photos…' : 'No Plonk It guide for this country yet.'}</div>`);
     }));
-    list.querySelectorAll('.tw-phs').forEach((box) => box.addEventListener('pointerout', (e) => { if (!box.contains(e.relatedTarget)) hideTip(); }));
+    list.querySelectorAll('.tw-phs').forEach((box) => box.addEventListener('pointerout', (e) => { if (mouse(e) && !box.contains(e.relatedTarget)) hideTip(); })); // mouse only: a finger lifting off a long-pressed photo keeps its preview
   };
   tipNodeFn = tipNode; tipPairFn = tipPair;
   function update() {
@@ -1730,20 +1729,53 @@ function renderCard() {
   const showT = (t) => (t.dataset.tside ? showTipSide : showTipFor)(t, TIPS[t.dataset.ti]); // a Plonk It photo shows large beside the card
   card.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const t = tipEl(e); if (t) showT(t); });
   card.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse') return; const t = tipEl(e); if (t && !t.contains(e.relatedTarget)) hideTip(); });
-  card.addEventListener('focusin', (e) => { const t = tipEl(e); if (t) showT(t); });
+  card.addEventListener('focusin', (e) => { const t = tipEl(e); if (t && (lastPT === 'mouse' || e.target.matches(':focus-visible'))) showT(t); }); // not on a tap: a tap on a photo opens it
   card.addEventListener('focusout', hideTip);
   card.addEventListener('scroll', hideTip, true);
   card.addEventListener('error', (e) => { const a = e.target.tagName === 'IMG' && e.target.closest('.pk-ph'); if (a) a.classList.add('bad'); }, true); // a photo that failed (offline): its caption stays
   card.addEventListener('click', (e) => { // touch: tap a tile to read its tooltip, tap again to dismiss
     const t = tipEl(e); if (!t || lastPT === 'mouse' || t.tagName === 'BUTTON') return;
-    if (t.tagName === 'A') { // a photo: the first tap shows it large with its caption, a second tap opens it on Plonk It
-      if (tip.hidden || tip.dataset.for !== t.dataset.ti) { e.preventDefault(); showT(t); tip.dataset.for = t.dataset.ti; }
-      return;
-    }
+    if (t.tagName === 'A') return; // a photo: a tap opens it on Plonk It; a long press shows it large (see the touch handler below)
     if (!tip.hidden && tip.dataset.for === t.dataset.ti) hideTip(); else { showT(t); tip.dataset.for = t.dataset.ti; }
   });
 })();
 
+/* Press and hold (15 Dec), with a finger or the mouse: hold any Plonk It photo (Key Card, Compare, Look-alikes, Practice) to see
+   it large with its whole note; the preview goes away as soon as you let go, and nothing opens. A short tap or click opens the tip
+   on Plonk It in a new tab. While a photo is held its link is switched off (href moved to data-href), so a phone offers no "open in
+   new tab" menu and letting go opens nothing; the short tap or click is opened by hand. Ctrl-, Cmd-, Shift- and middle-clicks and
+   the keyboard keep the plain link. Hover tooltips on a desktop are unchanged. */
+(() => {
+  const SEL = 'a.pk-ph, a.cmp-ph, a.tw-ph, a.pl-ph', HOLD = 400;
+  let timer = 0, at = null, cur = null, held = false;
+  const html = (a) => {
+    if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open[^<]*/g, 'let go to close');
+    const c = a.dataset.c && BYC.get(a.dataset.c), h = c && a.dataset.cat ? pkTip(c, a.dataset.cat, 'tap') : '';
+    if (h) return h.replace(/tap to open[^<]*/g, 'let go to close');
+    const im = a.querySelector('img'); if (!im || !im.getAttribute('src')) return ''; // Practice: the photo only, so the question's answer is not given away
+    return `<div class="tph"><img src="${esc(im.getAttribute('src').replace('/resize/450/', '/resize/600/'))}" alt=""></div><div class="tcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</div>`;
+  };
+  const unlink = (a) => { if (a.hasAttribute('href')) { a.dataset.href = a.getAttribute('href'); a.removeAttribute('href'); } };
+  const relink = (a) => { if (a && a.dataset.href && !a.hasAttribute('href')) a.setAttribute('href', a.dataset.href); };
+  const close = () => { if (tip.dataset.for === 'hold') hideTip(); };
+  const end = (keepFlag) => { clearTimeout(timer); timer = 0; at = null; close(); const a = cur; if (!keepFlag) { held = false; cur = null; } setTimeout(() => relink(a), 400); };
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest || (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return;
+    const a = e.target.closest(SEL); if (!a) return;
+    cur = a; held = false; at = [e.clientX, e.clientY]; unlink(a); clearTimeout(timer);
+    timer = setTimeout(() => { timer = 0; const h = html(a); if (!h) return; held = true; (a.dataset.tside ? showTipSide : showTipBeside)(a, h); tip.dataset.for = 'hold'; if (navigator.vibrate) navigator.vibrate(12); }, HOLD);
+  }, {passive: true, capture: true});
+  document.addEventListener('pointermove', (e) => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10) { clearTimeout(timer); timer = 0; at = null; close(); held = true; } }, {passive: true, capture: true}); // a scroll, not a tap
+  document.addEventListener('pointerup', () => { if (cur) end(true); }, {passive: true, capture: true});
+  document.addEventListener('pointercancel', () => { if (cur) { held = true; end(true); } }, {passive: true, capture: true});
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest(SEL) && cur) e.preventDefault(); }, true);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest(SEL); if (!a || a !== cur) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!held && a.dataset.href) window.open(a.dataset.href, '_blank', 'noopener'); // a short tap: open it
+    held = false; cur = null; relink(a);
+  }, true);
+})();
 
 /* ---------- COMPARE: two countries side by side, the rows where they differ are the tells ---------- */
 let CMP_DIFF = false; // "Differences only"
@@ -1770,10 +1802,15 @@ function pkBest(c, cat) { // the one Plonk It tip shown for a clue: the one the 
   const r = P.tips.find((t) => t[1] === cat && t[5]) || P.tips.find((t) => t[1] === cat); if (!r) return null;
   return {img: r[2].split('|')[0], note: r[3].split('\n')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1, url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
 }
+function pkTip(c, cat, verb) { // a Plonk It photo shown large with its whole note (hover on desktop, a long press on phones)
+  const b = pkBest(c, cat); if (!b) return '';
+  const paras = b.text.split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
+  return `<div class="tph"><img src="${esc(PK_IMG(b.img, 600))}" alt=""></div><div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}${b.sec ? ' · ' + esc(b.sec) : ''}</div>${paras}${b.more ? `<div class="tp tmore">+${b.more} more photo${b.more > 1 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · ${verb || 'click'} to open on Plonk It</div>`;
+}
 function cmpPhoto(c, cat) {
   const b = pkBest(c, cat); if (!b) return '';
   const {note, url} = b;
-  return `<a class="cmp-ph" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
+  return `<a class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.short)}: ${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
 }
 function cmpPartner(n) { // a sensible second country: its first look-alike, else a neighbour on the same continent
   const c = BY.get(n), tw = twinsOf(c);
@@ -1833,6 +1870,7 @@ function renderCompare() {
   $('#cmp-x', el).onclick = closeCompare;
   el.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true})); // a photo that cannot load
   $('.cmp-diff', el).onclick = () => { CMP_DIFF = !CMP_DIFF; renderCompare(); $('.cmp-diff').focus(); };
+  el.querySelectorAll('.cmp-cell p').forEach((p) => { p.onclick = () => p.classList.toggle('open'); }); // phones show three lines of each note: a tap shows the rest
 }
 
 
