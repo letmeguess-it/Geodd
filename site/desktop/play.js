@@ -195,26 +195,41 @@
     {id: 'side', name: 'Left or Right?', ico: '↔️', line: 'One road photo. Which side do they drive on?', rules: '20 rounds · 2 choices', kind: 'side', cats: ['road', 'sign', 'car', 'land'], rounds: 20}];
   const GBY = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 
-  window.mountGames = function (host) {
+  /* The tab is two panes: every game in one column on the left, the game being played on the right (on phones the list
+     alone, then the game alone with a back button). `host` below is the right-hand pane; the game code draws only there. */
+  window.mountGames = function (root) {
     bind();
     let dead = false, run = null, onKey = null, world = null; // world: the World & Brain game being played (brain.js)
     const best = (id) => (st().games[id] || {}).best || 0;
-    function menu() {
-      run = null; host.scrollTop = 0; if (world) { world.destroy(); world = null; }
-      const card = (g) => `<button type="button" class="pl-gcard" data-g="${g.id}"><span class="pl-gico" aria-hidden="true">${g.ico}</span><b>${esc(g.name)}</b><span class="pl-gline">${esc(g.line)}</span><span class="pl-grules">${esc(g.rules)}</span>${best(g.id) ? `<span class="pl-gbest">Best ${g.id === 'daily' || g.id === 'dive' ? best(g.id) * 10 + ' m' : best(g.id)}</span>` : ''}</button>`;
-      const WG = (window.BRAIN && window.BRAIN.GAMES) || [];
-      host.innerHTML = `<div class="pl pl-games"><header class="pl-head"><div><h2>Games</h2><p>Every question is a guess. A miss shows the right answer, its Plonk It photo and the comparison right here, without leaving the game. Questions rotate, so a game rarely repeats itself.</p></div></header>
-        <nav class="pl-sects" aria-label="Game sections"><a href="#pl-meta">GeoGuessr metas <span class="muted">${GAMES.length}</span></a>${WG.length ? `<a href="#pl-world">World &amp; Brain <span class="muted">${WG.length}</span></a>` : ''}</nav>
-        <section class="pl-sect" id="pl-meta" aria-labelledby="pl-meta-h"><h3 class="pl-sh" id="pl-meta-h">GeoGuessr metas</h3><p class="pl-sp">Real Plonk It photos of plates, poles, signs and roads.</p>
-        <div class="pl-grid">${GAMES.map(card).join('')}</div></section>
-        ${WG.length ? `<section class="pl-sect" id="pl-world" aria-labelledby="pl-world-h"><h3 class="pl-sh" id="pl-world-h">World &amp; Brain</h3><p class="pl-sp">General knowledge and puzzles about the world: countries, capitals, cities, rivers, borders, distances. Facts from Natural Earth, the World Bank, Wikidata and GeoNames.</p>
-        <div class="pl-grid">${WG.map(card).join('')}</div></section>` : ''}
-        <p class="pl-cr">Meta formats inspired by geocore.fun; the dive format by Krillion. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net. World facts: Natural Earth (public domain), World Bank (CC BY 4.0), Wikidata (CC0), GeoNames (CC BY 4.0).</p></div>`;
-      host.querySelectorAll('.pl-sects a').forEach((a) => { a.onclick = (e) => { e.preventDefault(); const t = host.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }; });
-      host.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => (GBY[b.dataset.g] ? start(GBY[b.dataset.g]) : (world = window.BRAIN.play(b.dataset.g, host, menu))); });
+    const scrollTop = () => { const v = root.closest('#view'); if (v) v.scrollTop = 0; if (host) host.scrollTop = 0; };
+    root.innerHTML = `<div class="pl-gl"><aside class="pl-list" aria-label="Games"></aside><div class="pl-stage"></div></div>`;
+    const gl = root.querySelector('.pl-gl'), list = root.querySelector('.pl-list'), host = root.querySelector('.pl-stage');
+    const WG = () => (window.BRAIN && window.BRAIN.GAMES) || [];
+    function paintList(active) {
+      const row = (g) => `<button type="button" class="pl-gi${g.id === active ? ' on' : ''}" data-g="${g.id}"${g.id === active ? ' aria-current="true"' : ''}><span class="pl-gico" aria-hidden="true">${g.ico}</span><span class="pl-gt2"><b>${esc(g.name)}</b><span class="pl-grules">${esc(g.rules)}</span></span>${best(g.id) ? `<span class="pl-gbest">${g.id === 'daily' || g.id === 'dive' ? best(g.id) * 10 + ' m' : best(g.id)}</span>` : ''}</button>`;
+      list.innerHTML = `<h2 class="pl-lh">Games</h2>
+        <section aria-labelledby="pl-meta-h"><h3 class="pl-sh" id="pl-meta-h">GeoGuessr metas <span class="muted">${GAMES.length}</span></h3><div class="pl-col">${GAMES.map(row).join('')}</div></section>
+        ${WG().length ? `<section aria-labelledby="pl-world-h"><h3 class="pl-sh" id="pl-world-h">World &amp; Brain <span class="muted">${WG().length}</span></h3><div class="pl-col">${WG().map(row).join('')}</div></section>` : ''}
+        <p class="pl-cr">Meta formats inspired by geocore.fun; the dive format by Krillion. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net. World facts: Natural Earth (public domain), World Bank (CC BY 4.0), Wikidata (CC0), GeoNames (CC BY 4.0).</p>`;
+      list.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => open(b.dataset.g); });
+    }
+    function open(id) {
+      stop(); if (world) { world.destroy(); world = null; }
+      paintList(id); gl.classList.add('playing'); scrollTop();
+      if (GBY[id]) start(GBY[id]); else world = window.BRAIN.play(id, host, menu);
+      const a = list.querySelector('.pl-gi.on'); if (a && a.scrollIntoView) a.scrollIntoView({block: 'nearest'});
+    }
+    function menu() { // no game open: the right-hand pane says what the tab holds (on phones the list shows instead)
+      run = null; if (world) { world.destroy(); world = null; }
+      gl.classList.remove('playing'); paintList(null); scrollTop();
+      host.innerHTML = `<div class="pl pl-intro"><header class="pl-head"><div><h2>Pick a game</h2><p>Every question is a guess. A miss shows the right answer, its Plonk It photo and the comparison right here, without leaving the game. Questions rotate, so a game rarely repeats itself.</p></div></header>
+        <div class="pl-introg"><div><b>GeoGuessr metas</b><span>Real Plonk It photos of plates, poles, signs and roads.</span></div><div><b>World &amp; Brain</b><span>General knowledge and puzzles about the world: countries, capitals, cities, rivers, borders, distances.</span></div></div>
+        <div class="pl-acts"><button type="button" class="btn pri pl-daily">🌊 Today's Daily Dive</button><button type="button" class="btn pl-rand">🎲 Surprise me</button></div></div>`;
+      const d = host.querySelector('.pl-daily'); if (WG().some((g) => g.id === 'daily')) d.onclick = () => open('daily'); else d.remove();
+      host.querySelector('.pl-rand').onclick = () => { const all = GAMES.map((g) => g.id).concat(WG().map((g) => g.id)); open(all[Math.floor(Math.random() * all.length)]); };
     }
     function start(g) {
-      host.scrollTop = 0;
+      scrollTop(); paintList(g.id); gl.classList.add('playing');
       const R = run = {g, i: 0, score: 0, right: 0, lives: g.lives || 0, streak: 0, missed: [], left: g.time || 0, paused: false, seen: new Set(), timer: 0};
       host.innerHTML = `<div class="pl pl-play"><div class="pl-bar"><button type="button" class="btn pl-back">← All games</button><b class="pl-gt">${g.ico} ${esc(g.name)}</b><span class="pl-meta"></span></div>
         <section class="pl-q" aria-live="polite"></section></div>`;
@@ -401,7 +416,7 @@
         <p class="muted">${R.right} right${g.kind === 'side' ? '' : ` · ${missed.length} missed`}</p>
         ${missed.length ? `<div class="pl-k">To look at again</div><div class="pl-chips">${missed.map((c) => `<button type="button" class="chip" data-n="${esc(c.n)}">${fl(c)}${esc(c.short)}</button>`).join('')}</div>` : ''}
         <div class="pl-acts"><button type="button" class="btn pri pl-again">Play again</button><button type="button" class="btn pl-menu">All games</button></div></div></div>`;
-      host.querySelector('.pl-again').onclick = () => start(g); host.querySelector('.pl-menu').onclick = menu;
+      host.querySelector('.pl-again').onclick = () => start(g); host.querySelector('.pl-menu').onclick = menu; paintList(g.id);
       host.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => select(b.dataset.n); });
       host.querySelector('.pl-again').focus({preventScroll: true});
     }

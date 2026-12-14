@@ -190,7 +190,7 @@
     const st = () => K.st(), keep = () => K.keep();
     const best = () => (st().games[g.id] || {}).best || 0;
     const qEl = () => host.querySelector('.pl-q');
-    host.scrollTop = 0;
+    const v = host.closest('#view'); if (v) v.scrollTop = 0; host.scrollTop = 0;
     host.innerHTML = `<div class="pl pl-play wb"><div class="pl-bar"><button type="button" class="btn pl-back">← All games</button><b class="pl-gt">${g.ico} ${esc(g.name)}</b><span class="pl-meta"></span></div>
       <section class="pl-q" aria-live="polite"><div class="pl-wait">Loading the world…</div></section></div>`;
     host.querySelector('.pl-back').onclick = () => { stopAll(); back(); };
@@ -305,7 +305,7 @@
         const done = () => { host.querySelector('.wb-copied').textContent = 'Copied. Paste it anywhere.'; };
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(share).then(done, () => fallbackCopy(share, done)); else fallbackCopy(share, done);
       };
-      host.querySelector('.wb-more').onclick = () => play('dive', host, back);
+      host.querySelector('.wb-more').onclick = () => { const b = document.querySelector('.pl-gi[data-g="dive"]'); if (b) b.click(); else play('dive', host, back); };
       host.querySelector('.pl-menu').onclick = back;
       host.querySelector('.wb-share').focus({preventScroll: true});
     }

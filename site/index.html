@@ -826,6 +826,35 @@ html[data-ui="mobile"] .pl-grid{grid-template-columns:repeat(2,minmax(0,1fr));ga
 html[data-ui="mobile"] .pl-gcard{padding:10px}
 html[data-ui="mobile"] .pl-gline{font-size:.78rem}
 html[data-ui="mobile"] .pl-l{width:30px;height:34px}
+/* ---------- Games tab: the list of games in one column, the game on the right (14 Dec) ---------- */
+.pl-gl{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);height:100%}
+.pl-list{overflow:auto;border-right:1px solid var(--line);padding:16px 12px 30px;background:var(--surface-2)}
+.pl-stage{overflow:auto;min-width:0}
+.pl-lh{font-family:var(--serif);font-size:1.4rem;margin:0 6px 10px}
+.pl-list section{margin-bottom:16px}
+.pl-list .pl-sh{font-family:inherit;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin:0 6px 6px}
+.pl-col{display:flex;flex-direction:column;gap:4px}
+.pl-gi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pl-gi:hover{background:var(--surface);border-color:var(--line)}
+.pl-gi.on{background:var(--surface);border-color:var(--s1);box-shadow:inset 3px 0 0 var(--s1)}
+.pl-gi:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.pl-gi .pl-gico{font-size:1.3rem;width:28px;text-align:center;flex:none}
+.pl-gt2{display:flex;flex-direction:column;min-width:0;flex:1}
+.pl-gt2 b{font-size:.92rem}
+.pl-gt2 .pl-grules{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-gi .pl-gbest{flex:none}
+.pl-list .pl-cr{font-size:.7rem;margin:6px 6px 0}
+.pl-stage .pl-play,.pl-stage .pl-end,.pl-stage .pl-intro{margin:0 auto}
+.pl-intro{max-width:760px}
+.pl-introg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 16px}
+.pl-introg div{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:.88rem;color:var(--text-2)}
+.pl-introg b{color:var(--text);font-size:1rem}
+html:not([data-ui="mobile"]) .pl-gl .pl-back{display:none}
+html[data-ui="mobile"] .pl-gl{display:block;height:auto}
+html[data-ui="mobile"] .pl-list{border-right:0;background:none;overflow:visible;padding:12px 10px 24px}
+html[data-ui="mobile"] .pl-stage{overflow:visible}
+html[data-ui="mobile"] .pl-gl.playing .pl-list,html[data-ui="mobile"] .pl-gl:not(.playing) .pl-stage{display:none}
+html[data-ui="mobile"] .pl-introg{grid-template-columns:1fr}
 /* ---------- World & Brain games (desktop/brain.js, 14 Dec) ---------- */
 .pl-sects{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .pl-sects a{padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);color:var(--text);text-decoration:none;font-size:.85rem;font-weight:600}
@@ -947,8 +976,8 @@ html[data-ui="mobile"] .wb-vsx{align-self:center}
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14c"></script>
-<script defer src="desktop/play.js?v=2026-12-15h"></script><!-- Practice and Games: before app.js, which mounts them -->
-<script defer src="desktop/brain.js?v=2026-12-14a"></script><!-- the World & Brain games; their data loads when one starts -->
+<script defer src="desktop/play.js?v=2026-12-15i"></script><!-- Practice and Games: before app.js, which mounts them -->
+<script defer src="desktop/brain.js?v=2026-12-14b"></script><!-- the World & Brain games; their data loads when one starts -->
 <script defer src="desktop/app.js?v=2026-12-15n"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15b"></script>
