@@ -466,6 +466,14 @@ function showTipSide(el, html) { // a Plonk It photo: large, beside the Key Card
   if (x < 6) { x = clamp(r.left + r.width / 2 - tw / 2, 6, innerWidth - tw - 6); y = k.top - th - 8 >= 6 ? k.top - th - 8 : Math.max(6, r.top - th - 6); }
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
 }
+function showTipBeside(el, html) { // a large photo beside an element: left of it if there is room, else right, else above or below
+  tip.classList.add('tip-ph'); tip.innerHTML = html; tip.hidden = false;
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left - tw - 10, y = clamp(r.top + r.height / 2 - th / 2, 6, innerHeight - th - 6);
+  if (x < 6) x = r.right + 10;
+  if (x + tw > innerWidth - 6) { x = clamp(r.left + r.width / 2 - tw / 2, 6, innerWidth - tw - 6); y = r.top - th - 8 >= 6 ? r.top - th - 8 : Math.min(innerHeight - th - 6, r.bottom + 8); }
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
 function showTipFor(el, html) { // under (or over) an element
   tip.classList.remove('tip-ph'); tip.innerHTML = html; tip.hidden = false;
   const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -993,7 +1001,7 @@ function mountTwins(host) {
     <div class="tw-list" id="twlist"></div></div>
     <p class="tw-cr">Photos: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net, not copied; each opens its guide.</p></div>`;
   const list = $('#twlist', host), svgEl = $('#gsvg', host);
-  let pinned = null, sel = null, line = null, ng = null, io = null;
+  let pinned = null, sel = null, line = null, ng = null, io = null, wireTips = null, tipNodeFn = null, tipPairFn = null;
   // one photo cell of a pair: the country's Plonk It photo for that clue, a placeholder while it loads, or a note when there is none
   const twPh = (c, cat, ready) => {
     const head = `<span class="tw-phc"><span class="fl">${c.flag}</span>${esc(c.short)}</span>`;
@@ -1007,7 +1015,8 @@ function mountTwins(host) {
     host.querySelectorAll('.tw-r').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === TW_REGION)));
     const pairs = TW.filter((t) => inR(t, TW_REGION));
     list.innerHTML = pairs.map((t, i) => `<div class="tw-item"><button class="tw-row" data-i="${i}"><span class="tw-pr">${flagBox(t.a)}<b>${esc(t.a.short)}</b><span class="muted">↔</span>${flagBox(t.b)}<b>${esc(t.b.short)}</b><span class="kind">${esc(KIND_LABEL[t.k] || t.k)}</span></span><span class="tw-tx">${esc(t.t)}</span></button><div class="tw-phs" data-i="${i}">${twPh(t.a)}${twPh(t.b)}</div><button class="tw-cmp" data-i="${i}" aria-label="Compare ${esc(t.a.short)} and ${esc(t.b.short)} side by side">Compare ⇄</button></div>`).join('');
-    list.querySelectorAll('.tw-cmp').forEach((b) => { b.onclick = () => { const t = pairs[+b.dataset.i]; openCompare(t.a.n, t.b.n); }; });
+    list.querySelectorAll('.tw-cmp').forEach((b) => { b.onclick = () => { hideTip(); const t = pairs[+b.dataset.i]; openCompare(t.a.n, t.b.n); }; });
+    if (wireTips) wireTips(pairs);
     // 15 Dec: each pair's two Plonk It photos for the clue that splits it, filled in as the pair scrolls into view
     if (io) io.disconnect();
     const fill = (el) => { const t = pairs[+el.dataset.i], cat = KIND_PK[t.k]; el.innerHTML = twPh(t.a, cat, true) + twPh(t.b, cat, true); el.querySelectorAll('img').forEach((im) => im.addEventListener('error', () => im.closest('.tw-ph').classList.add('bad'), {once: true})); };
@@ -1055,17 +1064,44 @@ function mountTwins(host) {
       rows.forEach((r) => r.classList.toggle('on', !!d && +r.dataset.i === d.i));
     };
     sel = (d, scroll) => { pinned = d; hi(d); if (d && scroll) rows[d.i].scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
-    eg.on('pointerenter', (e, d) => hi(d)).on('pointerleave', () => hi(pinned)).on('click', (e, d) => sel(d, true));
+    eg.on('pointerenter', (e, d) => { hi(d); if (e.pointerType === 'mouse' && tipPairFn) showTip(`${tipPairFn(d.t)}<div class="tp muted">Click to pin the pair and find it in the list</div>`, e); })
+      .on('pointermove', (e) => { if (e.pointerType === 'mouse' && !tip.hidden) showTip(tip.innerHTML, e); })
+      .on('pointerleave', () => { hi(pinned); hideTip(); }).on('click', (e, d) => sel(d, true));
+    ng.on('pointerenter', (e, d) => { if (e.pointerType === 'mouse' && tipNodeFn) showTip(tipNodeFn(d.c), e); })
+      .on('pointermove', (e) => { if (e.pointerType === 'mouse' && !tip.hidden) showTip(tip.innerHTML, e); })
+      .on('pointerleave', hideTip);
     rows.forEach((r) => {
       const d = links[+r.dataset.i];
       r.onpointerenter = () => hi(d); r.onpointerleave = () => hi(pinned); r.onclick = () => sel(d);
     });
-    ng.on('click', (e, d) => pick(d.c.n, e)).on('keydown', (e, d) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(d.c.n); } });
-    ng.call(d3.drag().on('start', (e, d) => { d.fx = d.x; d.fy = d.y; }).on('drag', (e, d) => { d.x = d.fx = Math.max(24, Math.min(GW - 24, e.x)); d.y = d.fy = Math.max(24, Math.min(GH - 30, e.y)); place(); }).on('end', (e, d) => { d.fx = d.fy = null; }));
+    ng.on('click', (e, d) => { hideTip(); pick(d.c.n, e); }).on('keydown', (e, d) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(d.c.n); } });
+    ng.call(d3.drag().on('start', (e, d) => { hideTip(); d.fx = d.x; d.fy = d.y; }).on('drag', (e, d) => { d.x = d.fx = Math.max(24, Math.min(GW - 24, e.x)); d.y = d.fy = Math.max(24, Math.min(GH - 30, e.y)); place(); }).on('end', (e, d) => { d.fx = d.fy = null; }));
     pinned = null;
     update();
   }
-  host.querySelectorAll('.tw-r').forEach((b) => { b.onclick = () => { TW_REGION = b.dataset.r; build(); }; });
+  host.querySelectorAll('.tw-r').forEach((b) => { b.onclick = () => { hideTip(); TW_REGION = b.dataset.r; build(); }; });
+  /* 15 Dec: a tooltip for everything in Look-alikes (mouse only, so a tap on a phone never leaves one behind): the continent chips,
+     the flags and lines of the network, each pair, its photos (large, with the whole Plonk It note) and Compare */
+  const mouse = (e) => e.pointerType === 'mouse';
+  const kindOf = (t) => KIND_LABEL[t.k] || t.k;
+  const tipPair = (t) => `<div class="h"><span class="fl">${t.a.flag}</span>${esc(t.a.short)} ↔ <span class="fl">${t.b.flag}</span>${esc(t.b.short)}</div><div class="tt" style="margin-top:4px">${esc(kindOf(t))}</div><div class="tp">${esc(t.t)}</div>`;
+  const tipNode = (c) => { const tw = twinsOf(c); return `<div class="h"><span class="fl">${c.flag}</span>${esc(c.short)}</div><div class="tp">${esc(regionOf(c))} · drives on the ${c.side === 'L' ? 'left' : 'right'}</div><div class="tp">${tw.length} look-alike${tw.length === 1 ? '' : 's'}: ${tw.map((x) => esc(x.o.short)).join(', ')}</div><div class="tp muted">Click for its Key Card · drag to move it</div>`; };
+  const tipPhoto = (c, cat) => { const b = pkBest(c, cat); if (!b) return ''; const paras = b.text.split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
+    return `<div class="tph"><img src="${esc(PK_IMG(b.img, 600))}" alt=""></div><div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}${b.sec ? ' · ' + esc(b.sec) : ''}</div>${paras}${b.more ? `<div class="tp tmore">+${b.more} more photo${b.more > 1 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · click to open on Plonk It</div>`; };
+  const on = (el, html) => { el.addEventListener('pointerenter', (e) => { if (mouse(e)) { const h = html(); if (h) showTipFor(el, h); } }); el.addEventListener('pointerleave', hideTip); };
+  host.querySelectorAll('.tw-r').forEach((b) => on(b, () => { const r = b.dataset.r, n = count(r); return `<div class="tt">${r === 'All' ? 'Every continent' : esc(r)}</div><div class="tp">${n} look-alike pair${n === 1 ? '' : 's'}${r === 'All' ? '' : ' with a country in ' + esc(r)}. Click to show them.</div>`; }));
+  list.addEventListener('scroll', hideTip, {passive: true});
+  wireTips = (pairs) => {
+    list.querySelectorAll('.tw-row').forEach((r) => on(r, () => `${tipPair(pairs[+r.dataset.i])}<div class="tp muted">Click to pin the pair on the network</div>`));
+    list.querySelectorAll('.tw-cmp').forEach((b) => on(b, () => { const t = pairs[+b.dataset.i]; return `<div class="tt">Compare ${esc(t.a.short)} and ${esc(t.b.short)}</div><div class="tp">Side by side, clue by clue, with a Plonk It photo for each; the rows where they differ are marked.</div>`; }));
+    list.querySelectorAll('.tw-phs').forEach((box) => box.addEventListener('pointerover', (e) => {
+      const a = e.target.closest('.tw-ph'); if (!a || !mouse(e) || a.contains(e.relatedTarget)) return;
+      const t = pairs[+box.dataset.i], c = a === box.children[0] ? t.a : t.b, h = tipPhoto(c, KIND_PK[t.k]);
+      if (h) showTipBeside(a, h); else showTipFor(a, `<div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}</div><div class="tp">${(window.PLONKIT_INDEX || {})[c.code] ? (window.PLONKIT || {})[c.code] ? 'Its Plonk It guide has no photo for this clue.' : 'Loading its Plonk It photos…' : 'No Plonk It guide for this country yet.'}</div>`);
+    }));
+    list.querySelectorAll('.tw-phs').forEach((box) => box.addEventListener('pointerout', (e) => { if (!box.contains(e.relatedTarget)) hideTip(); }));
+  };
+  tipNodeFn = tipNode; tipPairFn = tipPair;
   function update() {
     if (!ng) return;
     ng.classed('off', (d) => !matches(d.c)).classed('sel', (d) => S.sel === d.c.n);
@@ -1729,7 +1765,7 @@ const CMP_ROWS = [
 function pkBest(c, cat) { // the one Plonk It tip shown for a clue: the one the guide marks important, else its first (null: none loaded)
   const P = (window.PLONKIT || {})[c.code]; if (!P) return null;
   const r = P.tips.find((t) => t[1] === cat && t[5]) || P.tips.find((t) => t[1] === cat); if (!r) return null;
-  return {img: r[2].split('|')[0], note: r[3].split('\n')[0], url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
+  return {img: r[2].split('|')[0], note: r[3].split('\n')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1, url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
 }
 function cmpPhoto(c, cat) {
   const b = pkBest(c, cat); if (!b) return '';
