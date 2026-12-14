@@ -485,29 +485,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .kc-tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line-2)}
 .kc-tab:focus-visible{outline:2px solid var(--text-2);outline-offset:1px}
 .kc-r{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;flex:0 1 auto;min-height:0;overflow:auto}
-.kc-b[hidden],.kc-r[hidden],.kc-p[hidden]{display:none}
-/* Key Card, Photos tab: a row of sub-tabs (one per clue) that scrolls sideways, then that clue's links, which scroll down */
-.kc-p{padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;flex:0 1 auto;overflow:auto;min-height:0}
-.refs-sub{font-size:.74rem;color:var(--muted);margin:0;line-height:1.4}
-.refs-none{font-size:.78rem;color:var(--muted);margin:4px 0}
-.ph-tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;flex:none;padding:1px 1px 6px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.ph-tab{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);border-radius:999px;padding:5px 11px;font:inherit;font-size:.78rem;cursor:pointer;white-space:nowrap}
-.ph-tab svg{width:16px;height:16px;flex:none}
-.ph-tab .n{font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums;background:var(--surface);border-radius:999px;padding:0 6px;line-height:1.5}
-.ph-tab:hover{color:var(--text);border-color:var(--text-2)}
-.ph-tab[aria-selected="true"]{background:var(--text);border-color:var(--text);color:var(--surface)}
-.ph-tab[aria-selected="true"] .n{background:color-mix(in srgb,var(--surface) 22%,transparent);color:var(--surface)}
-.ph-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.ph-p{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-right:2px}
-.ph-p[hidden]{display:none}
-.ph-l{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 11px;text-decoration:none;color:var(--text)}
-.ph-l:hover,.ph-l:focus-visible{border-color:var(--text-2);background:var(--surface-3)}
-.ph-l i{width:9px;height:9px;border-radius:50%;flex:none}
-.ph-l.pk i{background:#f5b335}.ph-l.gm i{background:#4da3ff}.ph-l.gc i{background:#19c3a6}
-.ph-t{display:flex;flex-direction:column;min-width:0;flex:1}
-.ph-t b{font-size:.84rem;font-weight:600}
-.ph-t small{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ph-l .ext{color:var(--muted);font-size:.85rem}
+.kc-b[hidden],.kc-r[hidden]{display:none}
 .rt-map svg{width:100%;height:auto;max-height:330px;display:block;font-family:inherit}
 .rt-lg{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--text-2)}
 .rt-lg div{display:flex;align-items:center;gap:7px;line-height:1.3}
@@ -625,7 +603,6 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
   :where(html[data-ui="mobile"]) .abt{margin:0 0 0 6px;padding:2px}
   :where(html[data-ui="mobile"]) .abt-t{display:inline;font-size:.85rem}
   :where(html[data-ui="mobile"]) .about{position:absolute;left:8px;right:8px;top:calc(100% + 6px);bottom:auto;width:auto;max-height:65dvh;overflow:auto;z-index:70}
-  :where(html[data-ui="mobile"]) .ph-tab{padding:6px 11px}
   :where(html[data-ui="mobile"]) .ttl{display:none!important}:where(html[data-ui="mobile"]) .stage.on-globe #view{top:0}
   /* the Key Card never takes more than about half the screen, so the selected country stays in view above it; longer cards scroll inside */
   :where(html[data-ui="mobile"]) .card{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:55vh;max-height:55dvh;border-radius:16px 16px 0 0;transform:translateY(105%);z-index:40}
@@ -739,7 +716,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .rs-th:hover .fr,.rs-th:focus-visible .fr{box-shadow:0 0 0 2px var(--s1)}
 .rs-th i{font-style:normal;font-size:.66rem;font-weight:600;color:var(--text-2)}
 /* the meta names inside the Key Card: very bold, in the accent colour, so they stand apart from the text */
-.kc-b .tk,.vt-t,.vt-h,.rt-k,.ph-k,.tlet-k{font-weight:800!important;letter-spacing:.09em;color:var(--s1)!important;font-size:.64rem}
+.kc-b .tk,.vt-t,.vt-h,.rt-k,.tlet-k{font-weight:800!important;letter-spacing:.09em;color:var(--s1)!important;font-size:.64rem}
 .kc-b .th .tds{font-weight:700}
 /* the language bar runs the full width of its tile */
 .lgt details.lg{width:100%}
@@ -777,6 +754,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .g2.g1{grid-template-columns:1fr}
 .kc-l2{flex-wrap:wrap;align-items:center;row-gap:4px}
 .kc-h .kc-lg{position:static}
+.kc-l2 .kc-lg{display:flex} /* laid out like the two pills beside it, so all three sit on one line */
 .kc-l2 .kc-lg>summary.lg-b{display:inline-flex;width:auto;max-width:190px;gap:4px;padding:0 5px 0 8px;line-height:1.55;font-size:.7rem;border-radius:999px;background:var(--surface-2);list-style:none;cursor:pointer}
 .kc-l2 .kc-lg>summary::-webkit-details-marker{display:none}
 .kc-l2 .kc-lg .lg-n,.kc-l2 .kc-lgp .lg-n{font-size:.7rem;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -788,12 +766,13 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .tip .tlw{margin-top:5px;font-size:.86rem;color:var(--text)}
 .kc-h .kc-cmp{flex:none;height:30px;padding:0 10px;font-size:.78rem;white-space:nowrap}
 .kc-pk{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
-.pk-cs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;border-bottom:1px solid var(--line)} /* the sub-tabs: one row, scrolls sideways */
-.pk-c{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--text-2);font:inherit;font-size:.78rem;cursor:pointer;white-space:nowrap}
-.pk-c:hover{background:var(--surface-2);color:var(--text)}
-.pk-c[aria-selected="true"]{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 14%,transparent);color:var(--text);font-weight:600}
+.pk-cs{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:6px;border-bottom:1px solid var(--line)} /* the sub-tabs: they wrap, so the card has one scroll only (up and down) */
+/* each sub-tab in the plate tile's look: a tinted tile with a bold, spaced, upper-case label in the accent blue */
+.pk-c{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--s1);font:inherit;font-size:.64rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.pk-c:hover{border-color:color-mix(in srgb,var(--s1) 55%,var(--line))}
+.pk-c[aria-selected="true"]{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 18%,var(--surface-2));color:var(--s1)}
 .pk-c:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.pk-n{font-size:.66rem;font-weight:600;color:var(--muted)}
+.pk-n{font-size:.62rem;font-weight:700;letter-spacing:0;color:var(--muted)}
 .pk-c[aria-selected="true"] .pk-n{color:var(--s1)}
 .pk-col{min-width:0;display:flex;flex-direction:column;gap:6px}
 .pk-hd{display:flex;align-items:baseline;gap:8px}
@@ -802,7 +781,14 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .pk-hd a{margin-left:auto;font-size:.74rem;color:var(--s1);text-decoration:none}
 .pk-hd a:hover{text-decoration:underline}
 .pk-sum{margin:0;font-size:.78rem;line-height:1.45;color:var(--text-2)}
-.pk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:430px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+.pk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} /* no scroll of its own: the card scrolls as one */
+.pk-st{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--s1) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--s1) 10%,var(--surface-2));font-size:.76rem;line-height:1.35;color:var(--text-2)}
+.pk-st b{color:var(--text)}
+.pk-all{margin-left:auto;flex:none;height:26px;padding:0 9px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap}
+.pk-all:hover{border-color:var(--s1)}
+.pk-all:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pk-ph.here .pk-im{box-shadow:0 0 0 2px var(--s1)}
+.pk-in{display:inline-block;margin-right:4px;padding:0 5px;border-radius:5px;background:color-mix(in srgb,var(--s1) 18%,transparent);color:var(--s1);font-style:normal;font-weight:700;font-size:.62rem}
 .pk-ph{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text-2);min-width:0;border-radius:8px}
 .pk-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .pk-im{display:block;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--surface-3)}
@@ -928,9 +914,8 @@ html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;t
 <script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
 <script defer src="shared/data/credits.js?v=2026-12-13f"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
-<script defer src="shared/engine/map.js?v=2026-12-14a"></script>
-<script defer src="shared/data/refs.js?v=2026-11-30a"></script>
-<script defer src="desktop/app.js?v=2026-12-14b"></script>
+<script defer src="shared/engine/map.js?v=2026-12-14b"></script>
+<script defer src="desktop/app.js?v=2026-12-14c"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
 <script defer src="mobile/nav.js?v=2026-12-10a"></script>
 </body>

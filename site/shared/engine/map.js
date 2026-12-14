@@ -1,7 +1,7 @@
 /* The globe on MapLibre GL: a real map underneath (OpenStreetMap data from OpenFreeMap, styled to look like the
    GeoGuessr result map), our countries, regions, searched places and selection drawn on top.
    - Zoomed out it is a clean globe; zoomed in it turns into a flat street map. Colours follow Google Maps (the map GeoGuessr shows), with
-     green and cream land from a climate map (landcover.js). Countries the search or the Right / Left filter leaves out are greyed.
+     NASA satellite imagery as the base (14 Dec: our own land colours are gone). Countries the search or the Right / Left filter leaves out are greyed.
    - Our shapes come from the same topology as before (geo_lite.js / geo.js through GEO in app.js), turned into GeoJSON once
      and cut at the date line.
    - If the map tiles cannot be reached (offline), the page still works: our own country shapes are drawn as land on a blue sea.
@@ -17,7 +17,7 @@
   // colours sampled from Google Maps (the map GeoGuessr shows): sea #6ad1e5, land #faf7f2, desert #f4efe3, greens #d9eddc → #90e0bc
   const P = {
     // water and land cover in strong colours (seas deep blue, forests green, deserts sand-yellow, ice blue-white), so each reads at a glance
-    land: '#faf7f2', water: '#3aa9df', waterText: '#1d5f86', wood: '#86d39c', forest: '#4fb878', grass: '#a9e2a2', park: '#7fd396', sand: '#f0d68f',
+    land: '#faf7f2', water: '#17375c', waterText: '#1d5f86', wood: '#86d39c', forest: '#4fb878', grass: '#a9e2a2', park: '#7fd396', sand: '#f0d68f',
     ice: '#e6f4ff', wet: '#7fcdb7', farm: '#e3edc6', res: '#f2efea', bld: '#e9e6e1', bldLine: '#dcd8d1',
     mw: '#fde293', mwCase: '#f0c464', trunk: '#fff1c2', trunkCase: '#ead9a8', road: '#ffffff', roadCase: '#dedad2', rail: '#c3c0ba',
     border: '#9aa0a6', state: '#c1c4c9', text: '#3c4043', textSoft: '#5f6368', halo: '#ffffff', ink: '#202124', other: '#b9b6ae'
@@ -46,16 +46,18 @@
   // terrain: mountains shaded and land tinted by height, both read from one elevation source (AWS Terrain Tiles) that loads only for
   // what is on screen, from zoom 2.5, a large country selected (MapLibre fetches nothing below a layer's minzoom; the opening globe is ~2). On by default; the Terrain
   // button switches it off and the choice is remembered. Off by default when the browser asks to save data.
-  const TKEY = 'geo.terrain.v1', TERRAIN_LAYERS = ['b-relief', 'b-hill'];
+  const TKEY = 'geo.terrain.v1', TERRAIN_LAYERS = ['b-hill'];
   const saveData = () => { try { return !!(navigator.connection && navigator.connection.saveData) || matchMedia('(prefers-reduced-data: reduce)').matches; } catch (e) { return false; } };
   let terrainOn = (() => { try { const v = localStorage.getItem(TKEY); return v == null ? !saveData() : v === '1'; } catch (e) { return !saveData(); } })();
   // satellite view (Phase 1): NASA Blue Marble cut into tiles by scripts/imagery/build_tiles.py (site/shared/imagery/day). Off by default;
   // the Satellite button switches it and the choice is remembered (geo.sat.v1). Only offered when the device tier (tier.js) is not off;
   // medium devices stop at zoom 3 (a 2,048 px world), high ones at zoom 4 (4,096 px). Like terrain, switching off removes the source.
-  const SKEY = 'geo.sat.v1', SAT_V = '2026-12-13a';
+  const SAT_V = '2026-12-13a';
   const IMG_BASE = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'shared/imagery/';
   const satAllowed = () => !!window.TIER && window.TIER.get() !== 'off'; // window.: map.js has its own TIER (city name tiers)
-  let satOn = (() => { try { return localStorage.getItem(SKEY) === '1'; } catch (e) { return false; } })();
+  // 14 Dec: the imagery is the map's base at every zoom (our own land colours are gone), so it is always on; there is no Satellite
+  // switch any more. On a device whose tier is off there is no imagery: plain land, sea, roads and names
+  const satOn = true;
   // Night (Phase 1): the satellite view with a live day/night line. Each tile is the Blue Marble day tile and the Black Marble
   // night tile (site/shared/imagery/night) blended pixel by pixel by the sun's height there (layers.js: sun, compose): full day
   // above 2 degrees, full night below -6 degrees (civil twilight), smooth between. The sun is taken every 10 minutes; the source's
@@ -96,7 +98,7 @@
     : {type: 'raster', tiles: [IMG_BASE + 'day/{z}/{x}/{y}.webp?v=' + SAT_V], tileSize: 256, minzoom: 0, maxzoom: window.TIER.get() === 'high' ? 4 : 3, attribution: dayAttr()});
   // above the land and sea colours and the terrain tint, below our greyed countries, roads, borders and every name; it fades out
   // between zoom 5.5 and 7.5, where the street map takes over (the imagery is about 10 km a pixel at zoom 4)
-  const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', maxzoom: 8, paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.5, 1, 7.5, 0], 'raster-fade-duration': 100, 'raster-resampling': 'linear'}};
+  const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', paint: {'raster-fade-duration': 100, 'raster-resampling': 'linear'}}; // the base: right above the background, under the hill shading, water, roads and names
   const satNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('bluemarble'); };
   // relief at globe zoom (Phase 1): hill shading on land and a depth tint at sea from NOAA ETOPO1 (scripts/imagery/build_relief.py),
   // drawn above the water and fading out by zoom 3.5, where the AWS terrain shading (from 2.5) has taken over. Part of Terrain:
@@ -165,9 +167,6 @@
   const terrainLayers = () => [ // height as a soft tint (lowlands left alone, highlands tan, high peaks pale), faded out by zoom 10 where the
     // vegetation tiles take over; shading for the relief from zoom 2.5 on
     // strong colour by height: foothills tan, highlands brown, high ground grey-brown, snow peaks white (lowlands keep the land colours)
-    {id: 'b-relief', type: 'color-relief', source: 'dem', minzoom: 2.5, maxzoom: 10,
-      paint: {'color-relief-opacity': Z(2.5, 0, 3.2, 0.85, 8, 0.8, 10, 0), 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
-        0, 'rgba(0,0,0,0)', 300, 'rgba(0,0,0,0)', 700, 'rgba(214,186,112,0.6)', 1200, 'rgba(196,146,78,0.85)', 2000, 'rgba(160,104,58,0.92)', 3000, 'rgba(128,96,78,0.95)', 4000, 'rgba(214,210,208,0.97)', 4800, '#ffffff']}},
     {id: 'b-hill', type: 'hillshade', source: 'dem', minzoom: 2.5,
       paint: {'hillshade-exaggeration': Z(2.5, 0, 3.2, 0.5, 8, 0.6, 12, 0.55), 'hillshade-shadow-color': 'rgba(50,36,22,0.7)', 'hillshade-highlight-color': 'rgba(255,255,255,0.45)',
         'hillshade-accent-color': 'rgba(0,0,0,0)', 'hillshade-illumination-anchor': 'viewport'}}];
@@ -207,17 +206,10 @@
       // our own country shapes as land: only shown when the tiles cannot be reached
       {id: 'o-land-c', type: 'fill', source: 'cov', layout: {visibility: 'none'}, paint: {'fill-color': P.land}},
       {id: 'o-land-b', type: 'fill', source: 'base', layout: {visibility: 'none'}, paint: {'fill-color': P.land}},
-      {id: 'b-landcover', type: 'raster', source: 'lc', maxzoom: 9, paint: {'raster-opacity': Z(0, 1, 5, 1, 8, 0), 'raster-resampling': 'linear', 'raster-fade-duration': 0}}, // strong climate colours, set in scripts/landcover/build_landcover.py
-      {id: 'b-farm', type: 'fill', source: 'omt', 'source-layer': 'landcover', minzoom: 7, filter: cls('', ['farmland']), paint: {'fill-color': P.farm, 'fill-opacity': Z(7, 0, 9, 0.9)}},
-      {id: 'b-wood', type: 'fill', source: 'omt', 'source-layer': 'landcover', minzoom: 5, filter: cls('', ['wood', 'forest']), paint: {'fill-color': Z(7, P.wood, 12, P.forest), 'fill-opacity': Z(5, 0, 8, 1)}},
-      {id: 'b-grass', type: 'fill', source: 'omt', 'source-layer': 'landcover', minzoom: 6, filter: cls('', ['grass']), paint: {'fill-color': P.grass, 'fill-opacity': Z(6, 0, 8, 0.9)}},
-      {id: 'b-wet', type: 'fill', source: 'omt', 'source-layer': 'landcover', minzoom: 6, filter: cls('', ['wetland']), paint: {'fill-color': P.wet, 'fill-opacity': 0.8}},
-      {id: 'b-sand', type: 'fill', source: 'omt', 'source-layer': 'landcover', minzoom: 5, filter: cls('', ['sand', 'rock']), paint: {'fill-color': P.sand, 'fill-opacity': Z(5, 0, 7, 0.6, 9, 0.85)}},
-      {id: 'b-ice', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: cls('', ['ice', 'glacier']), paint: {'fill-color': P.ice, 'fill-opacity': 0.95}},
-      {id: 'b-park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 5, paint: {'fill-color': P.park, 'fill-opacity': Z(5, 0, 8, 0.6, 12, 0.85)}},
       {id: 'b-res', type: 'fill', source: 'omt', 'source-layer': 'landuse', minzoom: 9, filter: cls('', ['residential', 'suburb', 'neighbourhood', 'commercial', 'industrial', 'retail']), paint: {'fill-color': P.res, 'fill-opacity': Z(9, 0, 11, 1)}},
-      ...(terrainOn ? terrainLayers() : []), // terrain: above the land colours, below water, roads and every name
-      {id: 'b-water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: {'fill-color': P.water}},
+      // 14 Dec: no land colours of our own (climate colours, forests, grass, sand, ice, parks): the satellite imagery is the base
+      ...(terrainOn ? terrainLayers() : []), // terrain shading: above the imagery, below water, roads and every name
+      {id: 'b-water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: {'fill-color': P.water, 'fill-opacity': satOn && satAllowed() ? Z(5, 0, 7.5, 1) : 1}}, // over the imagery only where it is too coarse to show the shore
       {id: 'b-river', type: 'line', source: 'omt', 'source-layer': 'waterway', minzoom: 8, filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: {'line-color': P.water, 'line-width': ZX(8, 0.6, 12, 1.5, 18, 6)}},
       // our layers: not-covered countries washed grey, covered ones tinted by driving side (fading as the streets come in)
       {id: 'o-base', type: 'fill', source: 'base', paint: {'fill-color': P.other, 'fill-opacity': 0}},
@@ -313,7 +305,7 @@
           'symbol-sort-key': ['get', 'k'], 'text-max-width': 9, 'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport'},
         paint: {'text-color': P.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 2}}
     ];
-    if (satOn && satAllowed()) { L.splice(L.findIndex((l) => l.id === 'o-base'), 0, SAT_LAYER); satNoted(); }
+    if (satOn && satAllowed()) { L.splice(1, 0, SAT_LAYER); satNoted(); } // right above the background
     if (window.LAYERS && LAYERS.has('debug-grid')) L.push({id: 'dbg-grid', type: 'raster', source: 'dbg', paint: {'raster-fade-duration': 0, 'raster-resampling': 'nearest'}}); // ?debug=grid: the tile test grid, on top
     return {
       version: 8, glyphs: GLYPHS,
@@ -323,7 +315,6 @@
         omt: {type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'},
         ...(terrainOn ? {dem: demSource()} : {}),
         ...(satOn && satAllowed() ? {sat: satSource()} : {}),
-        lc: (window.LAYERS && LAYERS.source('landcover')) || {type: 'raster', tiles: ['lc://{z}/{x}/{y}'], tileSize: 512, maxzoom: 3, attribution: 'Land colours: Köppen-Geiger climate map, Rubel et al. 2016'},
         ...(window.LAYERS && LAYERS.has('debug-grid') ? {dbg: LAYERS.source('debug-grid')} : {}),
         cov: gj(), base: gj(), micro: gj(), reg: gj(), hreg: gj(), pl: gj(), pllab: gj(),
         cap: gj(), cname: gj(), rname: gj(), dist: gj(), dlab: gj(), dfill: gj(), dhov: gj(), dsel: gj()
@@ -380,24 +371,11 @@
 
   const webgl = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } }; // MapLibre 6 needs WebGL2; without it the canvas globe loads
 
-  // landcover.js (~0.44 MB) is not in index.html: it is fetched once the map starts, so the first picture does not wait for it;
-  // a land tile asked for before it arrives waits for it. The lc:// protocol is a layer of the registry in layers.js.
-  const LC_SRC = 'shared/data/landcover.js?v=2026-12-03a';
-  let lcReady = false;
-  const lcProtocol = () => {
-    if (lcReady || !window.maplibregl || !maplibregl.addProtocol || !window.LAYERS) return; lcReady = true;
-    LAYERS.register({id: 'landcover', protocol: 'lc', tileSize: 512, maxzoom: 3,
-      load: () => LAYERS.lazyScript(LC_SRC, () => !!window.LANDCOVER),
-      tile: ({url}) => { const b64 = window.LANDCOVER && window.LANDCOVER[url.slice(5)]; if (!b64) throw new Error('no land tile ' + url); return LAYERS.b64buf(b64); }});
-    LAYERS.ready();
-  };
-
   window.mountMapGlobe = function (host, X) {
     if (!window.maplibregl || !webgl()) return null;
-    lcProtocol();
     const {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace} = X;
     host.innerHTML = `<div class="globewrap" id="gwrap"><div class="gmap" id="gmap" role="application" aria-label="Map. Drag to move, scroll or pinch to zoom, click a country to open its Key Card. The search line above the map gives keyboard access."></div>
-      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-lay" type="button" aria-expanded="false" aria-controls="g-lays" aria-label="Map layers: terrain, 3D, satellite, day and night, rivers, biomes" title="Map layers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 2.5 7 10 11l7.5-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m2.5 10.2 7.5 4 7.5-4M2.5 13.4l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><i class="lyr-dot" hidden></i></button><div class="lyrs" id="g-lays" role="group" aria-label="Map layers" hidden><b class="lyrs-h">Map layers</b><button class="ib lyr" id="g-ter" type="button" aria-pressed="true" aria-label="Terrain: shade mountains and tint land by height" title="Terrain (mountains and heights): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lyr-n">Terrain</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-3d" type="button" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lyr-n">3D view</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-sat" type="button" aria-pressed="false" aria-label="Satellite view: NASA Blue Marble imagery on the globe" title="Satellite view: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.2c1.6.4 2.2 1.6 1.7 3-.4 1.1.3 2 1.5 2.2 1.2.2 1.6 1.2 1.2 2.6M11.8 3.2c-.3 1.6.6 2.6 2 2.7 1.1.1 1.6.9 1.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lyr-n">Satellite</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-night" type="button" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg><span class="lyr-n">Day and night</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-riv" type="button" aria-pressed="false" aria-label="Rivers: the major rivers of the world, with their names" title="Rivers: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5c3 2.2-2.4 4.6.6 7.3 2.6 2.4 7.8.4 8.5 4.4.3 1.6-.6 2.6-1.4 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 3.2c-1.3 1.6-.2 3 1.6 3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="lyr-n">Rivers</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-bio" type="button" aria-pressed="false" aria-label="Biomes: the world's biomes in colour (forest, savanna, desert, tundra and more)" title="Biomes: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5V9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 10.4C6.4 10.6 4.2 8.4 4.3 4.6 8 4.4 10.2 6.6 10 10.4zM10 12.6c3.1.1 5.2-1.8 5.3-5.2-3.3-.1-5.3 1.9-5.3 5.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lyr-n">Biomes</span><span class="lyr-sw" aria-hidden="true"></span></button></div><details class="bio-leg" id="g-bioleg" hidden open><summary>Biomes</summary><ul></ul><p>RESOLVE Ecoregions 2017</p></details></div>
+      <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-lay" type="button" aria-expanded="false" aria-controls="g-lays" aria-label="Map layers: terrain, 3D, day and night, rivers, biomes" title="Map layers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 2.5 7 10 11l7.5-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m2.5 10.2 7.5 4 7.5-4M2.5 13.4l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><i class="lyr-dot" hidden></i></button><div class="lyrs" id="g-lays" role="group" aria-label="Map layers" hidden><b class="lyrs-h">Map layers</b><button class="ib lyr" id="g-ter" type="button" aria-pressed="true" aria-label="Terrain: shade the mountains" title="Terrain (mountain shading): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lyr-n">Terrain</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-3d" type="button" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lyr-n">3D view</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-night" type="button" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg><span class="lyr-n">Day and night</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-riv" type="button" aria-pressed="false" aria-label="Rivers: the major rivers of the world, with their names" title="Rivers: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5c3 2.2-2.4 4.6.6 7.3 2.6 2.4 7.8.4 8.5 4.4.3 1.6-.6 2.6-1.4 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 3.2c-1.3 1.6-.2 3 1.6 3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="lyr-n">Rivers</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-bio" type="button" aria-pressed="false" aria-label="Biomes: the world's biomes in colour (forest, savanna, desert, tundra and more)" title="Biomes: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5V9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 10.4C6.4 10.6 4.2 8.4 4.3 4.6 8 4.4 10.2 6.6 10 10.4zM10 12.6c3.1.1 5.2-1.8 5.3-5.2-3.3-.1-5.3 1.9-5.3 5.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lyr-n">Biomes</span><span class="lyr-sw" aria-hidden="true"></span></button></div><details class="bio-leg" id="g-bioleg" hidden open><summary>Biomes</summary><ul></ul><p>RESOLVE Ecoregions 2017</p></details></div>
       <div class="gmsg hide" id="gmsg" role="status" aria-live="polite"></div></div>`;
     const wrap = $('#gwrap'), msgEl = $('#gmsg');
     const Z_TOP = 16; // the zoom at 100% on the zoom slider
@@ -557,8 +535,6 @@
       else { TERRAIN_LAYERS.forEach((id) => { if (map.getLayer(id)) map.removeLayer(id); }); if (map.getSource('dem')) map.removeSource('dem'); }
       reliefApply();
     };
-    const satBtn = $('#g-sat');
-    const syncSatBtn = () => { satBtn.hidden = !satAllowed(); satBtn.setAttribute('aria-pressed', String(satOn && satAllowed())); satBtn.title = 'Satellite view: ' + (satOn && satAllowed() ? 'on' : 'off'); };
     const reliefApply = () => { // the globe-zoom relief follows Terrain and the device tier; it sits under the satellite layer
       if (!styleReady) return;
       const want = reliefWanted(), has = !!map.getLayer('b-relief0');
@@ -568,7 +544,7 @@
     const satApply = () => { // add or remove the imagery to match satOn and the device tier; a tier change re-adds it at the new depth
       if (!styleReady) return;
       if (map.getLayer('b-sat')) map.removeLayer('b-sat'); if (map.getSource('sat')) map.removeSource('sat');
-      if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, 'o-base'); satNoted(); }
+      if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, map.getLayer('b-hill') ? 'b-hill' : 'b-water'); satNoted(); }
       reliefApply();
     };
     map.once('idle', () => { reliefLate = true; reliefApply(); }); // the globe-zoom relief comes after the first picture
@@ -577,16 +553,14 @@
     const syncNightBtn = () => { const on = nightOn && satOn && satAllowed(); nightBtn.hidden = !satAllowed(); nightBtn.setAttribute('aria-pressed', String(on));
       nightBtn.title = 'Day and night: ' + (on ? `on, the sun as at ${hhmm()} UTC (updates every 10 minutes)` : 'off'); };
     const keep = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* storage off: this visit only */ } };
-    syncSatBtn(); syncNightBtn();
-    satBtn.onclick = () => { satOn = !satOn; if (!satOn && nightOn) { nightOn = false; keep(NKEY, false); } keep(SKEY, satOn); syncSatBtn(); syncNightBtn(); satApply(); };
-    nightBtn.onclick = () => { // Night is a kind of satellite view: switching it on switches Satellite on too
-      nightOn = !(nightOn && satOn); if (nightOn && !satOn) { satOn = true; keep(SKEY, true); } keep(NKEY, nightOn); syncSatBtn(); syncNightBtn(); satApply(); };
+    syncNightBtn();
+    nightBtn.onclick = () => { nightOn = !nightOn; keep(NKEY, nightOn); syncNightBtn(); satApply(); }; // Day and night: the imagery with the live day/night line
     let nightAt = nightBucket();
     const nightTick = setInterval(() => { // a new 10-minute step: the tiles on screen are blended again for the new sun
       const b = nightBucket(); if (b === nightAt) return; nightAt = b;
       if (nightOn && satOn && styleReady && map.getSource('sat') && map.getSource('sat').setTiles) { map.getSource('sat').setTiles(['nt://{z}/{x}/{y}?t=' + b]); syncNightBtn(); }
     }, 30000);
-    const onTier = () => { syncSatBtn(); syncNightBtn(); reliefApply(); satApply(); };
+    const onTier = () => { syncNightBtn(); reliefApply(); satApply(); };
     window.addEventListener('geo-tier', onTier);
     const rivBtn = $('#g-riv');
     const syncRivBtn = () => { rivBtn.setAttribute('aria-pressed', String(rivOn)); rivBtn.title = 'Rivers: ' + (rivOn ? 'on' : 'off'); };
@@ -753,10 +727,10 @@
       map.getSource('dhov').setData(d && d !== dSel ? {type: 'Feature', properties: {}, geometry: d.g} : EMPTY);
     }
     function frameDistrict(d, ms) { const [w, so, e, n] = d.bb; goTo(frameCam(w, so, e, n, 12.5, 0.8), ms); }
-    function selectDistrict(d) { // a district clicked: its outline drawn, the view turned and zoomed to fit it
+    function selectDistrict(d, stay) { // a district clicked: its outline drawn (stay: where the map is; else turned and zoomed to fit it)
       dSel = d; setDistrictHover(null);
       if (map.getSource('dsel')) map.getSource('dsel').setData(d ? {type: 'Feature', properties: {}, geometry: d.g} : EMPTY);
-      if (d) frameDistrict(d);
+      if (d && !stay) frameDistrict(d);
       syncSelPin();
     }
     function backToState() { // one step back from a district: the whole state again
@@ -894,29 +868,39 @@
       }
     });
     map.getCanvas().addEventListener('mouseleave', () => { setHover(null); setRegion(null); setDistrictHover(null); hideTip(); });
+    // a click (14 Dec): no country -> state -> district steps any more. The pin drops where the click landed, the Key Card opens for
+    // the country under it and the map zooms to the state or province under the pin, filling the space beside the card; the card's
+    // clues follow that state. A click on a district of the picked state outlines it in place (its calling code is in its tooltip).
+    // Shift-click with a country open still compares the two.
     map.on('click', (e) => {
-      const h = hitAt(e.point);
+      const h = hitAt(e.point), ll = [e.lngLat.lng, e.lngLat.lat];
       if (!h) { if (S.sel) { hideTip(); select(null); } return; } // a click on the open sea or off the globe closes the Key Card
-      if (h.k !== 'pl' || BYC.get(h.d.code)) { clickAt = {ll: [e.lngLat.lng, e.lngLat.lat], t: performance.now()}; setTimeout(syncSelPin, 0); } // the pin goes where the click landed
-      if (h.k === 'dist') { hideTip(); selectDistrict(h.d); return; } // a district of the selected state
-      if (h.k === 'set' && !e.originalEvent.shiftKey && window.REGIONS && h.d.nreg > 1 && (h.d.n === S.sel || map.getZoom() >= 5)) { // a state or province
-        const q = GEO.regionAt(h.d.n, [e.lngLat.lng, e.lngLat.lat]);
-        if (q && X.pickRegion) { hideTip(); X.pickRegion(q.r); if (h.d.n !== S.sel) select(h.d.n); return; } // the state first, so opening the country does not fly to the whole country
-      }
-      if (h.k === 'set' && !e.originalEvent.shiftKey && h.d.n === S.sel && h.d.nreg > 1 && (!window.REGIONS || GEO.isLite())) { // its state shapes are still on their way
-        hideTip(); pickWhenReady(h.d.n, [e.lngLat.lng, e.lngLat.lat]); return;
-      }
-      if (h.k === 'mk' || h.k === 'set') pick(h.d.c.n, e.originalEvent);
-      else if (h.k === 'pl') { const c = BYC.get(h.d.code); if (c) pick(c.n, e.originalEvent); }
-      else { hideTip(); msg(`${h.d.n} isn't one of the ${C.length} countries on the sheet.`); }
+      const c = h.k === 'mk' || h.k === 'set' ? h.d.c : h.k === 'dist' ? BYC.get(h.d.cc) : h.k === 'pl' ? BYC.get(h.d.code) : null;
+      if (!c) { hideTip(); msg(`${h.d.n} isn't one of the ${C.length} countries on the sheet.`); return; }
+      if (e.originalEvent.shiftKey && S.sel && S.sel !== c.n) { pick(c.n, e.originalEvent); return; } // compare
+      hideTip(); clickAt = {ll, t: performance.now()}; setTimeout(syncSelPin, 0); // the pin goes where the click landed
+      if (h.k === 'dist') { selectDistrict(h.d, true); return; } // inside the picked state: that district outlined, no new zoom
+      if (h.k === 'pl') { pick(c.n, e.originalEvent); return; } // a searched place's own pin
+      placeAt(c, ll);
     });
     let pendPick = 0;
-    function pickWhenReady(n, ll) { // a click on a state of the open country before its shapes arrived: pick that state as soon as they do
-      openCountryData(); clearInterval(pendPick); const t0 = performance.now();
-      pendPick = setInterval(() => {
-        if (dead || S.sel !== n || performance.now() - t0 > 10000) { clearInterval(pendPick); return; }
-        if (!window.REGIONS || GEO.isLite()) return;
-        clearInterval(pendPick); const q = GEO.regionAt(n, ll); if (q && X.pickRegion) X.pickRegion(q.r);
+    function placeAt(c, ll) { // the country under the pin, and its state when it has states
+      clearInterval(pendPick);
+      const d = byN.get(c.n) || mkD.find((x) => x.n === c.n), hasRegions = !!(d && d.nreg > 1);
+      const ready = () => window.REGIONS && !GEO.isLite();
+      const pickState = () => { const q = GEO.regionAt(c.n, ll); if (q && X.pickRegion) { X.pickRegion(q.r); return true; } return false; };
+      if (hasRegions && ready() && pickState()) { if (S.sel !== c.n) select(c.n); return; } // the state first, so opening the country does not fly to the whole country
+      if (S.hp) X.clearRegion(); // the state picked before (maybe in another country) no longer applies
+      if (S.sel !== c.n) { if (hasRegions) { lastSel = c.n; regFor = null; } select(c.n); } // no fly to the whole country while its state is found
+      else if (!hasRegions) flyToCountry(c.n);
+      if (!hasRegions) return;
+      openCountryData(); const t0 = performance.now();
+      pendPick = setInterval(() => { // its state shapes are still on their way: the state is picked as soon as they arrive
+        if (dead || S.sel !== c.n) { clearInterval(pendPick); return; }
+        const late = performance.now() - t0 > 10000;
+        if (!ready() && !late) return;
+        clearInterval(pendPick);
+        if (late || !pickState()) flyToCountry(c.n); // no state there (a lake, a gap in the shapes): the whole country
       }, 120);
     }
     map.on('zoom', () => { if (map.getZoom() > 5.5 && GEO.isLite()) GEO.loadFull(); }); // zoomed in far: fetch the finest borders now
@@ -926,11 +910,14 @@
     map.on('sourcedata', (e) => { if (e.sourceId === 'omt' && e.tile) tilesOK = true; });
     map.on('error', (e) => {
       if (window.__mapDebug) console.warn('map error', e && e.sourceId, e && e.error && e.error.message);
-      if (dead || fallback || tilesOK || !e || e.sourceId === 'lc') return;
+      if (dead || fallback || tilesOK || !e) return;
       if (e.sourceId === 'omt' || /openfreemap/.test(String(e.error && e.error.message))) {
         fallback = true;
-        map.setPaintProperty('b-bg', 'background-color', P.water);
-        map.setLayoutProperty('o-land-c', 'visibility', 'visible'); map.setLayoutProperty('o-land-b', 'visibility', 'visible'); map.setLayoutProperty('o-cov-line', 'visibility', 'visible');
+        map.setLayoutProperty('o-cov-line', 'visibility', 'visible');
+        if (!map.getLayer('b-sat')) { // no imagery (tier off): our own shapes as land on a blue sea; with it, the imagery is land and sea enough
+          map.setPaintProperty('b-bg', 'background-color', P.water);
+          map.setLayoutProperty('o-land-c', 'visibility', 'visible'); map.setLayoutProperty('o-land-b', 'visibility', 'visible');
+        }
       }
     });
 
@@ -1003,7 +990,7 @@
     map.jumpTo({zoom: zoomFor(1, -GLOBE_HOME[1])});
     if (S.sel) { lastSel = S.sel; arrive(); }
     else if (!X.seen && !reduceMotion() && !document.documentElement.hasAttribute('data-touch')) { map.jumpTo({center: [-95, 12], zoom: zoomFor(0.9, 12)}); map.once('style.load', () => setTimeout(() => { if (!dead && !S.sel && !lastSel) fly(-GLOBE_HOME[0], -GLOBE_HOME[1], 1, 2200); }, 50)); }
-    if (!X.seen) msg(window.matchMedia('(pointer: coarse)').matches ? 'Drag to move · pinch to zoom · tap a country' : 'Drag to move · scroll to zoom · click a country', 6500);
+    if (!X.seen) msg(window.matchMedia('(pointer: coarse)').matches ? 'Drag to move · pinch to zoom · tap anywhere on land' : 'Drag to move · scroll to zoom · click anywhere on land', 6500);
     X.seen = true;
 
     let focused = false; // true while the map is zoomed to fit search results

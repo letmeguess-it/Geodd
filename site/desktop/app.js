@@ -222,7 +222,7 @@ function buildChrome() {
   $('#drive').innerHTML = `<button class="dchip" data-d="R" aria-pressed="false" title="Show only right-hand traffic">Right <span class="n">${nR}</span></button><button class="dchip" data-d="L" aria-pressed="false" title="Show only left-hand traffic">Left <span class="n">${nL}</span></button>`;
   $('#about').innerHTML = `<p><b>How to use</b>: drag the map, zoom with + / −, the scroll wheel or a pinch, click a country to open its Key Card. Hover a drawing in the card for the details.</p>
     <p><b>Photos</b>: a Key Card's Clues tab shows the photos and notes from the country's Plonk It guide, one sub-tab per clue (plates, bollards, poles, road lines, signs and more). Hover or tap a photo for a larger view and its note; click it to open the guide on Plonk It. A country without a guide keeps our drawings. The Photos tab, next to Routes, links to more real photos on Plonk It, Geometas and GeoCoach.</p>
-    <p>The map's colours show the land at a glance: forests green, deserts sand, seas blue, ice pale, mountains brown with white peaks (Map layers button, bottom left: Terrain, Rivers, Biomes and more, each with its own switch). Land colours far out come from climate zones, so they are approximate. Hover a country to see whether it is on the sheet; the filter button at the top left of the map greys out the countries that drive on the other side. Click a country and, once it is big enough on screen, its regions appear: hover one to see its name and ISO code; pick a state to see its districts, each with its own calling code where known (≈ marks the code of a nearby town). Type something you read (a street word, letter, route, region, town, phone area code or .domain) in the search line and the countries it could be light up on the globe. A region gets its outline and a town gets a dot. Press / to jump to the search line.</p>
+    <p>The map is NASA satellite imagery (Blue Marble), with mountains shaded from elevation data; up close, roads and names come in over it. The Map layers button, bottom left, switches Terrain, 3D, Day and night, Rivers and Biomes, each with its own switch. Hover a country to see whether it is on the sheet; the filter button at the top left of the map greys out the countries that drive on the other side. Click anywhere on land: a pin drops there, the map zooms to the state or province under it, and the Key Card opens for that country with its clues narrowed to that state (its language, and the Plonk It notes that name it or the whole country). Hover a district to see its calling code where known (≈ marks the code of a nearby town). Type something you read (a street word, letter, route, region, town, phone area code or .domain) in the search line and the countries it could be light up on the globe. A region gets its outline and a town gets a dot. Press / to jump to the search line.</p>
     <p><b>Compare</b> puts two countries side by side and marks the rows where they differ: press ⇄ on a Key Card, Compare on a look-alike pair or after a wrong Practice answer, or Shift-click a second country. Every view, country and comparison has its own link, so you can share it, and the browser's Back button steps back through them. The title brings you back to the start screen.</p>
     <p><b>Study</b> is a learning path in ten steps, from driving side and scripts to poles, bollards and look-alike pairs; each step opens the matching drill. <b>Look-alikes</b> lists the confusable pairs for every continent.</p>
     <p><b>Practice</b> quizzes you on the clues: a pole, bollard, plate, road-line drawing or a language sample, and four countries to choose from (keys 1 to 4, Enter for the next one). Wrong options are look-alikes and neighbours. Questions you miss come back sooner; progress is saved in this browser only. The <b>3D</b> button on the map (above Terrain) tilts the map as you zoom in and raises mountains and buildings.</p>
@@ -242,7 +242,7 @@ function wireTier() {
   const paint = () => {
     const i = TIER.info();
     sel.innerHTML = TIER.PREFS.map((p) => `<option value="${p}"${p === i.pref ? ' selected' : ''}>${esc(p === 'auto' ? `${TIER_WORDS.auto} (${i.auto})` : TIER_WORDS[p])}</option>`).join('');
-    why.textContent = i.pref === 'auto' ? `Chosen because ${i.why}. Used by the Satellite and Night views (next update).` : 'Your choice, remembered in this browser. Used by the Satellite and Night views (next update).';
+    why.textContent = i.pref === 'auto' ? `Chosen because ${i.why}. Sets how sharp the satellite imagery and the Day and night view are.` : 'Your choice, remembered in this browser. Sets how sharp the satellite imagery and the Day and night view are.';
   };
   paint();
   sel.addEventListener('change', () => TIER.set(sel.value));
@@ -358,7 +358,7 @@ function select(name, opts = {}) {
 }
 // a click opens a country; Shift-click with a country already open compares the two side by side
 const pick = (name, ev) => { if (ev && ev.shiftKey && S.sel && name && S.sel !== name) { openCompare(S.sel, name); return; } select(name, {toggle: true}); };
-function refresh() { syncChrome(); if (VIEW && VIEW.update) VIEW.update(); syncLangToPick(); syncURL(false); histTrack(); }
+function refresh() { syncChrome(); if (VIEW && VIEW.update) VIEW.update(); syncLangToPick(); syncPkToPick(); syncURL(false); histTrack(); }
 // a state or town picked inside the open country: the Language tile switches to the language spoken there (and back when it is cleared)
 let LANG_APPLY = null;
 function syncLangToPick() {
@@ -606,6 +606,7 @@ const GEO = (() => {
 function mountGlobe(host) {
   if (window.mountMapGlobe) {
     const X = {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace, resetAll, goBack, onCam: (k) => { if (histCur && !restoring) histCur.cam = k; }, pickRegion: (id) => { if (searchRegion) searchRegion(id); },
+      clearRegion: clearPickedState, // the map's pin left the picked state
       get seen() { return GLOBE_SEEN; }, set seen(v) { GLOBE_SEEN = v; }};
     try { const v = window.mountMapGlobe(host, X); if (v) return v; } catch (e) { console.warn('Map failed, using the canvas globe', e); } }
   return mountCanvasGlobe(host);
@@ -1609,8 +1610,10 @@ let CARD_TAB = 'clues'; // remembered while browsing countries
 /* ---------- PLONK IT PHOTOS in the Key Card (14 Dec): the country's Plonk It guide, one sub-tab per clue ----------
    shared/data/plonkit/<CODE>.js (scripts/refs/build_plonkit.py) loads when the card opens. The photos are shown from plonkit.net,
    never copied (CC BY-NC-SA 4.0, credited under the photos): 450 px wide in the grid, 600 px in the tooltip beside the card.
-   They replace the drawn roadside clues and the visible-text list; a country without a guide keeps those. Houses are left out. */
-const PK_CATS = [['key', 'Key tips'], ['plate', 'Plates'], ['bollard', 'Bollards'], ['pole', 'Poles'], ['road', 'Road lines'], ['sign', 'Signs'], ['rail', 'Guardrails'],
+   They replace the drawn roadside clues and the visible-text list; a country without a guide keeps those. Houses and plates are left
+   out (the card's own plate drawing sits below the photos). With a state picked on the map, the tips that name another state of the
+   country are hidden and those that name the picked one come first (pkStates): what is left is that state's and the whole country's. */
+const PK_CATS = [['key', 'Key tips'], ['bollard', 'Bollards'], ['pole', 'Poles'], ['road', 'Road lines'], ['sign', 'Signs'], ['rail', 'Guardrails'],
   ['lang', 'Language'], ['car', 'Car & camera'], ['land', 'Landscape'], ['region', 'Regional'], ['other', 'More']];
 const PK_IMG = (path, w) => `https://www.plonkit.net/images/resize/${w}/80/${path.split('/').map(encodeURIComponent).join('/')}`;
 const PK_V = '2026-12-12a'; // version stamp of shared/data/plonkit/<CODE>.js
@@ -1629,10 +1632,36 @@ function pkSummary(c, cat) { // our own one-line text for the clue, where the sh
     lang: [c.lang, strip(c, c.note)].filter(Boolean).join(': '), car: D.cam[c.n] || ''}[cat];
   const t = String(T || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
 }
+const PK_STOP = new Set(['north', 'south', 'east', 'west', 'central', 'centre', 'center', 'northern', 'southern', 'eastern', 'western', 'capital', 'coast', 'island', 'islands', 'mainland']);
+const PK_RX = new Map(); // country code -> {rx, ids: name -> [region ids]}: the names of its states, as written in English or Latin script
+function pkStates(c) {
+  if (PK_RX.has(c.code)) return PK_RX.get(c.code);
+  const R = window.REGIONS; if (!R) return null;
+  const ids = new Map(), add = (nm, i) => { nm = nm.trim(); if (nm.length < 4 || PK_STOP.has(nm.toLowerCase()) || nm === c.short || nm === c.n) return; if (!ids.has(nm)) ids.set(nm, []); if (!ids.get(nm).includes(i)) ids.get(nm).push(i); };
+  R.forEach((r, i) => {
+    if (!(r.c === c.code || (r.c === 'GB' && c.code === 'UK'))) return;
+    add(r.n.replace(/ \(.*\)$/, ''), i); if (r.e) add(r.e, i);
+    (r.a || '').split('|').forEach((a) => { if (/^[A-Za-z\u00C0-\u024F' .-]+$/.test(a)) add(a, i); });
+  });
+  const names = [...ids.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const v = names.length ? {rx: new RegExp(`(?<![\\p{L}\\p{N}])(${names.join('|')})(?![\\p{L}\\p{N}])`, 'gu'), ids} : null;
+  PK_RX.set(c.code, v); return v;
+}
+function pkPick(c) { // the state picked on the map, when it is one of this country's: its id and name
+  const R = window.REGIONS, hp = S.hp;
+  if (!R || !hp || hp.lang || hp.regions.length !== 1 || hp.towns.length) return null;
+  const r = R[hp.regions[0]]; if (!r || !(r.c === c.code || (r.c === 'GB' && c.code === 'UK'))) return null;
+  return {id: hp.regions[0], n: r.n.replace(/ \(.*\)$/, '')};
+}
 function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-line summary, then the open clue's photos
-  const by = {}; P.tips.forEach((r) => { if (r[1] === 'house') return; (by[r[1]] = by[r[1]] || []).push(r); if (r[5]) (by.key = by.key || []).push(r); });
+  const st = pkPick(c), M = st && pkStates(c);
+  const where = (r) => { if (!M) return 0; const hit = new Set(); for (const m of (r[3] + ' ' + (r[4] || '')).matchAll(M.rx)) (M.ids.get(m[1]) || []).forEach((i) => hit.add(i)); return !hit.size ? 0 : hit.has(st.id) ? 2 : -1; }; // 2 names the state, 0 none, -1 others only
+  const by = {}, here = new Set();
+  P.tips.forEach((r) => { if (r[1] === 'house' || r[1] === 'plate') return; const w = where(r); if (w < 0) return; if (w === 2) here.add(r); (by[r[1]] = by[r[1]] || []).push(r); if (r[5]) (by.key = by.key || []).push(r); });
+  if (here.size) Object.values(by).forEach((a) => a.sort((x, y) => here.has(y) - here.has(x))); // the picked state's own tips first
   const cats = PK_CATS.filter(([k]) => by[k]);
-  if (!cats.length) return '';
+  const strip = st ? `<div class="pk-st" role="status"><span aria-hidden="true">📍</span><span><b>${esc(st.n)}</b> · ${here.size ? `${here.size} tip${here.size === 1 ? '' : 's'} for this state first, then` : 'tips for'} the whole of ${esc(c.short)}; other states' tips hidden</span><button type="button" class="pk-all" data-pkall="1">Show all of ${esc(c.short)}</button></div>` : '';
+  if (!cats.length) return strip;
   const cur = by[PK_CAT] ? PK_CAT : cats[0][0], rows = by[cur], label = (cats.find((x) => x[0] === cur) || [, ''])[1];
   const tabs = cats.map(([k, l]) => `<button type="button" class="pk-c" role="tab" id="pkt-${k}" aria-selected="${k === cur}" aria-controls="pkp" data-pkc="${k}">${esc(l)}<span class="pk-n">${by[k].length}</span></button>`).join('');
   const first = (t) => { const s = t.split('\n')[0]; return s.length > 70 ? s.slice(0, 69).replace(/[\s,;:.]+\S*$/, '') + '…' : s; };
@@ -1641,17 +1670,25 @@ function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-lin
     const imgs = r[2].split('|'), paras = r[3].split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
     return `<div class="tph"><img src="${esc(PK_IMG(imgs[0], 600))}" alt=""></div><div class="tt">${esc(r[4] || label)} · ${i + 1} of ${rows.length}</div>${paras}${imgs.length > 1 ? `<div class="tp tmore">+${imgs.length - 1} more photo${imgs.length > 2 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · click to open on Plonk It</div>`;
   };
-  const grid = rows.map((r, i) => `<a class="pk-ph" href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt="" loading="lazy" decoding="async"></span><span class="pk-cap">${esc(first(r[3]))}</span></a>`).join('');
+  const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt="" loading="lazy" decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
   const s = cur === 'key' ? '' : pkSummary(c, cur);
-  return `<div class="pk-cs" role="tablist" aria-label="Clues with Plonk It photos">${tabs}</div>
+  return `${strip}<div class="pk-cs" role="tablist" aria-label="Clues with Plonk It photos">${tabs}</div>
     <div class="pk-col" id="pkp" role="tabpanel" aria-labelledby="pkt-${cur}"><div class="pk-hd"><b>${esc(label)}</b><span>${rows.length} photo${rows.length === 1 ? '' : 's'}</span><a href="${esc(url(rows[0]))}" target="_blank" rel="noopener noreferrer">On Plonk It ↗</a></div>
     ${s ? `<p class="pk-sum">${esc(s)}</p>` : ''}<div class="pk-g" tabindex="-1">${grid}</div></div>`;
 }
+let PK_DRAWN = null; // {c, st, redraw}: the photos on show, and the state they were narrowed to
+function syncPkToPick() { // refresh(): a state picked or cleared on the map narrows or widens the photos at once
+  if (!PK_DRAWN || PK_DRAWN.c !== S.sel) return; const c = BY.get(S.sel); if (!c) return;
+  const st = pkPick(c); if ((st ? st.id : null) !== PK_DRAWN.st) PK_DRAWN.redraw();
+}
+function clearPickedState() { if (searchClear) searchClear(); S.hp = null; S.hl = null; refresh(); } // back to the whole country
 function wirePk(el, c, ti, tp, have) { // a sub-tab redraws only the photo pane; the country's file is fetched if it is not loaded yet
   const box = el.querySelector('#kc-pk'); if (!box) return;
   const foot = () => { const f = box.querySelector('.pk-cr'); return f ? f.outerHTML : ''; };
   const draw = (P) => { const f = foot(); box.innerHTML = pkPane(c, P, ti, tp) + f; wire(P); };
   const wire = (P) => {
+    const st = pkPick(c); PK_DRAWN = {c: c.n, st: st ? st.id : null, redraw: () => { if (el.contains(box)) { hideTip(); draw(P); } }};
+    const all = box.querySelector('[data-pkall]'); if (all) all.onclick = () => { hideTip(); clearPickedState(); };
     const cs = [...box.querySelectorAll('.pk-c')];
     cs.forEach((b, i) => {
       b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
@@ -1664,6 +1701,7 @@ function wirePk(el, c, ti, tp, have) { // a sub-tab redraws only the photo pane;
   pkLoad(c.code, (P) => {
     if (S.sel !== c.n || !el.contains(box)) return; // another country was opened meanwhile
     if (!P) { box.querySelector('.pk-load').textContent = 'Could not load the Plonk It photos (offline?).'; return; }
+    if (pkPick(c) && !pkStates(c)) { loadRegionNames().then(() => { if (S.sel === c.n && el.contains(box)) draw(P); }); return; }
     draw(P);
   });
 }
@@ -1790,10 +1828,9 @@ function renderCard() {
       <div class="kc-l2"><span class="pill" tabindex="0" data-ti="${ti(tp(dl))}">${carSvg(c.side === 'L')}${c.side === 'L' ? 'Left' : 'Right'}</span><span class="pill call" tabindex="0" data-ti="${ti(tp('Calling code', 'Phone numbers from abroad start with ' + c.call + '.'))}">☎ ${esc(c.call)}</span>${lang}</div></div><span class="sp"></span>
       <button class="btn kc-cmp" data-a="cmp" title="Compare side by side (or Shift-click another country)"><span aria-hidden="true">⇄</span> Compare</button>
       <button class="ib" data-a="close" aria-label="Close Key Card" title="Close (Esc)">✕</button></div>
-    <div class="kc-tabs" role="tablist" aria-label="Key Card sections"><button class="kc-tab" role="tab" data-tab="clues" id="kct-c" aria-controls="kcp-c">Clues</button><button class="kc-tab" role="tab" data-tab="routes" id="kct-r" aria-controls="kcp-r">Routes</button><button class="kc-tab" role="tab" data-tab="photos" id="kct-p" aria-controls="kcp-p">Photos</button></div>
-    <div class="kc-p" id="kcp-p" role="tabpanel" aria-labelledby="kct-p" hidden>${refsHTML(c)}</div>
+    <div class="kc-tabs" role="tablist" aria-label="Key Card sections"><button class="kc-tab" role="tab" data-tab="clues" id="kct-c" aria-controls="kcp-c">Clues</button><button class="kc-tab" role="tab" data-tab="routes" id="kct-r" aria-controls="kcp-r">Routes</button></div>
     <div class="kc-r" id="kcp-r" role="tabpanel" aria-labelledby="kct-r" hidden>${routePane(c)}</div>
-    <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c"><div class="g2 g1">${plate}</div>${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : `${roadside}
+    <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c">${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : ''}<div class="g2 g1">${plate}</div>${PKX ? '' : `${roadside}
       ${reads}`}
       <div class="kc-bio" id="kc-bio" tabindex="0" data-ti="${ti(tp('Biomes', 'Share of the country\'s land in each biome (RESOLVE Ecoregions 2017). Vegetation often tells look-alikes apart. The map\'s Biomes button shows them on the globe.'))}"${BIO.ready() ? '' : ' hidden'}><span class="bio-k">Biomes</span>${BIO.html(BIO.country(c.code))}</div>
       ${camChip ? `<div class="meta">${camChip}</div>` : ''}${twins}</div>`;
@@ -1826,14 +1863,13 @@ function renderCard() {
   const setTab = (t) => {
     CARD_TAB = t;
     el.querySelectorAll('.kc-tab').forEach((b) => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    el.querySelector('.kc-b').hidden = t !== 'clues'; el.querySelector('.kc-r').hidden = t !== 'routes'; el.querySelector('.kc-p').hidden = t !== 'photos'; hideTip();
+    el.querySelector('.kc-b').hidden = t !== 'clues'; el.querySelector('.kc-r').hidden = t !== 'routes'; hideTip();
   };
   el.querySelectorAll('.kc-tab').forEach((b) => {
     b.onclick = () => setTab(b.dataset.tab);
-    b.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); const ks = ['clues', 'routes', 'photos'], t = ks[(ks.indexOf(CARD_TAB) + (ev.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; setTab(t); el.querySelector(`.kc-tab[data-tab="${t}"]`).focus(); } };
+    b.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); const ks = ['clues', 'routes'], t = ks[(ks.indexOf(CARD_TAB) + (ev.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; setTab(t); el.querySelector(`.kc-tab[data-tab="${t}"]`).focus(); } };
   });
-  setTab(CARD_TAB);
-  wirePhotos(el.querySelector('.kc-p'));
+  setTab(CARD_TAB === 'routes' ? 'routes' : 'clues'); // (the Photos tab is gone: its photos are the Clues tab's now)
   el.querySelectorAll('[data-go]').forEach((b) => { b.onclick = (e) => { hideTip(); if (e.shiftKey) openCompare(S.sel, b.dataset.go); else select(b.dataset.go); }; });
   el.querySelectorAll('[data-q]').forEach((b) => {
     b.onclick = () => { hideTip(); if (searchShow) searchShow(b.dataset.q); };
@@ -2011,66 +2047,6 @@ $('#land').addEventListener('click', (e) => {
   else if (a === 'random') { const pool = C.filter((c) => !S.drive || sideOf(c) === S.drive); select(pool[Math.floor(Math.random() * pool.length)].n); }
   else if (a === 'pair') { const t2 = TW[Math.floor(Math.random() * TW.length)]; openCompare(t2.a.n, t2.b.n); }
 });
-
-/* ---------- REAL PHOTOS: links straight to the photos on Plonk It, Geometas and GeoCoach for the open country ---------- */
-// refs.js holds, per country, the anchors of each source's photo for a clue: Plonk It tip anchors (#xxxx on the country guide),
-// Geometas detail pages (one photo per page) and GeoCoach feature anchors (#feature-N on the country page or a meta page).
-const REF_CATS = [['p', 'Number plates', '<rect x="2.5" y="6" width="15" height="8" rx="1.5"/><path d="M5.5 10h4M11.5 10h3"/>'], ['b', 'Bollards', '<path d="M8 17V5.5L10 3l2 2.5V17z"/><path d="M8 8h4"/>'],
-  ['o', 'Utility poles', '<path d="M10 3v14M5 6h10M6.5 9h7"/>'], ['c', 'Google car & camera', '<path d="M3 12.5l1.5-4h11l1.5 4v3H3z"/><circle cx="6.5" cy="15.5" r="1.3"/><circle cx="13.5" cy="15.5" r="1.3"/><path d="M10 8.5V4.5"/><circle cx="10" cy="3.5" r="1"/>'],
-  ['h', 'Houses & roofs', '<path d="M3 9.5 10 4l7 5.5"/><path d="M5 8.5V16h10V8.5"/>'], ['r', 'Road lines', '<path d="M6 17 8 3M14 17 12 3M10 5v2M10 10v2M10 15v2"/>'], ['v', 'Chevrons', '<path d="M5 4l6 6-6 6M10 4l6 6-6 6"/>']];
-const REF_SRC = {pk: 'Plonk It', gm: 'Geometas', gc: 'GeoCoach'};
-const GC_PAGES = ['bollards', 'poles', 'license-plate', 'chevron'];
-function refLinks(code) {
-  const R = window.REFS || {}, by = {}, guides = [];
-  const add = (cat, src, url) => { (by[cat] || (by[cat] = [])).push([src, url]); };
-  const parse = (v) => { if (!v) return null; const i = v.indexOf(':'); return [v.slice(0, i), v.slice(i + 1).split(',').filter(Boolean)]; };
-  const pk = parse((R.pk || {})[code]), gm = parse((R.gm || {})[code]), gc = parse((R.gc || {})[code]);
-  if (pk) { pk[1].forEach((x) => add(x[0], 'pk', `https://www.plonkit.net/${pk[0]}#${x.slice(1)}`)); guides.push(['pk', `https://www.plonkit.net/${pk[0]}`]); }
-  if (gm) { gm[1].forEach((x) => add(x[0], 'gm', `https://www.geometas.com/metas/detail/${x.slice(1)}/`)); guides.push(['gm', `https://www.geometas.com/metas/countries/${gm[0]}/`]); }
-  if (gc) {
-    gc[1].forEach((x) => { const [id, pg] = x.slice(1).split('@'); add(x[0], 'gc', pg != null ? `https://www.geocoach.me/theory/meta/${GC_PAGES[+pg]}#feature-${id}` : `https://www.geocoach.me/theory/${gc[0]}/identify#feature-${id}`); });
-    if (gc[0]) guides.push(['gc', `https://www.geocoach.me/theory/${gc[0]}/identify`]);
-  }
-  return {by, guides};
-}
-let PHOTO_TAB = 'p'; // the open photo sub-tab, remembered while browsing countries
-const GUIDE_ICON = '<path d="M3.5 4.5h4.5a2 2 0 0 1 2 2V16a1.7 1.7 0 0 0-1.7-1.7H3.5z"/><path d="M16.5 4.5H12a2 2 0 0 0-2 2V16a1.7 1.7 0 0 1 1.7-1.7h4.8z"/>';
-function refsHTML(c) { // the Key Card's Photos tab: one sub-tab per clue, each a list of links to the real photos on Plonk It, Geometas and GeoCoach
-  const {by, guides} = refLinks(c.code);
-  const ext = ' target="_blank" rel="noopener noreferrer"';
-  const cats = REF_CATS.filter(([k]) => by[k]).map(([k, label, icon]) => [k, label, icon, by[k].length]);
-  if (guides.length) cats.push(['g', 'Full guides', GUIDE_ICON, guides.length]);
-  const intro = `<p class="refs-sub">Our tiles are drawings. These open the real photos for ${esc(c.short)} on each guide, in a new tab.</p>`;
-  if (!cats.length) return `${intro}<p class="refs-none">No photo links for ${esc(c.short)} yet.</p>`;
-  const cur = cats.some((x) => x[0] === PHOTO_TAB) ? PHOTO_TAB : cats[0][0];
-  const ico = (icon) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`;
-  const tabs = cats.map(([k, label, icon, n]) => `<button class="ph-tab" role="tab" data-pt="${k}" id="pht-${k}" aria-controls="php-${k}" aria-selected="${k === cur}" tabindex="${k === cur ? 0 : -1}">${ico(icon)}<span>${label}</span><span class="n">${n}</span></button>`).join('');
-  const link = (src, url, title, sub) => `<a class="ph-l ${src}" href="${esc(url)}"${ext}><i aria-hidden="true"></i><span class="ph-t"><b>${title}</b><small>${sub}</small></span><span class="ext" aria-hidden="true">↗</span></a>`;
-  const panes = cats.map(([k, label]) => {
-    let items;
-    if (k === 'g') items = guides.map(([src, url]) => link(src, url, REF_SRC[src], `Full ${esc(c.short)} guide`)).join('');
-    else {
-      const cnt = {}, tot = {}; by[k].forEach(([src]) => { tot[src] = (tot[src] || 0) + 1; });
-      items = by[k].map(([src, url]) => { cnt[src] = (cnt[src] || 0) + 1; return link(src, url, REF_SRC[src], `${label}${tot[src] > 1 ? ` · photo ${cnt[src]} of ${tot[src]}` : ''}`); }).join('');
-    }
-    return `<div class="ph-p" role="tabpanel" id="php-${k}" aria-labelledby="pht-${k}"${k === cur ? '' : ' hidden'}>${items}</div>`;
-  }).join('');
-  return `${intro}<div class="ph-tabs" role="tablist" aria-label="Photos by clue">${tabs}</div>${panes}`;
-}
-function wirePhotos(el) { // sub-tabs inside the Photos tab
-  const tabs = [...el.querySelectorAll('.ph-tab')]; if (!tabs.length) return;
-  const set = (k, focus) => {
-    PHOTO_TAB = k;
-    tabs.forEach((b) => { const on = b.dataset.pt === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
-    const t = tabs.find((b) => b.dataset.pt === k), row = el.querySelector('.ph-tabs');
-    if (t && row) row.scrollTo({left: Math.max(0, t.offsetLeft - row.offsetLeft - (row.clientWidth - t.offsetWidth) / 2), behavior: reduceMotion() ? 'auto' : 'smooth'});
-    el.querySelectorAll('.ph-p').forEach((p) => { p.hidden = p.id !== 'php-' + k; });
-  };
-  tabs.forEach((b, i) => {
-    b.onclick = () => set(b.dataset.pt);
-    b.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); set(tabs[(i + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length].dataset.pt, true); } };
-  });
-}
 
 /* ---------- phones: one row of tabs that slides sideways (views, then Sign in, GeoGuessr and About), search and filter below ---------- */
 const PHONE = window.LAYOUT ? window.LAYOUT.phone : window.matchMedia('(max-width: 760px)'); // the mobile layout (shared/engine/layout.js)
