@@ -74,10 +74,10 @@
   async function feedback(box, q, guess, right, onNext) {
     const c = q.answer, g = guess && guess !== c && C.includes(guess) ? guess : null;
     const cmpWith = g || (twinsOf(c)[0] || {}).o || C.find((o) => o !== c && ix()[o.code] && regionOf(o) === regionOf(c) && sideOf(o) === sideOf(c)) || null; // no country picked: its closest look-alike, else a neighbour
-    const say = right ? `<b>Right: ${fl(c)}${esc(c.short)}</b>` : `<b>Not quite. It was ${fl(c)}${esc(c.short)}</b>${g ? `<span class="pl-you">You said ${fl(g)}${esc(g.short)}</span>` : q.youSaid ? `<span class="pl-you">You said ${esc(q.youSaid)}</span>` : ''}`;
-    box.innerHTML = `<div class="pl-fb ${right ? 'ok' : 'bad'}" role="status">${say}${q.note ? `<p class="pl-note">${esc(q.note)}</p>` : ''}
+    const say = q.say ? q.say : right ? `<b>Right: ${fl(c)}${esc(c.short)}</b>` : `<b>Not quite. It was ${fl(c)}${esc(c.short)}</b>${g ? `<span class="pl-you">You said ${fl(g)}${esc(g.short)}</span>` : q.youSaid ? `<span class="pl-you">You said ${esc(q.youSaid)}</span>` : ''}`;
+    box.innerHTML = `<div class="pl-fb ${right ? 'ok' : 'bad'}" role="status">${say}${q.note ? `<p class="pl-note">${esc(q.note)}</p>` : ''}${q.extra || ''}
       ${right ? '' : `<div class="pl-fbph"></div>${cmpWith ? `<details class="pl-cmp"><summary>Compare ${fl(c)}${esc(c.short)} and ${fl(cmpWith)}${esc(cmpWith.short)} side by side</summary><div class="cmp-grid pl-cmpg"><p class="pl-wait">Loading the comparison…</p></div></details>` : ''}`}
-      <div class="pl-acts"><button type="button" class="btn pri pl-next">Next <span class="muted">Enter</span></button><button type="button" class="btn pl-card">${fl(c)}Open the Key Card</button></div></div>`;
+      <div class="pl-acts"><button type="button" class="btn pri pl-next">${esc(q.nextLabel || 'Next')} <span class="muted">Enter</span></button><button type="button" class="btn pl-card">${fl(c)}Open the Key Card</button></div></div>`;
     box.querySelector('.pl-next').onclick = onNext; box.querySelector('.pl-next').focus({preventScroll: true});
     box.querySelector('.pl-card').onclick = () => select(c.n);
     if (right) return;
@@ -91,6 +91,9 @@
     if (ph) { ph.innerHTML = cell(c, mine, CLUE[(mine && mine.cat) || cat] || 'clue') + (g ? cell(g, theirs, CLUE[cat] || 'clue') : ''); imgErr(ph); }
     const cg = box.querySelector('.pl-cmpg'); if (cg && cmpWith) { cg.innerHTML = cmpRows(c, cmpWith).html; cg.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true})); }
   }
+
+  // what brain.js (the World & Brain games) borrows: this answer panel and the shared progress record
+  window.PLAY_KIT = {feedback: (...a) => { bind(); return feedback(...a); }, st, keep};
 
   /* ---------- PRACTICE ---------- */
   const P_CATS = ['plate', 'bollard', 'pole', 'road', 'sign', 'rail', 'lang', 'car', 'land'];
@@ -194,14 +197,21 @@
 
   window.mountGames = function (host) {
     bind();
-    let dead = false, run = null, onKey = null;
+    let dead = false, run = null, onKey = null, world = null; // world: the World & Brain game being played (brain.js)
     const best = (id) => (st().games[id] || {}).best || 0;
     function menu() {
-      run = null; host.scrollTop = 0;
-      host.innerHTML = `<div class="pl pl-games"><header class="pl-head"><div><h2>Games</h2><p>Thirteen ways to guess, all with real Plonk It photos and our clues. A miss shows the right answer's photo and the comparison right here, without leaving the game. Questions rotate, so a game rarely repeats itself.</p></div></header>
-        <div class="pl-grid">${GAMES.map((g) => `<button type="button" class="pl-gcard" data-g="${g.id}"><span class="pl-gico" aria-hidden="true">${g.ico}</span><b>${esc(g.name)}</b><span class="pl-gline">${esc(g.line)}</span><span class="pl-grules">${esc(g.rules)}</span>${best(g.id) ? `<span class="pl-gbest">Best ${best(g.id)}</span>` : ''}</button>`).join('')}</div>
-        <p class="pl-cr">Formats inspired by geocore.fun. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net.</p></div>`;
-      host.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => start(GBY[b.dataset.g]); });
+      run = null; host.scrollTop = 0; if (world) { world.destroy(); world = null; }
+      const card = (g) => `<button type="button" class="pl-gcard" data-g="${g.id}"><span class="pl-gico" aria-hidden="true">${g.ico}</span><b>${esc(g.name)}</b><span class="pl-gline">${esc(g.line)}</span><span class="pl-grules">${esc(g.rules)}</span>${best(g.id) ? `<span class="pl-gbest">Best ${g.id === 'daily' || g.id === 'dive' ? best(g.id) * 10 + ' m' : best(g.id)}</span>` : ''}</button>`;
+      const WG = (window.BRAIN && window.BRAIN.GAMES) || [];
+      host.innerHTML = `<div class="pl pl-games"><header class="pl-head"><div><h2>Games</h2><p>Every question is a guess. A miss shows the right answer, its Plonk It photo and the comparison right here, without leaving the game. Questions rotate, so a game rarely repeats itself.</p></div></header>
+        <nav class="pl-sects" aria-label="Game sections"><a href="#pl-meta">GeoGuessr metas <span class="muted">${GAMES.length}</span></a>${WG.length ? `<a href="#pl-world">World &amp; Brain <span class="muted">${WG.length}</span></a>` : ''}</nav>
+        <section class="pl-sect" id="pl-meta" aria-labelledby="pl-meta-h"><h3 class="pl-sh" id="pl-meta-h">GeoGuessr metas</h3><p class="pl-sp">Real Plonk It photos of plates, poles, signs and roads.</p>
+        <div class="pl-grid">${GAMES.map(card).join('')}</div></section>
+        ${WG.length ? `<section class="pl-sect" id="pl-world" aria-labelledby="pl-world-h"><h3 class="pl-sh" id="pl-world-h">World &amp; Brain</h3><p class="pl-sp">General knowledge and puzzles about the world: countries, capitals, cities, rivers, borders, distances. Facts from Natural Earth, the World Bank, Wikidata and GeoNames.</p>
+        <div class="pl-grid">${WG.map(card).join('')}</div></section>` : ''}
+        <p class="pl-cr">Meta formats inspired by geocore.fun; the dive format by Krillion. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net. World facts: Natural Earth (public domain), World Bank (CC BY 4.0), Wikidata (CC0), GeoNames (CC BY 4.0).</p></div>`;
+      host.querySelectorAll('.pl-sects a').forEach((a) => { a.onclick = (e) => { e.preventDefault(); const t = host.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }; });
+      host.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => (GBY[b.dataset.g] ? start(GBY[b.dataset.g]) : (world = window.BRAIN.play(b.dataset.g, host, menu))); });
     }
     function start(g) {
       host.scrollTop = 0;
@@ -406,6 +416,6 @@
     };
     document.addEventListener('keydown', onKey);
     menu();
-    return {update() {}, destroy() { dead = true; stop(); document.removeEventListener('keydown', onKey); }};
+    return {update() {}, destroy() { dead = true; stop(); if (world) world.destroy(); document.removeEventListener('keydown', onKey); }};
   };
 })();

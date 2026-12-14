@@ -13,6 +13,7 @@ Live site: [letmeguess-it.github.io/Geoguessr](https://letmeguess-it.github.io/G
 - **Decode search:** type what you read on a sign and the matching countries, regions and towns light up. Pick a town or any place name (even a bridge or a hamlet, from OpenStreetMap) and the map flies to that exact spot with a red pin.
 - **Study, Look-alikes:** a 10-step learning path and 99 confusable pairs, each with Plonk It photos.
 - **Practice and Games:** practise with real Plonk It photos (four choices, spaced repetition), or play thirteen guessing games (Photo Roulette, Plate Rush, Survival Run, Script Sleuth, Roadside Gauntlet, Twin Trouble, Clue Ladder, Photo Hangman, Scrambled, Dial & Domain, State Hunter, Welcome Words, Left or Right?). A miss shows both photos and the comparison without leaving the game.
+- **World & Brain games:** ten general-knowledge and logic games about the world, in their own section of the Games tab: Daily Dive and Deep Dive (name a country, capital, city or river that fits; rarer right answers score more), Pin Point (find a city on the satellite globe), Silhouette, Border Hop, Hot & Cold, Odd One Out, Higher or Lower, Line Up and Compass & Ruler. A miss shows both countries' facts side by side and, where there is a Plonk It guide, its photo and the comparison.
 - **3D view:** 3D in the Map layers button tilts the map as you zoom in and raises mountains and buildings.
 - **Compare and share:** two countries side by side; every view has its own link.
 

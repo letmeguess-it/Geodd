@@ -826,6 +826,71 @@ html[data-ui="mobile"] .pl-grid{grid-template-columns:repeat(2,minmax(0,1fr));ga
 html[data-ui="mobile"] .pl-gcard{padding:10px}
 html[data-ui="mobile"] .pl-gline{font-size:.78rem}
 html[data-ui="mobile"] .pl-l{width:30px;height:34px}
+/* ---------- World & Brain games (desktop/brain.js, 14 Dec) ---------- */
+.pl-sects{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.pl-sects a{padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);color:var(--text);text-decoration:none;font-size:.85rem;font-weight:600}
+.pl-sects a:hover{border-color:var(--s1)}
+.pl-sect{margin:0 0 22px;scroll-margin-top:10px}
+.pl-sh{font-family:var(--serif);font-size:1.2rem;margin:0 0 2px}
+.pl-sp{margin:0 0 10px;color:var(--text-2);font-size:.88rem;max-width:760px}
+.wb-prompt .fl,.wb .pl-o .fl,.wb-chain .fl,.wb-tries .fl,.wb-card .fl,.wb-facts .fl,.wb-slots .fl,.pl-fb .wb-em{display:inline-block;width:20px;height:13px;vertical-align:-2px;margin-right:4px}
+.wb-em{font-size:14px;line-height:13px;width:auto!important;height:auto!important}
+.wb-sub{font-size:.95rem;font-weight:600;color:var(--text-2);display:inline-flex;align-items:center}
+.wb-in{display:flex;gap:8px;margin-top:12px}
+.wb-in input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-size:1rem}
+.wb-in input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.wb-msg{min-height:1.2em;margin:6px 0 0;font-size:.85rem;color:var(--text-2)}
+.wb-depth{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
+.wb-depth i{display:block;height:100%;background:linear-gradient(90deg,#1b6fd1,#0a2d5c);transition:width .25s linear}
+.wb-tiers{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0 0;font-size:.75rem;color:var(--text-2)}
+.wb-tiers i{font-style:normal;margin-right:3px}
+.wb-rare{margin:8px 0 0;font-size:.85rem;line-height:1.5}
+.wb-fx{margin-top:10px}
+.wb-fx summary{cursor:pointer;font-weight:600;font-size:.88rem}
+.wb-facts{border-collapse:collapse;width:100%;margin-top:6px;font-size:.84rem}
+.wb-facts th,.wb-facts td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wb-facts thead th{font-weight:700}
+.wb-facts tbody th{font-weight:600;color:var(--text-2);white-space:nowrap}
+.wb-nog{font-size:.82rem;margin:8px 0 0}
+.wb-map{position:relative;height:min(58vh,460px);border-radius:12px;overflow:hidden;margin-top:12px;background:#0c2036;cursor:crosshair}
+.wb-flat{display:block;width:100%}
+.wb-map.flat{height:auto}
+.wb-pin{width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.wb-pin.me{background:#e0533d}.wb-pin.it{background:#1f8a4c}
+.wb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.wb-hint{font-size:.8rem}
+.wb-sil{display:block;width:min(100%,440px);height:auto;aspect-ratio:11/8;margin:10px auto 0;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.wb-chain{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:12px 0 0}
+.wb-chain li{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:.88rem}
+.wb-chain li+li::before{content:'→';margin-right:6px;color:var(--text-2)}
+.wb-chain li.cur{border-color:var(--s1);font-weight:700}
+.wb-chain li.goal{border-style:dashed}
+.wb-chain li.goal::before{content:'…';margin-right:6px}
+.wb-now{margin:10px 0 0}
+.wb-hopfb:empty{display:none}
+.wb-tries{border-collapse:collapse;width:100%;margin-top:10px;font-size:.9rem}
+.wb-tries th,.wb-tries td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.wb-tries td:nth-child(3){font-size:1.2rem}
+.wb-heat{display:inline-block;min-width:52px;padding:2px 8px;border-radius:999px;font-weight:700;font-size:.8rem;color:#fff;background:linear-gradient(90deg,#c33a32 var(--p),#2a6bd1 var(--p))}
+.wb-vs{display:flex;align-items:stretch;gap:10px;margin-top:12px}
+.wb-card{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.wb-card b{font-size:1.15rem}
+.wb-card.q b{color:var(--s1)}
+.wb-vsx{align-self:center;font-weight:800;color:var(--text-2)}
+.wb-slots{list-style:none;counter-reset:s;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.wb-slots li{counter-increment:s;display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px dashed var(--line-2)}
+.wb-slots li::before{content:counter(s);font-weight:800;color:var(--text-2);width:18px}
+.wb-slots li.ok{border:1px solid #1f8a4c;background:rgba(31,138,76,.08)}.wb-slots li.bad{border:1px solid #c33a32;background:rgba(195,58,50,.08)}
+.wb-step{margin:14px 0 0;font-weight:700}
+.wb-rose{display:grid;grid-template-columns:repeat(3,64px);gap:6px;margin-top:8px}
+.wb-dir{height:48px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.wb-dir:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wb-dir.ok{background:#1f8a4c;color:#fff;border-color:#1f8a4c}.wb-dir.bad{background:#c33a32;color:#fff;border-color:#c33a32}.wb-dir.dim{opacity:.45}
+.wb-mid{display:grid;place-items:center;color:var(--text-2)}
+.wb-sq{font-size:1.6rem;letter-spacing:2px;margin:4px 0}
+html[data-ui="mobile"] .wb-map{height:52vh}
+html[data-ui="mobile"] .wb-vs{flex-direction:column}
+html[data-ui="mobile"] .wb-vsx{align-self:center}
 </style>
 </head>
 <body>
@@ -881,8 +946,9 @@ html[data-ui="mobile"] .pl-l{width:30px;height:34px}
 <script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
-<script defer src="shared/engine/map.js?v=2026-12-14b"></script>
-<script defer src="desktop/play.js?v=2026-12-15g"></script><!-- Practice and Games: before app.js, which mounts them -->
+<script defer src="shared/engine/map.js?v=2026-12-14c"></script>
+<script defer src="desktop/play.js?v=2026-12-15h"></script><!-- Practice and Games: before app.js, which mounts them -->
+<script defer src="desktop/brain.js?v=2026-12-14a"></script><!-- the World & Brain games; their data loads when one starts -->
 <script defer src="desktop/app.js?v=2026-12-15n"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15b"></script>
