@@ -1735,19 +1735,28 @@ function renderCard() {
 let CMP_DIFF = false; // "Differences only"
 const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
 const CMP_ROWS = [
-  {k: 'Driving side', key: (c) => sideOf(c), art: (c) => `<span class="cmp-car">${carSvg(c.side === 'L')}</span>`, lab: (c) => (c.side === 'L' ? 'Left' : 'Right')},
-  {k: 'Plate', key: (c) => (catOf(LBY.plate, c) || {}).id, art: (c) => (c.ps ? draw('plate', c.ps) : ''), lab: (c) => (catOf(LBY.plate, c) || {}).label, txt: (c) => (c.plate || '').replace(/^[^:]+:\s*/, '')},
-  {k: 'Language', key: (c) => c.lang || null, art: (c) => (c.script ? `<div class="cmp-sample">${esc(c.script)}</div>` : ''), lab: (c) => c.lang, txt: (c) => strip(c, c.note)},
-  {k: 'Poles', key: (c) => (catOf(LBY.pole, c) || {}).id, art: (c) => (c.po ? draw('pole', c.po) : ''), lab: (c) => (catOf(LBY.pole, c) || {}).label, txt: (c) => strip(c, c.pot || c.pos)},
-  {k: 'Bollards', key: (c) => (catOf(LBY.boll, c) || {}).id, art: (c) => (c.bo ? draw('bollard', c.bo) : ''), lab: (c) => (catOf(LBY.boll, c) || {}).label, txt: (c) => strip(c, c.bot || c.bos)},
-  {k: 'Road lines', key: (c) => (catOf(LBY.road, c) || {}).id, art: (c) => (c.ro ? draw('road', c.ro) : ''), lab: (c) => (catOf(LBY.road, c) || {}).label, txt: (c) => [strip(c, c.ros), roadDesc(c)].filter(Boolean).join(' ')},
-  {k: 'Warning signs', key: (c) => (catOf(LBY.warn, c) || {}).id, lab: (c) => (catOf(LBY.warn, c) || {}).label},
+  {k: 'Driving side', key: (c) => sideOf(c), lab: (c) => (c.side === 'L' ? 'Left' : 'Right')},
+  {k: 'Plate', pk: 'plate', key: (c) => (catOf(LBY.plate, c) || {}).id, lab: (c) => (catOf(LBY.plate, c) || {}).label, txt: (c) => (c.plate || '').replace(/^[^:]+:\s*/, '')},
+  {k: 'Language', pk: 'lang', key: (c) => c.lang || null, art: (c) => (c.script ? `<div class="cmp-sample">${esc(c.script)}</div>` : ''), lab: (c) => c.lang, txt: (c) => strip(c, c.note)},
+  {k: 'Poles', pk: 'pole', key: (c) => (catOf(LBY.pole, c) || {}).id, lab: (c) => (catOf(LBY.pole, c) || {}).label, txt: (c) => strip(c, c.pot || c.pos)},
+  {k: 'Bollards', pk: 'bollard', key: (c) => (catOf(LBY.boll, c) || {}).id, lab: (c) => (catOf(LBY.boll, c) || {}).label, txt: (c) => strip(c, c.bot || c.bos)},
+  {k: 'Road lines', pk: 'road', key: (c) => (catOf(LBY.road, c) || {}).id, lab: (c) => (catOf(LBY.road, c) || {}).label, txt: (c) => [strip(c, c.ros), roadDesc(c)].filter(Boolean).join(' ')},
+  {k: 'Warning signs', pk: 'sign', key: (c) => (catOf(LBY.warn, c) || {}).id, lab: (c) => (catOf(LBY.warn, c) || {}).label},
   {k: 'Street words', lab: (c) => CLUES.forCountry(c.code).street.slice(0, 5).map((w) => w.k).join(', ')},
   {k: 'Letters', lab: (c) => CLUES.forCountry(c.code).letters.slice(0, 10).join(' ')},
   {k: 'Domain · phone', lab: (c) => `${c.dom} · ${c.call}`},
   {k: 'Biomes', key: (c) => { const L = BIO.country(c.code); return L && L.length ? L[0].b : null; }, html: (c) => BIO.html(BIO.country(c.code)), lab: (c) => '', txt: (c) => ''}, // main biome decides Same / Differs
-  {k: 'Houses', txt: (c) => cap(c.arch ? strip(c, c.arch) : '')},
-  {k: 'Car and camera', txt: (c) => D.cam[c.n] || ''}];
+  {k: 'Guardrails', pk: 'rail'},
+  {k: 'Houses', pk: 'house', txt: (c) => cap(c.arch ? strip(c, c.arch) : '')},
+  {k: 'Car and camera', pk: 'car', txt: (c) => D.cam[c.n] || ''}];
+// 15 Dec: one Plonk It photo per country for each clue, in place of the drawings: the tip the guide marks as important, else its
+// first; a country without a guide (or without that clue) shows our text only. The photos link to the guide.
+function cmpPhoto(c, cat) {
+  const P = (window.PLONKIT || {})[c.code]; if (!P) return '';
+  const r = P.tips.find((t) => t[1] === cat && t[5]) || P.tips.find((t) => t[1] === cat); if (!r) return '';
+  const note = r[3].split('\n')[0], url = `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`;
+  return `<a class="cmp-ph" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
+}
 function cmpPartner(n) { // a sensible second country: its first look-alike, else a neighbour on the same continent
   const c = BY.get(n), tw = twinsOf(c);
   if (tw.length) return tw[0].o.n;
@@ -1768,19 +1777,20 @@ function renderCompare() {
   if (!on) { el.innerHTML = ''; return; }
   if (!BIO.ready()) BIO.load().then(() => { if (S.cmp) renderCompare(); }); // the Biomes row fills in once its data is here
   const [a, b] = S.cmp.map((n) => BY.get(n));
+  [a, b].forEach((c) => { if ((window.PLONKIT_INDEX || {})[c.code] && !(window.PLONKIT || {})[c.code]) pkLoad(c.code, (P) => { if (P && S.cmp && S.cmp.includes(c.n)) renderCompare(); }); }); // their Plonk It photos, then again
   const pair = TW.find((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a));
   const opts = (sel) => Object.keys(REGIONS).concat('Other').map((r) => { const cs = C.filter((c) => regionOf(c) === r); return cs.length ? `<optgroup label="${r}">${cs.map((c) => `<option value="${esc(c.n)}"${c === sel ? ' selected' : ''}>${esc(c.short)}</option>`).join('')}</optgroup>` : ''; }).join('');
   const head = (c, i) => `<div class="cmp-col"><span class="kc-flag">${c.flag}</span><select class="cmp-sel" data-i="${i}" aria-label="${i ? 'Second' : 'First'} country">${opts(c)}</select><button class="btn cmp-open" data-n="${esc(c.n)}">Key Card</button></div>`;
   let nDiff = 0, nRows = 0;
   const rows = CMP_ROWS.map((r) => {
     const cell = (c) => {
-      const art = r.art ? r.art(c) : '', lab = r.lab ? r.lab(c) : '', txt = r.txt ? r.txt(c) : '';
+      const ph = r.pk ? cmpPhoto(c, r.pk) : '', art = ph || (r.art ? r.art(c) : ''), lab = r.lab ? r.lab(c) : '', txt = r.txt ? r.txt(c) : '';
       if (r.html) { const h = r.html(c); return h ? `<div class="cmp-cell cmp-bio">${h}</div>` : `<div class="cmp-cell na">${BIO.ready() ? 'Not documented' : 'Loading…'}</div>`; }
       if (!art && !lab && !txt) return `<div class="cmp-cell na">Not documented</div>`;
       return `<div class="cmp-cell">${art ? `<div class="cmp-art">${art}</div>` : ''}${lab ? `<b>${esc(lab)}</b>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}</div>`;
     };
     const ka = r.key ? r.key(a) : undefined, kb = r.key ? r.key(b) : undefined;
-    const has = (c) => (r.html && (r.html(c) || !BIO.ready())) || (r.art && r.art(c)) || (r.lab && r.lab(c)) || (r.txt && r.txt(c));
+    const has = (c) => (r.html && (r.html(c) || !BIO.ready())) || (r.pk && cmpPhoto(c, r.pk)) || (r.art && r.art(c)) || (r.lab && r.lab(c)) || (r.txt && r.txt(c));
     if (!has(a) && !has(b)) return '';
     nRows++;
     const known = r.key && ka != null && kb != null;
@@ -1794,11 +1804,12 @@ function renderCompare() {
       <span class="sp"></span><button class="ib" id="cmp-sw" aria-label="Swap the two countries" title="Swap">⇄</button><button class="ib" id="cmp-x" aria-label="Close the comparison" title="Close (Esc)">✕</button></div>
     ${pair ? `<div class="cmp-pair"><span class="kind">Look-alike · ${esc(KIND_LABEL[pair.k] || pair.k)}</span>${esc(pair.t)}</div>` : ''}
     <div class="cmp-grid${CMP_DIFF ? ' only-diff' : ''}"><div class="cmp-row cmp-hd"><div class="cmp-k cmp-sum">${nDiff} of ${nRows} rows differ</div>${head(a, 0)}${head(b, 1)}</div>${rows}</div>
-    <p class="cmp-note">“Same” and “Differs” compare the groups the drawings belong to (plate colours, pole and bollard families, line colours); look at the drawings for the finer details.</p></div>`;
+    <p class="cmp-note">“Same” and “Differs” compare the sheet's groups (plate colours, pole and bollard families, line colours); look at the photos for the finer details. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net, not copied; each opens its guide.</p></div>`;
   el.querySelectorAll('.cmp-sel').forEach((sl) => { sl.onchange = () => { const v = S.cmp.slice(); v[+sl.dataset.i] = sl.value; if (v[0] === v[1]) v[1 - sl.dataset.i] = cmpPartner(sl.value); S.cmp = v; syncURL(true); renderCompare(); el.querySelectorAll('.cmp-sel')[+sl.dataset.i].focus(); }; });
   el.querySelectorAll('.cmp-open').forEach((bt) => { bt.onclick = () => { const n = bt.dataset.n; S.cmp = null; renderCompare(); select(n); }; });
   $('#cmp-sw', el).onclick = () => { S.cmp = [S.cmp[1], S.cmp[0]]; syncURL(false); renderCompare(); $('#cmp-sw').focus(); };
   $('#cmp-x', el).onclick = closeCompare;
+  el.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true})); // a photo that cannot load
   $('.cmp-diff', el).onclick = () => { CMP_DIFF = !CMP_DIFF; renderCompare(); $('.cmp-diff').focus(); };
 }
 

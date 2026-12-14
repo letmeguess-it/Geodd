@@ -502,10 +502,13 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .cmp-cell p{margin:0;color:var(--text-2);font-size:.78rem;line-height:1.42}
 .cmp-cell.na{color:var(--muted);font-size:.78rem;font-style:italic}
 .cmp-art{display:flex;align-items:center;min-height:30px}
-.cmp-art .draw-pole,.cmp-art .draw-bollard{height:120px}
-.cmp-art .draw-road{width:150px}
-.cmp-art .draw-plate{width:170px;max-width:100%}
-.cmp-car svg{width:34px;height:21px;display:block}
+/* 15 Dec: one Plonk It photo per country and clue, in place of the drawings */
+.cmp-ph{display:block;width:100%;max-width:300px;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:var(--surface-3)}
+.cmp-ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+.cmp-ph:hover img{transform:scale(1.04)}
+.cmp-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cmp-ph.bad{display:grid;place-items:center}.cmp-ph.bad img{display:none}.cmp-ph.bad::after{content:"Photo unavailable";font-size:.72rem;color:var(--muted)}
+.cmp-art:has(.cmp-ph){align-items:stretch}
 .cmp-sample{font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
 .cmp-note{margin:10px 2px 0;font-size:.72rem;color:var(--muted)}
 .tw-item{position:relative}
@@ -520,8 +523,6 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
   :where(html[data-ui="mobile"]) .cmp-hd .cmp-k{display:none}
   :where(html[data-ui="mobile"]) .cmp-hd{top:-10px}
   :where(html[data-ui="mobile"]) .cmp-col{flex-wrap:wrap}:where(html[data-ui="mobile"]) .cmp-col .kc-flag{display:none}:where(html[data-ui="mobile"]) .cmp-open{display:none}
-  :where(html[data-ui="mobile"]) .cmp-art .draw-pole,:where(html[data-ui="mobile"]) .cmp-art .draw-bollard{height:90px}
-  :where(html[data-ui="mobile"]) .cmp-art .draw-road{width:120px}
 
 
 /* tablets: a narrower sidebar */
@@ -867,7 +868,7 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 <script defer src="shared/data/credits.js?v=2026-12-13f"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14b"></script>
-<script defer src="desktop/app.js?v=2026-12-15e"></script>
+<script defer src="desktop/app.js?v=2026-12-15f"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
 <script defer src="mobile/nav.js?v=2026-12-15a"></script>
 </body>
