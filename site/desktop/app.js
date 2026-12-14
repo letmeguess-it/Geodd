@@ -1735,7 +1735,7 @@ function renderCard() {
 let CMP_DIFF = false; // "Differences only"
 const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
 const CMP_ROWS = [
-  {k: 'Driving side', key: (c) => sideOf(c), lab: (c) => (c.side === 'L' ? 'Left' : 'Right')},
+  {k: 'Driving side', key: (c) => sideOf(c), art: (c) => `<span class="cmp-car">${carSvg(c.side === 'L')}</span>`, lab: (c) => (c.side === 'L' ? 'Left' : 'Right')}, // the small car drawing stays (15 Dec)
   {k: 'Plate', pk: 'plate', key: (c) => (catOf(LBY.plate, c) || {}).id, lab: (c) => (catOf(LBY.plate, c) || {}).label, txt: (c) => (c.plate || '').replace(/^[^:]+:\s*/, '')},
   {k: 'Language', pk: 'lang', key: (c) => c.lang || null, art: (c) => (c.script ? `<div class="cmp-sample">${esc(c.script)}</div>` : ''), lab: (c) => c.lang, txt: (c) => strip(c, c.note)},
   {k: 'Poles', pk: 'pole', key: (c) => (catOf(LBY.pole, c) || {}).id, lab: (c) => (catOf(LBY.pole, c) || {}).label, txt: (c) => strip(c, c.pot || c.pos)},
