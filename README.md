@@ -8,11 +8,11 @@ Live site: [letmeguess-it.github.io/Geoguessr](https://letmeguess-it.github.io/G
 
 ## Features
 - **Globe:** a real map in the colours of Google Maps, the map GeoGuessr shows (MapLibre, OpenStreetMap data): a globe with green and cream land when zoomed out, a flat street map with roads, towns and buildings when zoomed in. Open a country for its region lines; the Right / Left filter greys out the other countries.
-- **Key Card:** plates, language, poles, bollards, road lines, street words, regions and route numbering for each country.
+- **Key Card:** plates, driving side, calling code and language, the Plonk It photos and notes for each clue (shown from plonkit.net, CC BY-NC-SA 4.0), regions and route numbering for each country.
 - **Real photos:** open a country and the Key Card's Photos tab (next to Routes) has a sub-tab per clue (plates, bollards, poles, Google car, houses, road lines, chevrons, full guides) linking straight to the real photos on Plonk It, Geometas and GeoCoach (133 countries).
 - **Decode search:** type what you read on a sign and the matching countries, regions and towns light up. Pick a town or any place name (even a bridge or a hamlet, from OpenStreetMap) and the map flies to that exact spot with a red pin.
 - **Study, Practice, Look-alikes:** a 10-step learning path, a clue quiz, and 99 confusable pairs.
-- **3D view:** the map's 3D button tilts the map as you zoom in and raises mountains and buildings.
+- **3D view:** 3D in the Map layers button tilts the map as you zoom in and raises mountains and buildings.
 - **Compare and share:** two countries side by side; every view has its own link.
 
 ## Known gaps

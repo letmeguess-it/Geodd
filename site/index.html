@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.plonkit.net; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/engine/layout.js?v=2026-12-13a"></script><!-- picks desktop or mobile before the first paint -->
 <link rel="stylesheet" href="mobile/mobile.css?v=2026-12-10d"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
@@ -121,10 +121,10 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .ttl .hico{width:24px;height:24px}
 .stage.on-globe .ttl{display:flex}
 .stage.on-globe #view{top:56px}
-.stage.shrink .ttl{right:388px}
+.stage.shrink .ttl{right:537px}
 #view{position:absolute;inset:0;overflow:auto;transition:right .22s ease}
 #view.fill{overflow:hidden}
-.stage.shrink #view{right:388px}
+.stage.shrink #view{right:537px}
 .fl{display:inline-block;width:20px;height:13px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none;vertical-align:middle}
 .fl svg{width:100%;height:100%;display:block}
 .muted{color:var(--muted)}
@@ -218,7 +218,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .tip .draw-plate{width:180px;max-width:none}
 
 /* Key Card */
-.card{position:absolute;top:8px;right:8px;width:372px;bottom:auto;height:auto;max-height:calc(100% - 16px);overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow);z-index:20;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
+.card{position:absolute;top:8px;right:8px;width:min(521px,calc(100% - 16px));bottom:auto;height:auto;max-height:calc(100% - 16px);overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow);z-index:20;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
 .card.open{transform:none;opacity:1;pointer-events:auto}
 .kc-h{display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
 .kc-flag{width:30px;height:20px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none}
@@ -243,8 +243,6 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .sample{font-size:.92rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:flex;align-items:center;flex:1;min-height:30px}
 .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:1px 9px;font-size:.72rem;color:var(--text-2);cursor:help}
-.houses{font-size:.74rem;color:var(--text-2);line-height:1.35;cursor:help}
-.houses b{color:var(--muted);font-weight:600;font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;margin-right:4px}
 .twl{display:flex;flex-direction:column;gap:1px;margin-top:2px}
 /* tile header: the clue's name | a short description, on one line */
 .th{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
@@ -675,17 +673,26 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 @media (prefers-reduced-motion: reduce){.t3d .sw,.t3d .sw::after{transition:none}}
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .mslide>.t3d{flex:none;width:auto;margin:0 0 0 6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:.8rem;gap:6px}:where(html[data-ui="mobile"]) .mslide>.t3d svg{width:16px;height:16px}:where(html[data-ui="mobile"]) .mslide>.t3d .sw{width:24px;height:14px}:where(html[data-ui="mobile"]) .mslide>.t3d .sw::after{width:10px;height:10px}:where(html[data-ui="mobile"]) .mslide>.t3d[aria-pressed="true"] .sw::after{transform:translateX(10px)}
 /* map controls: Terrain sits just above the whole-globe button, so the row stays short */
-#g-ter{position:absolute;left:0;bottom:calc(100% + 6px)}
-#g-3d{position:absolute;left:0;bottom:calc(200% + 12px)} /* 3D sits on top of Terrain */
-#g-sat{position:absolute;left:0;bottom:calc(300% + 18px)} /* Satellite on top of 3D (shown only when the device tier allows imagery, tier.js) */
-#g-sat[hidden]{display:none}
-#g-night{position:absolute;left:0;bottom:calc(400% + 24px)} /* Day and night on top of Satellite */
-#g-night[hidden]{display:none}
-#g-riv{position:absolute;left:0;bottom:calc(500% + 30px)} /* Rivers on top of Day and night (Phase 3; vector, so shown at every device tier) */
-#g-sat[hidden]~#g-riv{bottom:calc(300% + 18px)} /* with no imagery buttons, Rivers sits straight on 3D */
-#g-bio{position:absolute;left:0;bottom:calc(600% + 36px)} /* Biomes on top of Rivers */
-#g-sat[hidden]~#g-bio{bottom:calc(400% + 24px)}
-.bio-leg{position:absolute;left:34px;bottom:calc(100% + 6px);max-height:calc(600% + 36px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:5px 8px;font-size:.68rem;color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.12);min-width:150px} /* beside the button column, shown while Biomes is on */
+/* the map toggles live in one Layers panel (2026-12-14): the button sits on top of the zoom row, the panel opens above it */
+#g-lay{position:absolute;left:0;bottom:calc(100% + 6px);width:34px;height:34px}
+#g-lay .lyr-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px var(--surface)}
+#g-lay .lyr-dot[hidden]{display:none}
+#g-lay[aria-expanded="true"]{background:var(--surface-3);border-color:var(--text-2)}
+.lyrs{position:absolute;left:0;bottom:calc(100% + 46px);min-width:210px;background:var(--pop);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:1px;z-index:6}
+.lyrs[hidden]{display:none}
+.lyrs-h{font-size:.72rem;color:var(--muted);font-weight:600;padding:4px 8px 4px;text-transform:uppercase;letter-spacing:.04em}
+.gctl .lyr{width:auto;height:auto;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:7px 8px;border:0;background:none;border-radius:8px;font:inherit;font-size:.86rem;color:var(--text);text-align:left}
+.gctl .lyr[hidden]{display:none}
+.gctl .lyr:hover,.gctl .lyr:focus-visible{background:var(--surface-2)}
+.gctl .lyr[aria-pressed="true"]{background:none;border:0}
+.gctl .lyr[aria-pressed="true"]:hover{background:var(--surface-2)}
+.lyr-n{flex:1}
+.lyr-sw{width:30px;height:18px;border-radius:9px;background:var(--line-2);position:relative;flex:none;transition:background .15s}
+.lyr-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.lyr[aria-pressed="true"] .lyr-sw{background:var(--s1)}
+.lyr[aria-pressed="true"] .lyr-sw::after{transform:translateX(12px)}
+@media (prefers-reduced-motion: reduce){.lyr-sw,.lyr-sw::after{transition:none}}
+.bio-leg{position:absolute;left:42px;bottom:calc(100% + 6px);max-height:calc(600% + 36px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:5px 8px;font-size:.68rem;color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.12);min-width:150px} /* beside the button column, shown while Biomes is on */
 .bio-leg[hidden]{display:none}
 .kc-bio{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 2px;font-size:.74rem;color:var(--text-2);cursor:help} /* Key Card biome line (Phase 3) */
 .kc-bio[hidden]{display:none}
@@ -732,7 +739,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .rs-th:hover .fr,.rs-th:focus-visible .fr{box-shadow:0 0 0 2px var(--s1)}
 .rs-th i{font-style:normal;font-size:.66rem;font-weight:600;color:var(--text-2)}
 /* the meta names inside the Key Card: very bold, in the accent colour, so they stand apart from the text */
-.kc-b .tk,.vt-t,.vt-h,.houses b,.rt-k,.ph-k,.tlet-k{font-weight:800!important;letter-spacing:.09em;color:var(--s1)!important;font-size:.64rem}
+.kc-b .tk,.vt-t,.vt-h,.rt-k,.ph-k,.tlet-k{font-weight:800!important;letter-spacing:.09em;color:var(--s1)!important;font-size:.64rem}
 .kc-b .th .tds{font-weight:700}
 /* the language bar runs the full width of its tile */
 .lgt details.lg{width:100%}
@@ -755,23 +762,6 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 .ttl .hico{display:none}
 /* the search box: one ✕ clears the text and closes the list (no separate Close button) */
 .scl{display:none!important}
-/* the foot of the Key Card: a compass to the nearest country north, east, south and west, and Compare */
-.kc-foot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
-.cmpass{position:relative;width:78px;height:78px;border-radius:50%;flex:none;
-  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--surface) 92%,transparent) 0 58%,color-mix(in srgb,var(--s1) 12%,var(--surface-2)) 59%);
-  border:1px solid var(--line-2);box-shadow:inset 0 1px 0 var(--glass-hi),0 2px 6px rgb(0 0 0 / .08)}
-.cp{position:absolute;width:26px;height:26px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:.8rem;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;transition:background .12s,transform .12s}
-.cp:hover,.cp:focus-visible{background:var(--s1);color:#fff;border-color:var(--s1)}
-.cp:active{transform:scale(.92)}
-.cp:disabled{opacity:.3;cursor:default;background:var(--surface);color:var(--muted)}
-.cp-n{left:26px;top:2px}.cp-s{left:26px;bottom:2px}.cp-w{left:2px;top:26px}.cp-e{right:2px;top:26px}
-.cp-c{position:absolute;left:35px;top:35px;width:8px;height:8px;border-radius:50%;background:var(--s1)}
-.kc-nb{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:.7rem;color:var(--text-2);min-width:0}
-.kc-nb>span{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kc-nb b{font-weight:800;color:var(--s1);width:10px;flex:none}
-.kc-nb i{color:var(--muted)}
-.kc-nb .fl{width:16px;height:11px}
-.cmp-b{white-space:nowrap;font-size:.76rem;padding:6px 10px}
 /* the globe button and the Back button beside the zoom controls */
 .gctl .ib svg{width:17px;height:17px;display:block}
 /* the zoom percentage: press it to type a number */
@@ -783,34 +773,106 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 @media (max-width: 430px){ :where(html[data-ui="mobile"]) .dchip{padding:4px 8px} :where(html[data-ui="mobile"]) .slab{display:none} }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 
+/* Key Card (14 Dec): 40% wider; language and Compare in the header; Plonk It photos as sub-tabs in the Clues tab */
+.g2.g1{grid-template-columns:1fr}
+.kc-l2{flex-wrap:wrap;align-items:center;row-gap:4px}
+.kc-h .kc-lg{position:static}
+.kc-l2 .kc-lg>summary.lg-b{display:inline-flex;width:auto;max-width:190px;gap:4px;padding:0 5px 0 8px;line-height:1.55;font-size:.7rem;border-radius:999px;background:var(--surface-2);list-style:none;cursor:pointer}
+.kc-l2 .kc-lg>summary::-webkit-details-marker{display:none}
+.kc-l2 .kc-lg .lg-n,.kc-l2 .kc-lgp .lg-n{font-size:.7rem;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-l2 .kc-lg .lg-c{font-size:.62rem;font-weight:700;color:var(--muted)}
+.kc-l2 .kc-lg .rv{width:10px;height:10px}
+.kc-l2 .kc-lg .lg-st{font-size:.62rem;color:var(--s1)}
+.kc-h .kc-lg .dd-p{left:10px;right:10px;top:calc(100% - 2px);max-height:min(17rem,55vh)}
+.kc-l2 .kc-lgp{padding:0 8px}
+.tip .tlw{margin-top:5px;font-size:.86rem;color:var(--text)}
+.kc-h .kc-cmp{flex:none;height:30px;padding:0 10px;font-size:.78rem;white-space:nowrap}
+.kc-pk{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
+.pk-cs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;border-bottom:1px solid var(--line)} /* the sub-tabs: one row, scrolls sideways */
+.pk-c{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--text-2);font:inherit;font-size:.78rem;cursor:pointer;white-space:nowrap}
+.pk-c:hover{background:var(--surface-2);color:var(--text)}
+.pk-c[aria-selected="true"]{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 14%,transparent);color:var(--text);font-weight:600}
+.pk-c:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pk-n{font-size:.66rem;font-weight:600;color:var(--muted)}
+.pk-c[aria-selected="true"] .pk-n{color:var(--s1)}
+.pk-col{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pk-hd{display:flex;align-items:baseline;gap:8px}
+.pk-hd b{font-size:.9rem;color:var(--text)}
+.pk-hd span{font-size:.74rem;color:var(--muted)}
+.pk-hd a{margin-left:auto;font-size:.74rem;color:var(--s1);text-decoration:none}
+.pk-hd a:hover{text-decoration:underline}
+.pk-sum{margin:0;font-size:.78rem;line-height:1.45;color:var(--text-2)}
+.pk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:430px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+.pk-ph{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text-2);min-width:0;border-radius:8px}
+.pk-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pk-im{display:block;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--surface-3)}
+.pk-im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+.pk-ph:hover .pk-im img{transform:scale(1.05)}
+.pk-ph:hover .pk-im,.pk-ph:focus-visible .pk-im{box-shadow:0 0 0 2px var(--s1)}
+.pk-cap{font-size:.7rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-ph.bad .pk-im{display:grid;place-items:center}
+.pk-ph.bad .pk-im img{display:none}
+.pk-ph.bad .pk-im::after{content:"Photo unavailable";font-size:.68rem;color:var(--muted)}
+.pk-load{margin:0;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.8rem;color:var(--text-2)}
+.pk-cr{font-size:.68rem;line-height:1.4;color:var(--muted)}
+.pk-cr a{color:inherit}
+.tip.tip-ph{width:340px;max-width:min(340px,calc(100vw - 12px));padding:0;overflow:hidden} /* a photo's tooltip: large, beside the card */
+.tip.tip-ph .tph{background:var(--surface-3);aspect-ratio:3/2;display:flex;align-items:center;justify-content:center}
+.tip.tip-ph .tph img{width:100%;height:100%;object-fit:contain;display:block}
+.tip.tip-ph .tt{margin:9px 12px 2px;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--s1)}
+.tip.tip-ph .tp{margin:4px 12px 0;font-size:.8rem;color:var(--text)}
+.tip.tip-ph .tmore{color:var(--muted);font-size:.74rem}
+.tip.tip-ph .tcr{margin:8px 12px 10px;font-size:.68rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.pk-im img{transition:none}.pk-ph:hover .pk-im img{transform:none}}
+:where(html[data-ui="mobile"]) .pk-g{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+:where(html[data-ui="mobile"]) .kc-h .kc-cmp{padding:0 8px;font-size:0}
+:where(html[data-ui="mobile"]) .kc-h .kc-cmp span{font-size:.9rem}
 /* desktop: the side panel is one row across the top (2026-12-13), so the views get the full width. Left to right: the title
    (home), search, the driving-side switch, the views as icons (names in their tooltips and for screen readers), then Sign in and
    About as icons whose panels drop down. app.js (placeChrome) moves the title into the bar; phones keep their own layout above */
 html[data-ui="desktop"] .body{flex-direction:column}
 html[data-ui="desktop"] .side{width:auto;height:52px;flex-direction:row;align-items:center;gap:12px;padding:0 12px;border-right:0;border-bottom:1px solid var(--line)}
-html[data-ui="desktop"] .side>.ttl{position:static;display:flex;height:auto;margin:0;font-size:1.05rem;flex:none;opacity:1;visibility:visible;pointer-events:auto;white-space:nowrap}
+html[data-ui="desktop"] .side>.ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;height:auto;margin:0;font-size:1.05rem;opacity:1;visibility:visible;pointer-events:auto;white-space:nowrap;z-index:1} /* the title in the middle of the bar */
 html[data-ui="desktop"] .side>.ttl .hico{display:block;width:22px;height:22px}
 html[data-ui="desktop"] .side>.ttl .home{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 6px;border-radius:8px} /* no glass pill in the bar, also with a country open */
-html[data-ui="desktop"] .sbar{position:relative;flex:1 1 260px;max-width:440px;min-width:160px}
+html[data-ui="desktop"] .sbar{position:relative;flex:0 1 calc(50% - 250px);max-width:440px;min-width:150px;margin-left:auto} /* search on the right, before Sign in and About */
 html[data-ui="desktop"] .sres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--pop);border:1px solid var(--line-2);border-radius:10px;padding:5px 8px;box-shadow:var(--shadow);z-index:31}
 html[data-ui="desktop"] .sbar:has(.sug:not([hidden])) .sres{display:none} /* the suggestions list takes that spot while open */
-html[data-ui="desktop"] .sug{left:0;top:calc(100% + 6px);width:min(520px,calc(100vw - 24px))}
-html[data-ui="desktop"] .fgrp{flex:none;padding:0;gap:6px}
+html[data-ui="desktop"] .sbar:not(:focus-within) .sres{display:none} /* only while searching: it would cover the Key Card */
+html[data-ui="desktop"] .sug{left:auto;right:0;top:calc(100% + 6px);width:min(520px,calc(100vw - 24px))} /* opens leftwards from the right-hand search box */
+html[data-ui="desktop"] .fgrp{display:none} /* desktop: the filter is a button on the map (#gfilt) */
 html[data-ui="desktop"] .dchips{flex:none}
 html[data-ui="desktop"] .dchip{flex:none;padding:3px 9px}
-html[data-ui="desktop"] .tabs{flex-direction:row;gap:2px;flex:none}
+html[data-ui="desktop"] .tabs{flex-direction:row;gap:2px;flex:0 1 calc(50% - 150px);justify-content:space-between;min-width:0} /* the views spread evenly over the left half, up to the title */
 html[data-ui="desktop"] .tab{padding:0;width:38px;height:38px;justify-content:center;gap:0}
 html[data-ui="desktop"] .tab>span,html[data-ui="desktop"] .sgn-t,html[data-ui="desktop"] .abt-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* hidden on screen, still read out */
 html[data-ui="desktop"] .tab svg,html[data-ui="desktop"] .tab[aria-selected="true"] svg{width:30px;height:30px;padding:5px;border-radius:9px} /* the view icons are the labels now: a size up */
 html[data-ui="desktop"] .tab[aria-selected="true"]::before{left:9px;right:9px;top:auto;bottom:-7px;width:auto;height:3px;border-radius:3px 3px 0 0}
-html[data-ui="desktop"] .sgn{margin:0 0 0 auto;position:relative;flex:none}
+html[data-ui="desktop"] .sgn{margin:0;position:relative;flex:none}
 html[data-ui="desktop"] .sgn-b{width:36px;height:36px;padding:0;border-radius:50%;gap:0}
 html[data-ui="desktop"] .sgn-pop{left:auto;right:0;top:calc(100% + 8px);bottom:auto}
 html[data-ui="desktop"] .abt{flex:none;padding:4px;position:relative}
 html[data-ui="desktop"] .about{left:auto;right:8px;top:calc(100% + 6px);bottom:auto;max-height:min(70vh,640px);overflow:auto;z-index:70}
 html[data-ui="desktop"] .side{position:relative} /* the About panel hangs from the bar */
 html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the globe: the title is in the bar */
-@media (max-width: 1100px){ html[data-ui="desktop"] .side>.ttl .home>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} } /* narrow: the globe icon alone */
+/* desktop: the driving-side filter as one button at the map's top-left (2026-12-14); its menu picks both sides, right or left */
+.gfilt{display:none}
+html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;top:12px;left:12px;z-index:30}
+.gfilt-b{width:36px;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--pop);color:var(--text-2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);position:relative}
+.gfilt-b svg{width:18px;height:18px}
+.gfilt-b:hover{color:var(--text)}
+.gfilt-b[aria-pressed="true"]{color:var(--s1);border-color:var(--s1)}
+.gfilt-b i{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px var(--pop)}
+.gfilt-b i[hidden]{display:none}
+.gfilt-m{position:absolute;top:calc(100% + 6px);left:0;min-width:230px;background:var(--pop);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+.gfilt-m[hidden]{display:none}
+.gfilt-m>b{font-size:.72rem;color:var(--muted);font-weight:600;padding:4px 8px 2px;text-transform:uppercase;letter-spacing:.04em}
+.gfilt-m button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:8px;padding:7px 8px;font:inherit;font-size:.86rem;color:var(--text);cursor:pointer;text-align:left}
+.gfilt-m button:hover,.gfilt-m button:focus-visible{background:var(--surface-2)}
+.gfilt-m button::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line-2);flex:none;box-sizing:border-box}
+.gfilt-m button[aria-checked="true"]::before{border:4px solid var(--s1)}
+.gfilt-m .n{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8rem}
+@media (max-width: 1100px){ html[data-ui="desktop"] .side>.ttl .home>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} html[data-ui="desktop"] .tabs{flex-basis:calc(50% - 40px)} html[data-ui="desktop"] .sbar{flex-basis:calc(50% - 140px)} } /* narrow: the globe icon alone */
 </style>
 </head>
 <body>
@@ -836,6 +898,8 @@ html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the g
   </aside>
   <main class="stage" id="stage">
     <h1 class="ttl" id="ttl"><a class="home" id="home" href="#globe" title="Back to the start" aria-label="World Meta Explorer: back to the start"><svg class="hico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="10" cy="10" rx="3.6" ry="8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.4 7.3h15.2M2.4 12.7h15.2" stroke="currentColor" stroke-width="1.3"/></svg><span class="hn">World Meta Explorer</span></a></h1>
+    <div class="gfilt" id="gfilt"><button class="gfilt-b" id="gfilt-b" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gfilt-m" aria-pressed="false" title="Filter countries by driving side"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg><i hidden></i><span class="fsr">Filter</span></button>
+      <div class="gfilt-m" id="gfilt-m" role="menu" aria-label="Show countries that drive on" hidden></div></div>
     <div id="view"></div>
     <aside class="card" id="card" aria-label="Country Key Card" aria-hidden="true"></aside>
     <section class="land" id="land" aria-label="Start" hidden></section>
@@ -856,6 +920,7 @@ html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the g
 <script defer src="shared/data/clues.js?v=2026-11-24a"></script>
 <script defer src="shared/geo/clues_world.js?v=2026-12-13a"></script>
 <script defer src="shared/data/names_extra.js?v=2026-12-13b"></script>
+<script defer src="shared/data/plonkit/index.js?v=2026-12-12a"></script><!-- which countries have a Plonk It guide (3 KB); each guide loads with its Key Card -->
 <script defer src="shared/engine/search.js?v=2026-12-13b"></script>
 <script defer src="shared/engine/globe.js?v=2026-11-24a"></script>
 <!-- Every script is deferred (MapLibre 6 is an ES module, deferred too): all download at once, then run in this order once the page is parsed. Plain blocking scripts were fetched one after another, one round trip each. -->
@@ -863,9 +928,9 @@ html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the g
 <script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
 <script defer src="shared/data/credits.js?v=2026-12-13f"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
-<script defer src="shared/engine/map.js?v=2026-12-13j"></script>
+<script defer src="shared/engine/map.js?v=2026-12-14a"></script>
 <script defer src="shared/data/refs.js?v=2026-11-30a"></script>
-<script defer src="desktop/app.js?v=2026-12-13f"></script>
+<script defer src="desktop/app.js?v=2026-12-14b"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
 <script defer src="mobile/nav.js?v=2026-12-10a"></script>
 </body>
