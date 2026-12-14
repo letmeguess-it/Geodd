@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.plonkit.net; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/engine/layout.js?v=2026-12-13a"></script><!-- picks desktop or mobile before the first paint -->
-<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-15f"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
+<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-15g"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
 <title>World Meta Explorer</title>
 <link rel="stylesheet" href="shared/vendor/maplibre-gl.css?v=6.21.0">
 <link rel="modulepreload" href="shared/vendor/maplibre-gl.mjs?v=6.21.0"><!-- MapLibre starts downloading at once, not after maplibre-boot.js -->
@@ -73,9 +73,9 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .tab[aria-selected="true"]{background:var(--surface-2);color:var(--text);font-weight:600}
 .tab[aria-selected="true"]::before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--s1)}
 .tab[aria-selected="true"] svg{opacity:1;color:var(--s1)}
-/* each view has its own colour: a tinted tile behind a coloured icon (globe blue, study amber, look-alikes pink, GitHub grey) */
-.tab{--ic:#6b7280}.tab[data-v="globe"]{--ic:#2a78d6}.tab[data-v="study"]{--ic:#d4860b}.tab[data-v="look-alikes"]{--ic:#d4537e}
-@media (prefers-color-scheme: dark){.tab[data-v="globe"]{--ic:#5aa2ff}.tab[data-v="study"]{--ic:#f2b33d}.tab[data-v="look-alikes"]{--ic:#f07aa5}.tab{--ic:#9aa0a8}}
+/* each view has its own colour: a tinted tile behind a coloured icon (globe blue, study amber, look-alikes pink, practice red, games violet, GitHub grey) */
+.tab{--ic:#6b7280}.tab[data-v="globe"]{--ic:#2a78d6}.tab[data-v="study"]{--ic:#d4860b}.tab[data-v="look-alikes"]{--ic:#d4537e}.tab[data-v="practice"]{--ic:#e0533d}.tab[data-v="games"]{--ic:#7c4dd6}
+@media (prefers-color-scheme: dark){.tab[data-v="globe"]{--ic:#5aa2ff}.tab[data-v="study"]{--ic:#f2b33d}.tab[data-v="look-alikes"]{--ic:#f07aa5}.tab[data-v="practice"]{--ic:#ff7a63}.tab[data-v="games"]{--ic:#b08cff}.tab{--ic:#9aa0a8}}
 .tab svg,.tab[aria-selected="true"] svg{width:26px;height:26px;padding:4px;box-sizing:border-box;border-radius:8px;opacity:1;color:var(--ic);background:color-mix(in srgb,var(--ic) 15%,transparent)}
 .tab[aria-selected="true"] svg{background:color-mix(in srgb,var(--ic) 24%,transparent)}
 .tab-link{text-decoration:none}
@@ -727,6 +727,105 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 .gfilt-m .n{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8rem}
 @media (max-width: 1100px){ html[data-ui="desktop"] .sbar{flex-basis:calc(50% - 140px)} } /* narrow: a shorter search box */
 @media (max-width: 1180px){ html[data-ui="desktop"] .side>.tabs{order:-1} html[data-ui="desktop"] .side>.ttl{position:static;transform:none;flex:1 1 0;min-width:0;justify-content:center;overflow:hidden} html[data-ui="desktop"] .side>.ttl .home{min-width:0;overflow:hidden} html[data-ui="desktop"] .side>.ttl .hn{overflow:hidden;text-overflow:ellipsis} html[data-ui="desktop"] .sbar{flex:0 1 300px;margin-left:0} } /* narrower: the title takes the room between the views and the search, shortened if need be */
+
+/* ---------- Practice and Games (desktop/play.js, 15 Dec): real Plonk It photos, every answer a guess ---------- */
+.pl{max-width:1180px;margin:0 auto;padding:16px 18px 40px}
+.pl-head h2{font-family:var(--serif);font-size:1.5rem;margin:0 0 4px}
+.pl-head p{margin:0 0 12px;color:var(--text-2);max-width:760px;line-height:1.45}
+.pl-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.pl-filters .chip{cursor:pointer;font-size:.8rem;min-height:32px;padding:4px 11px}
+.pl-filters .chip[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+.pl-filters select{font:inherit;font-size:.84rem;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+.pl-top{display:inline-flex;gap:6px;align-items:center;font-size:.84rem;color:var(--text-2)}
+.pl-main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.pl-q{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px;min-width:0}
+.pl-kind{font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--s1)}
+.pl-ask{font-family:var(--serif);font-weight:600;font-size:1.35rem;margin:2px 0 10px}
+.pl-ph{display:block;width:min(100%,640px,66vh);margin:0 auto;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--surface-3);position:relative}
+.pl-ph img{width:100%;height:100%;object-fit:contain;display:block}
+.pl-ph.bad img{display:none}.pl-ph.bad::after,.pl-ph.none{display:grid;place-items:center;font-size:.78rem;color:var(--muted)}.pl-ph.bad::after{content:"Photo unavailable";position:absolute;inset:0}
+.pl-ph.none{aspect-ratio:4/3;border-radius:12px;background:var(--surface-3);text-align:center;padding:0 10px}
+.pl-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.pl-opts.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pl-o{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-size:.9rem;text-align:left;cursor:pointer}
+.pl-o:hover:not(:disabled){border-color:var(--text-2)}
+.pl-o:focus-visible,.pl-l:focus-visible,.pl-gcard:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pl-o .fl{width:26px;height:17px;flex:none}
+.pl-o>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-key{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums;flex:none}
+.pl-o.ok{border-color:#1f8a4c;background:color-mix(in srgb,#1f8a4c 14%,var(--surface));font-weight:600}
+.pl-o.bad{border-color:#c33a32;background:color-mix(in srgb,#c33a32 12%,var(--surface))}
+.pl-o.dim{opacity:.55}
+.pl-o:disabled{cursor:default}
+.pl-fb{margin-top:14px;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
+.pl-fb.ok{border-left:4px solid #1f8a4c}.pl-fb.bad{border-left:4px solid #c33a32}
+.pl-fb.mini{padding:8px 12px}
+.pl-fb>b{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pl-fb .fl,.pl-fig figcaption .fl,.pl-cmp summary .fl,.pl-chips .fl{display:inline-block;width:20px;height:13px;vertical-align:-2px;margin-right:4px}
+.pl-you{display:block;margin-top:3px;color:var(--text-2);font-size:.86rem}
+.pl-note{margin:6px 0 0;color:var(--text-2);font-size:.86rem;line-height:1.45}
+.pl-fbph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.pl-fig{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pl-fig figcaption{font-size:.78rem;font-weight:600;color:var(--text)}
+.pl-fig .pl-ph{width:100%}
+.pl-cmp{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.pl-cmp summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:.86rem}
+.pl-cmp .cmp-grid{margin:0;padding:0 8px 8px}
+.pl-acts,.pl-acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pl-acts .btn .fl{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:5px}
+.pl-side{display:flex;flex-direction:column;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.85rem}
+.pl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl-stats div{display:flex;flex-direction:column}
+.pl-stats .pl-wide{grid-column:1/-1}
+.pl-stats b{font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.pl-stats b small{font-size:.8rem;color:var(--muted)}
+.pl-stats span{color:var(--muted);font-size:.75rem}
+.pl-k{font-weight:600;margin:2px 0 6px;font-size:.8rem}
+.pl-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pl-chips .chip{font-size:.75rem;min-height:28px;padding:2px 9px;cursor:pointer}
+.pl-cr{font-size:.72rem;color:var(--muted);margin:14px 0 0}
+.pl-wait,.pl-empty{padding:30px 10px;text-align:center;color:var(--text-2)}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pl-gcard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.pl-gcard:hover{border-color:var(--s1);transform:translateY(-1px)}
+.pl-gico{font-size:1.6rem;line-height:1}
+.pl-gcard b{font-size:1rem}
+.pl-gline{font-size:.84rem;color:var(--text-2);line-height:1.4}
+.pl-grules{font-size:.72rem;color:var(--muted)}
+.pl-gbest{font-size:.72rem;font-weight:700;color:var(--s1)}
+.pl-play{max-width:820px}
+.pl-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pl-gt{font-size:1rem}
+.pl-meta{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.pl-meta b{color:var(--text)}
+.pl-clock.low{color:#c33a32;font-weight:700}
+.pl-big{font-size:clamp(1.6rem,5vw,2.6rem);font-weight:700;text-align:center;padding:26px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);overflow-wrap:anywhere}
+.pl-big.small{font-size:1.15rem;padding:16px 10px}
+.pl-sub{text-align:center;color:var(--muted);font-size:.85rem;margin-top:6px}
+.pl-ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,260px));gap:10px;justify-content:center}
+.pl-more{margin-top:10px}
+.pl-word{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:14px 0 10px}
+.pl-word span{width:26px;height:34px;border-bottom:2px solid var(--text-2);display:grid;place-items:center;font-weight:700;font-size:1.15rem}
+.pl-word span.sp{border-bottom:0;width:12px}
+.pl-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.pl-l{width:34px;height:36px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.pl-l:disabled{opacity:.4;cursor:default}
+.pl-l.ok{background:color-mix(in srgb,#1f8a4c 18%,var(--surface));opacity:1}.pl-l.bad{background:color-mix(in srgb,#c33a32 16%,var(--surface))}
+.pl-end{max-width:560px}
+.pl-endc{text-align:center;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:22px 18px}
+.pl-endc h2{font-family:var(--serif);margin:6px 0}
+.pl-final{font-size:1.1rem;margin:6px 0}.pl-final b{font-size:2rem}
+.pl-new{color:var(--s1);font-weight:700}
+.pl-endc .pl-chips,.pl-endc .pl-acts{justify-content:center}
+html[data-ui="mobile"] .pl{padding:10px 10px 30px}
+html[data-ui="mobile"] .pl-main{grid-template-columns:minmax(0,1fr)}
+html[data-ui="mobile"] .pl-q{padding:12px}
+html[data-ui="mobile"] .pl-opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html[data-ui="mobile"] .pl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-ui="mobile"] .pl-gcard{padding:10px}
+html[data-ui="mobile"] .pl-gline{font-size:.78rem}
+html[data-ui="mobile"] .pl-l{width:30px;height:34px}
 </style>
 </head>
 <body>
@@ -774,7 +873,7 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 <script defer src="shared/data/clues.js?v=2026-11-24a"></script>
 <script defer src="shared/geo/clues_world.js?v=2026-12-13a"></script>
 <script defer src="shared/data/names_extra.js?v=2026-12-13b"></script>
-<script defer src="shared/data/plonkit/index.js?v=2026-12-12a"></script><!-- which countries have a Plonk It guide (3 KB); each guide loads with its Key Card -->
+<script defer src="shared/data/plonkit/index.js?v=2026-12-15a"></script><!-- which countries have a Plonk It guide (3 KB); each guide loads with its Key Card -->
 <script defer src="shared/engine/search.js?v=2026-12-13b"></script>
 <script defer src="shared/engine/globe.js?v=2026-11-24a"></script>
 <!-- Every script is deferred (MapLibre 6 is an ES module, deferred too): all download at once, then run in this order once the page is parsed. Plain blocking scripts were fetched one after another, one round trip each. -->
@@ -783,8 +882,9 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14b"></script>
-<script defer src="desktop/app.js?v=2026-12-15l"></script>
+<script defer src="desktop/play.js?v=2026-12-15d"></script><!-- Practice and Games: before app.js, which mounts them -->
+<script defer src="desktop/app.js?v=2026-12-15n"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
-<script defer src="mobile/nav.js?v=2026-12-15a"></script>
+<script defer src="mobile/nav.js?v=2026-12-15b"></script>
 </body>
 </html>

@@ -21,4 +21,6 @@ The Key Card's Clues tab shows every tip of a country's Plonk It guide (except h
   `data.image`/`data.images` as `[id, imageUrl(s) joined by |, text lines joined by \n, section title, tags joined by ,]`
   into `{CODE: {slug, upd: updatedAt, rows}}`. Wait 1.5 s between pages (faster requests get empty pages). Then:
   `python3 scripts/refs/build_plonkit.py tips.json site/shared/data/plonkit`.
+  `index.js` holds each country's slug, tip count and tips per clue (Practice and Games use the counts); rebuild just it
+  from the per-country files with `python3 scripts/refs/build_plonkit.py --index-only site/shared/data/plonkit`.
   No guide exists for AF, AX, AM, AW, BZ, BA, GE, IL, XK, MV, PS, PY, GS; UM uses `us-minor-outlying-islands`.
