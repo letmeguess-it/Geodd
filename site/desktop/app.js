@@ -1521,7 +1521,7 @@ function wirePk(el, c, ti, tp, have) { // a sub-tab redraws only the photo pane;
    comparison, and any other country from a list */
 function cmpPane(c) {
   const tw = twinsOf(c);
-  const pairs = tw.length ? `<div class="cx-k">Its look-alikes</div><div class="cx-l">${tw.map((x) => `<button type="button" class="cx-p" data-cmpw="${esc(x.o.n)}"><span class="fl">${x.o.flag}</span><span class="cx-n"><b>${esc(x.o.short)}</b><span>${esc(KIND_LABEL[x.k] || x.k)} · ${esc(x.t)}</span></span><span class="cx-go" aria-hidden="true">⇄</span></button>`).join('')}</div>` : '';
+  const pairs = tw.length ? `<div class="cx-k">Its look-alikes</div><div class="cx-l">${tw.map((x) => `<button type="button" class="cx-p" data-cmpw="${esc(x.o.n)}"><span class="fl">${x.o.flag}</span><span class="cx-n"><b>${esc(x.o.short)}</b></span><span class="cx-go" aria-hidden="true">⇄</span></button>`).join('')}</div>` : '';
   const groups = Object.keys(REGIONS).concat('Other').map((r) => { const cs = C.filter((o) => o !== c && regionOf(o) === r); return cs.length ? `<optgroup label="${esc(r)}">${cs.map((o) => `<option value="${esc(o.n)}">${esc(o.short)}</option>`).join('')}</optgroup>` : ''; }).join('');
   return `${pairs}<div class="cx-k">Or any other country</div><div class="cx-pick"><select id="kc-cmpsel" aria-label="Country to compare ${esc(c.short)} with"><option value="">Choose a country…</option>${groups}</select><button type="button" class="btn" id="kc-cmpgo" disabled>Compare</button></div>
     <p class="cx-h">Side by side, the rows where the two differ are marked. Tip: Shift-click a country on the map to compare it with this one.</p>`;
@@ -1595,8 +1595,6 @@ function renderCard() {
   const cam = D.cam[c.n];
   const camLab = !cam ? '' : /^sky/i.test(cam) ? 'Sky rift' : /^low/i.test(cam) ? 'Low camera' : (cam.match(/^([^:]{3,20}):/) || [, 'Camera quirk'])[1]; // label = text before the colon (Google car, Follow car, No car, Coverage)
   const camChip = cam ? `<span class="chip" tabindex="0" data-ti="${ti(tp(camLab, cam.replace(/^[^:]+:\s*/, '')))}">${camLab === 'Sky rift' ? 'Sky rift glitch' : esc(camLab)}</span>` : '';
-  const tw = twinsOf(c);
-  const twins = tw.length ? `<div class="twl">${tw.slice(0, 3).map((x) => `<button class="tw" data-go="${esc(x.o.n)}" data-ti="${ti(tp(`${x.o.short} · ${KIND_LABEL[x.k] || x.k}`, x.t))}"><span class="fl">${x.o.flag}</span><span class="nm">${esc(x.o.short)}</span><span class="tx">${esc(x.t)}</span></button>`).join('')}</div>` : '';
   const dl = c.side === 'L' ? 'Drives on the left' : 'Drives on the right';
   const K = CLUES.forCountry(c.code), cap1 = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
   const where = (codes) => codes.filter((x) => x !== c.code).map((x) => BYC.get(x)).filter(Boolean).map((x) => x.short);
@@ -1650,7 +1648,7 @@ function renderCard() {
     <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c">${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : `<div class="g2 g1 kc-txt">${textTiles}</div>
       ${reads}`}
       <div class="kc-bio" id="kc-bio" tabindex="0" data-ti="${ti(tp('Biomes', 'Share of the country\'s land in each biome (RESOLVE Ecoregions 2017). Vegetation often tells look-alikes apart. The map\'s Biomes button shows them on the globe.'))}"${BIO.ready() ? '' : ' hidden'}><span class="bio-k">Biomes</span>${BIO.html(BIO.country(c.code))}</div>
-      ${camChip ? `<div class="meta">${camChip}</div>` : ''}${twins}</div>`;
+      ${camChip ? `<div class="meta">${camChip}</div>` : ''}</div>`; // (15 Dec: the look-alike lines left the Clues tab; they are in the Compare tab)
   el.scrollTop = 0;
   const kb = el.querySelector('.kc-b');
   wirePk(el, c, ti, tp, PKD);
