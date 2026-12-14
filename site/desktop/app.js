@@ -1740,33 +1740,40 @@ function renderCard() {
   });
 })();
 
-/* Touch (14 Dec): press and hold any Plonk It photo (Key Card, Compare, Look-alikes, Practice) to see it large with its whole note,
-   like a tooltip; a plain tap opens its tip on Plonk It in a new tab. The browser's own long-press menu is kept off these photos. */
+/* Touch (15 Dec): press and hold any Plonk It photo (Key Card, Compare, Look-alikes, Practice) to see it large with its whole note;
+   the preview goes away when the finger lifts. A short tap opens the tip on Plonk It in a new tab. While a finger is on a photo
+   its link is switched off (href moved to data-href), so the phone offers no "open in new tab" menu and lifting the finger after
+   a long press opens nothing; the tap is opened by hand. Mouse and keyboard keep the plain link. */
 (() => {
-  const SEL = 'a.pk-ph, a.cmp-ph, a.tw-ph, a.pl-ph', HOLD = 450;
-  let timer = 0, at = null, held = null;
+  const SEL = 'a.pk-ph, a.cmp-ph, a.tw-ph, a.pl-ph', HOLD = 400;
+  let timer = 0, at = null, cur = null, held = false;
   const html = (a) => {
-    if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open/g, 'tap to open');
+    if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open[^<]*/g, 'lift your finger to close');
     const c = a.dataset.c && BYC.get(a.dataset.c), h = c && a.dataset.cat ? pkTip(c, a.dataset.cat, 'tap') : '';
-    if (h) return h;
+    if (h) return h.replace(/tap to open[^<]*/g, 'lift your finger to close');
     const im = a.querySelector('img'); if (!im || !im.getAttribute('src')) return ''; // Practice: the photo only, so the question's answer is not given away
-    return `<div class="tph"><img src="${esc(im.getAttribute('src').replace('/resize/450/', '/resize/600/'))}" alt=""></div><div class="tcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0 · tap to open on Plonk It</div>`;
+    return `<div class="tph"><img src="${esc(im.getAttribute('src').replace('/resize/450/', '/resize/600/'))}" alt=""></div><div class="tcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</div>`;
   };
-  const cancel = () => { clearTimeout(timer); timer = 0; at = null; };
+  const unlink = (a) => { if (a.hasAttribute('href')) { a.dataset.href = a.getAttribute('href'); a.removeAttribute('href'); } };
+  const relink = (a) => { if (a && a.dataset.href && !a.hasAttribute('href')) a.setAttribute('href', a.dataset.href); };
+  const close = () => { if (tip.dataset.for === 'hold') hideTip(); };
+  const end = (keepFlag) => { clearTimeout(timer); timer = 0; at = null; close(); const a = cur; if (!keepFlag) { held = false; cur = null; } setTimeout(() => relink(a), 400); };
   document.addEventListener('pointerdown', (e) => {
-    if (held && !tip.hidden) { hideTip(); held = null; }
     if (e.pointerType === 'mouse' || !e.target.closest) return;
     const a = e.target.closest(SEL); if (!a) return;
-    at = [e.clientX, e.clientY]; clearTimeout(timer);
-    timer = setTimeout(() => { timer = 0; const h = html(a); if (!h) return; held = a; (a.dataset.tside ? showTipSide : showTipBeside)(a, h); tip.dataset.for = 'hold'; if (navigator.vibrate) navigator.vibrate(12); }, HOLD);
+    cur = a; held = false; at = [e.clientX, e.clientY]; unlink(a); clearTimeout(timer);
+    timer = setTimeout(() => { timer = 0; const h = html(a); if (!h) return; held = true; (a.dataset.tside ? showTipSide : showTipBeside)(a, h); tip.dataset.for = 'hold'; if (navigator.vibrate) navigator.vibrate(12); }, HOLD);
   }, {passive: true, capture: true});
-  document.addEventListener('pointermove', (e) => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10) cancel(); }, {passive: true, capture: true});
-  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, cancel, {passive: true, capture: true}));
-  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest(SEL) && lastTouch()) e.preventDefault(); }, true);
-  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest(SEL); if (a && held === a) { e.preventDefault(); e.stopPropagation(); } }, true); // the press that showed it does not also open it
-  document.addEventListener('scroll', () => { if (held) { hideTip(); held = null; } cancel(); }, {passive: true, capture: true});
-  let pt = 'mouse'; document.addEventListener('pointerdown', (e) => { pt = e.pointerType; }, {passive: true, capture: true});
-  const lastTouch = () => pt !== 'mouse';
+  document.addEventListener('pointermove', (e) => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10) { clearTimeout(timer); timer = 0; at = null; close(); held = true; } }, {passive: true, capture: true}); // a scroll, not a tap
+  document.addEventListener('pointerup', () => { if (cur) end(true); }, {passive: true, capture: true});
+  document.addEventListener('pointercancel', () => { if (cur) { held = true; end(true); } }, {passive: true, capture: true});
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest(SEL) && cur) e.preventDefault(); }, true);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest(SEL); if (!a || a !== cur) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!held && a.dataset.href) window.open(a.dataset.href, '_blank', 'noopener'); // a short tap: open it
+    held = false; cur = null; relink(a);
+  }, true);
 })();
 
 /* ---------- COMPARE: two countries side by side, the rows where they differ are the tells ---------- */

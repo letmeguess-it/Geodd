@@ -434,7 +434,8 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .cmp-ph:hover img{transform:scale(1.04)}
 .cmp-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* photos open on a tap and show large on a long press (app.js): no text selection or system menu on them */
-:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph),:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph),:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+@media (hover: none){:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph) img{pointer-events:none;-webkit-user-drag:none}} /* the press lands on the link, not the picture: no "save image" menu */
 .cmp-ph.bad{display:grid;place-items:center}.cmp-ph.bad img{display:none}.cmp-ph.bad::after{content:"Photo unavailable";font-size:.72rem;color:var(--muted)}
 .cmp-art:has(.cmp-ph){align-items:stretch}
 .cmp-sample{font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
@@ -875,7 +876,7 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14c"></script>
 <script defer src="desktop/play.js?v=2026-12-15l"></script><!-- Practice: before app.js, which mounts it -->
-<script defer src="desktop/app.js?v=2026-12-15p"></script>
+<script defer src="desktop/app.js?v=2026-12-15q"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15b"></script>
 </body>
