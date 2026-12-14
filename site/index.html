@@ -819,7 +819,6 @@ table.tb{border-collapse:collapse;width:100%;font-size:.82rem}
 html[data-ui="desktop"] .body{flex-direction:column}
 html[data-ui="desktop"] .side{width:auto;height:52px;flex-direction:row;align-items:center;gap:12px;padding:0 12px;border-right:0;border-bottom:1px solid var(--line)}
 html[data-ui="desktop"] .side>.ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;height:auto;margin:0;font-size:1.05rem;opacity:1;visibility:visible;pointer-events:auto;white-space:nowrap;z-index:1} /* the title in the middle of the bar */
-html[data-ui="desktop"] .side>.ttl .hico{display:block;width:22px;height:22px}
 html[data-ui="desktop"] .side>.ttl .home{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 6px;border-radius:8px} /* no glass pill in the bar, also with a country open */
 html[data-ui="desktop"] .sbar{position:relative;flex:0 1 calc(50% - 250px);max-width:440px;min-width:150px;margin-left:auto} /* search on the right, before Sign in and About */
 html[data-ui="desktop"] .sres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--pop);border:1px solid var(--line-2);border-radius:10px;padding:5px 8px;box-shadow:var(--shadow);z-index:31}
@@ -829,11 +828,13 @@ html[data-ui="desktop"] .sug{left:auto;right:0;top:calc(100% + 6px);width:min(52
 html[data-ui="desktop"] .fgrp{display:none} /* desktop: the filter is a button on the map (#gfilt) */
 html[data-ui="desktop"] .dchips{flex:none}
 html[data-ui="desktop"] .dchip{flex:none;padding:3px 9px}
-html[data-ui="desktop"] .tabs{flex-direction:row;gap:2px;flex:0 1 calc(50% - 150px);justify-content:space-between;min-width:0} /* the views spread evenly over the left half, up to the title */
-html[data-ui="desktop"] .tab{padding:0;width:38px;height:38px;justify-content:center;gap:0}
+html[data-ui="desktop"] .tabs{flex-direction:row;gap:2px;flex:none;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)} /* 15 Dec: the six views grouped in one control */
+html[data-ui="desktop"] .tab{padding:0;width:40px;height:36px;justify-content:center;gap:0;border-radius:9px}
+html[data-ui="desktop"] .tab:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+html[data-ui="desktop"] .tab[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.18)} /* the open view: a raised segment */
 html[data-ui="desktop"] .tab>span,html[data-ui="desktop"] .sgn-t,html[data-ui="desktop"] .abt-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* hidden on screen, still read out */
 html[data-ui="desktop"] .tab svg,html[data-ui="desktop"] .tab[aria-selected="true"] svg{width:30px;height:30px;padding:5px;border-radius:9px} /* the view icons are the labels now: a size up */
-html[data-ui="desktop"] .tab[aria-selected="true"]::before{left:9px;right:9px;top:auto;bottom:-7px;width:auto;height:3px;border-radius:3px 3px 0 0}
+html[data-ui="desktop"] .tab[aria-selected="true"]::before{display:none}
 html[data-ui="desktop"] .sgn{margin:0;position:relative;flex:none}
 html[data-ui="desktop"] .sgn-b{width:36px;height:36px;padding:0;border-radius:50%;gap:0}
 html[data-ui="desktop"] .sgn-pop{left:auto;right:0;top:calc(100% + 8px);bottom:auto}
@@ -858,7 +859,7 @@ html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;t
 .gfilt-m button::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line-2);flex:none;box-sizing:border-box}
 .gfilt-m button[aria-checked="true"]::before{border:4px solid var(--s1)}
 .gfilt-m .n{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8rem}
-@media (max-width: 1100px){ html[data-ui="desktop"] .side>.ttl .home>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} html[data-ui="desktop"] .tabs{flex-basis:calc(50% - 40px)} html[data-ui="desktop"] .sbar{flex-basis:calc(50% - 140px)} } /* narrow: the globe icon alone */
+@media (max-width: 1100px){ html[data-ui="desktop"] .sbar{flex-basis:calc(50% - 140px)} } /* narrow: a shorter search box */
 </style>
 </head>
 <body>
@@ -883,7 +884,7 @@ html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;t
     <div class="about" id="about" hidden></div>
   </aside>
   <main class="stage" id="stage">
-    <h1 class="ttl" id="ttl"><a class="home" id="home" href="#globe" title="Back to the start" aria-label="World Meta Explorer: back to the start"><svg class="hico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="10" cy="10" rx="3.6" ry="8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.4 7.3h15.2M2.4 12.7h15.2" stroke="currentColor" stroke-width="1.3"/></svg><span class="hn">World Meta Explorer</span></a></h1>
+    <h1 class="ttl" id="ttl"><a class="home" id="home" href="#globe" title="Home" aria-label="World Meta Explorer: home"><span class="hn">World Meta Explorer</span></a></h1>
     <div class="gfilt" id="gfilt"><button class="gfilt-b" id="gfilt-b" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gfilt-m" aria-pressed="false" title="Filter countries by driving side"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg><i hidden></i><span class="fsr">Filter</span></button>
       <div class="gfilt-m" id="gfilt-m" role="menu" aria-label="Show countries that drive on" hidden></div></div>
     <div id="view"></div>
@@ -915,7 +916,7 @@ html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;t
 <script defer src="shared/data/credits.js?v=2026-12-13f"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14b"></script>
-<script defer src="desktop/app.js?v=2026-12-14c"></script>
+<script defer src="desktop/app.js?v=2026-12-15a"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
 <script defer src="mobile/nav.js?v=2026-12-10a"></script>
 </body>

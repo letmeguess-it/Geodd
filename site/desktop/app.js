@@ -1610,10 +1610,10 @@ let CARD_TAB = 'clues'; // remembered while browsing countries
 /* ---------- PLONK IT PHOTOS in the Key Card (14 Dec): the country's Plonk It guide, one sub-tab per clue ----------
    shared/data/plonkit/<CODE>.js (scripts/refs/build_plonkit.py) loads when the card opens. The photos are shown from plonkit.net,
    never copied (CC BY-NC-SA 4.0, credited under the photos): 450 px wide in the grid, 600 px in the tooltip beside the card.
-   They replace the drawn roadside clues and the visible-text list; a country without a guide keeps those. Houses and plates are left
-   out (the card's own plate drawing sits below the photos). With a state picked on the map, the tips that name another state of the
+   They replace every drawing in the card (15 Dec: the plate drawing too); a country without a guide gets the sheet's words for
+   each clue instead, and the visible-text list. Houses are left out. With a state picked on the map, the tips that name another state of the
    country are hidden and those that name the picked one come first (pkStates): what is left is that state's and the whole country's. */
-const PK_CATS = [['key', 'Key tips'], ['bollard', 'Bollards'], ['pole', 'Poles'], ['road', 'Road lines'], ['sign', 'Signs'], ['rail', 'Guardrails'],
+const PK_CATS = [['key', 'Key tips'], ['plate', 'Plates'], ['bollard', 'Bollards'], ['pole', 'Poles'], ['road', 'Road lines'], ['sign', 'Signs'], ['rail', 'Guardrails'],
   ['lang', 'Language'], ['car', 'Car & camera'], ['land', 'Landscape'], ['region', 'Regional'], ['other', 'More']];
 const PK_IMG = (path, w) => `https://www.plonkit.net/images/resize/${w}/80/${path.split('/').map(encodeURIComponent).join('/')}`;
 const PK_V = '2026-12-12a'; // version stamp of shared/data/plonkit/<CODE>.js
@@ -1657,7 +1657,7 @@ function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-lin
   const st = pkPick(c), M = st && pkStates(c);
   const where = (r) => { if (!M) return 0; const hit = new Set(); for (const m of (r[3] + ' ' + (r[4] || '')).matchAll(M.rx)) (M.ids.get(m[1]) || []).forEach((i) => hit.add(i)); return !hit.size ? 0 : hit.has(st.id) ? 2 : -1; }; // 2 names the state, 0 none, -1 others only
   const by = {}, here = new Set();
-  P.tips.forEach((r) => { if (r[1] === 'house' || r[1] === 'plate') return; const w = where(r); if (w < 0) return; if (w === 2) here.add(r); (by[r[1]] = by[r[1]] || []).push(r); if (r[5]) (by.key = by.key || []).push(r); });
+  P.tips.forEach((r) => { if (r[1] === 'house') return; const w = where(r); if (w < 0) return; if (w === 2) here.add(r); (by[r[1]] = by[r[1]] || []).push(r); if (r[5]) (by.key = by.key || []).push(r); });
   if (here.size) Object.values(by).forEach((a) => a.sort((x, y) => here.has(y) - here.has(x))); // the picked state's own tips first
   const cats = PK_CATS.filter(([k]) => by[k]);
   const strip = st ? `<div class="pk-st" role="status"><span aria-hidden="true">📍</span><span><b>${esc(st.n)}</b> · ${here.size ? `${here.size} tip${here.size === 1 ? '' : 's'} for this state first, then` : 'tips for'} the whole of ${esc(c.short)}; other states' tips hidden</span><button type="button" class="pk-all" data-pkall="1">Show all of ${esc(c.short)}</button></div>` : '';
@@ -1752,9 +1752,9 @@ function renderCard() {
   const tp = (title, body, art) => `<div class="tt">${esc(title)}</div>${art ? `<div class="big">${art}</div>` : ''}${body ? `<div class="tp">${esc(body)}</div>` : ''}`;
   const na = (label) => `<div class="t na"><span class="tk">${label}</span><div class="art">Not documented yet</div></div>`;
   const clip = (t, n) => (t.length > n ? t.slice(0, n - 1).replace(/[\s,;:.]+\S*$/, '') + '…' : t);
-  const txtTile = (label, title, text, tag) => { // the sheet has words for this clue but no drawing yet
+  const txtTile = (label, title, text, tag) => { // the sheet's words for a clue (a country without a Plonk It guide)
     const t = String(text || '').trim(); if (!t) return na(label);
-    return `<div class="t" tabindex="0" data-ti="${ti(tp(title, t.charAt(0).toUpperCase() + t.slice(1)))}">${hd(label, tag || 'Text only')}<div class="art"><div class="ttxt">${esc(clip(t.charAt(0).toUpperCase() + t.slice(1), 90))}</div></div></div>`;
+    return `<div class="t" tabindex="0" data-ti="${ti(tp(title, t.charAt(0).toUpperCase() + t.slice(1)))}">${hd(label, tag || '')}<div class="art"><div class="ttxt">${esc(clip(t.charAt(0).toUpperCase() + t.slice(1), 90))}</div></div></div>`;
   };
   const cat = (id) => catOf(LBY[id], c);
   const cap0 = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
@@ -1762,12 +1762,14 @@ function renderCard() {
 
   const pi = c.plate ? c.plate.indexOf(':') : -1;
   const ptag = pi > 0 ? c.plate.slice(0, pi).trim() : '', pdesc = pi > 0 ? c.plate.slice(pi + 1).trim() : (c.plate || '');
-  const plate = c.ps ? `<div class="t" tabindex="0" data-ti="${ti(tp(`Number plate · ${cat('plate').label}`, `${ptag ? ptag + ': ' : ''}${pdesc}`, draw('plate', c.ps)))}">${hd('Plate', cat('plate').label)}<div class="art">${draw('plate', c.ps)}</div></div>` : txtTile('Plate', `Number plate${ptag ? ' · ' + ptag.toLowerCase() : ''}`, pdesc, ptag ? ptag.toLowerCase() : '');
-  const sc = cat('script');
-  const pole = c.po ? `<div class="t" tabindex="0" data-ti="${ti(tp(`Utility pole · ${cat('pole').label}`, strip(c, c.pot || c.pos), draw('pole', c.po)))}">${hd('Poles', cat('pole').label)}<div class="art">${draw('pole', c.po)}</div><div class="tdx">${esc(clip(cap0(strip(c, c.pot || c.pos)), 150))}</div></div>` : txtTile('Poles', 'Utility poles', strip(c, c.pot || c.pos));
-  const boll = c.bo ? `<div class="t" tabindex="0" data-ti="${ti(tp(`Bollard · ${cat('boll').label}`, strip(c, c.bot || c.bos), draw('bollard', c.bo)))}">${hd('Bollards', cat('boll').label)}<div class="art">${draw('bollard', c.bo)}</div><div class="tdx">${esc(clip(cap0(strip(c, c.bot || c.bos)), 150))}</div></div>` : txtTile('Bollards', 'Bollards', strip(c, c.bot || c.bos));
-  const rc = cat('road'), wc = cat('warn');
-  const road = c.ro ? `<div class="t" tabindex="0" data-ti="${ti(tp(`Road lines & signs${rc ? ' · ' + rc.label : ''}`, [wc ? `Warning signs: ${wc.label.charAt(0).toLowerCase() + wc.label.slice(1)}.` : '', strip(c, c.ros), roadDesc(c)].filter(Boolean).join(' '), draw('road', c.ro)))}">${hd('Road lines', rc ? rc.label : 'Road signs')}<div class="art">${draw('road', c.ro)}</div><div class="tdx">${esc(clip(cap0([wc ? `Warning signs: ${wc.label.charAt(0).toLowerCase() + wc.label.slice(1)}.` : '', strip(c, c.ros)].filter(Boolean).join(' ')), 150))}</div></div>` : txtTile('Road lines', 'Road lines & signs', strip(c, c.ros));
+  // 15 Dec: nothing drawn in the Key Card any more. A country with a Plonk It guide shows its photos; one without shows the
+  // sheet's words for each clue (plate, poles, bollards, road lines), one text tile each
+  const sc = cat('script'), rc = cat('road'), wc = cat('warn'), cl = (id) => (cat(id) || {}).label || ''; // a clue the sheet has no group for: no label
+  const textTiles = [
+    txtTile('Plate', `Number plate${ptag ? ' · ' + ptag.toLowerCase() : ''}`, pdesc, ptag ? ptag.toLowerCase() : cl('plate')),
+    txtTile('Poles', 'Utility poles', strip(c, c.pot || c.pos), cl('pole')),
+    txtTile('Bollards', 'Bollards', strip(c, c.bot || c.bos), cl('boll')),
+    txtTile('Road lines', 'Road lines & signs', [wc ? `Warning signs: ${wc.label.charAt(0).toLowerCase() + wc.label.slice(1)}.` : '', strip(c, c.ros), roadDesc(c)].filter(Boolean).join(' '), rc ? rc.label : '')].join('');
 
   const cam = D.cam[c.n];
   const camLab = !cam ? '' : /^sky/i.test(cam) ? 'Sky rift' : /^low/i.test(cam) ? 'Low camera' : (cam.match(/^([^:]{3,20}):/) || [, 'Camera quirk'])[1]; // label = text before the colon (Google car, Follow car, No car, Coverage)
@@ -1789,12 +1791,6 @@ function renderCard() {
   const signs = K.sign.map((w) => wd(w)).join('');
   const isGv = (ch) => (CLUES.CH.get(ch) || []).length <= 3;
   const letters = K.letters.map((ch) => { const cs = CLUES.CH.get(ch) || []; return `<span class="wd lt${cs.length <= 3 ? ' gv' : ''}" tabindex="0"${q(ch)} data-ti="${ti(tp(ch, (cs.length <= 3 ? `Giveaway letter: only ${cs.length === 1 ? c.short : 'in ' + where(cs.concat(c.code)).concat(c.short).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.` : also(cs)) + CLICK))}">${esc(ch)}</span>`; }).join('');
-  // Roadside clues: Poles, Bollards and Road lines in one sub-panel (no scrolling); closed, it shows the three drawings small
-  const chevR = '<svg class="rv" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const thumbs = [['Poles', c.po && draw('pole', c.po), pole], ['Bollards', c.bo && draw('bollard', c.bo), boll], ['Road lines', c.ro && draw('road', c.ro), road]].filter((x) => x[1]);
-  // hovering a drawing shows its description (the same tooltip the full tile had); nothing opens on a click
-  const tipFor = (html) => { const m = html.match(/data-ti="(\d+)"/); return m ? m[1] : null; };
-  const roadside = thumbs.length ? `<div class="vt-b rs"><span class="vt-r"><span class="vt-t">Roadside clues</span><span class="vt-c">Poles · Bollards · Road lines</span></span><span class="rs-pv">${thumbs.map(([k, a, tile]) => { const t = tipFor(tile); return `<span class="rs-th" tabindex="0"${t != null ? ` data-ti="${t}"` : ''}><span class="fr">${a}</span><i>${k}</i></span>`; }).join('')}</span></div>` : `<div class="g3 rows">${pole}${boll}${road}</div>`;
   // Language: "Welcome to <country>" in each official language; the letters to look for live in its tooltip
   const WL = (window.WELCOME || {})[c.n] || [];
   if (LANG_SEL.n !== c.n) LANG_SEL = {n: c.n, i: 0};
@@ -1830,7 +1826,7 @@ function renderCard() {
       <button class="ib" data-a="close" aria-label="Close Key Card" title="Close (Esc)">✕</button></div>
     <div class="kc-tabs" role="tablist" aria-label="Key Card sections"><button class="kc-tab" role="tab" data-tab="clues" id="kct-c" aria-controls="kcp-c">Clues</button><button class="kc-tab" role="tab" data-tab="routes" id="kct-r" aria-controls="kcp-r">Routes</button></div>
     <div class="kc-r" id="kcp-r" role="tabpanel" aria-labelledby="kct-r" hidden>${routePane(c)}</div>
-    <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c">${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : ''}<div class="g2 g1">${plate}</div>${PKX ? '' : `${roadside}
+    <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c">${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : `<div class="g2 g1 kc-txt">${textTiles}</div>
       ${reads}`}
       <div class="kc-bio" id="kc-bio" tabindex="0" data-ti="${ti(tp('Biomes', 'Share of the country\'s land in each biome (RESOLVE Ecoregions 2017). Vegetation often tells look-alikes apart. The map\'s Biomes button shows them on the globe.'))}"${BIO.ready() ? '' : ' hidden'}><span class="bio-k">Biomes</span>${BIO.html(BIO.country(c.code))}</div>
       ${camChip ? `<div class="meta">${camChip}</div>` : ''}${twins}</div>`;
