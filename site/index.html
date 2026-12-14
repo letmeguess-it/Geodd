@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.plonkit.net; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/engine/layout.js?v=2026-12-13a"></script><!-- picks desktop or mobile before the first paint -->
-<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-15a"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
+<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-15b"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
 <title>World Meta Explorer</title>
 <link rel="stylesheet" href="shared/vendor/maplibre-gl.css?v=6.21.0">
 <link rel="modulepreload" href="shared/vendor/maplibre-gl.mjs?v=6.21.0"><!-- MapLibre starts downloading at once, not after maplibre-boot.js -->
@@ -423,7 +423,25 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .kc-tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line-2)}
 .kc-tab:focus-visible{outline:2px solid var(--text-2);outline-offset:1px}
 .kc-r{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;flex:0 1 auto;min-height:0;overflow:auto}
-.kc-b[hidden],.kc-r[hidden]{display:none}
+.kc-b[hidden],.kc-r[hidden],.kc-x[hidden]{display:none}
+/* the Key Card's Compare tab: look-alikes to compare with, then any country from a list */
+.kc-x{padding:8px 10px 12px;display:flex;flex-direction:column;gap:7px;flex:0 1 auto;min-height:0;overflow:auto}
+.cx-k{font-size:.64rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--s1);margin-top:4px}
+.cx-l{display:flex;flex-direction:column;gap:5px}
+.cx-p{display:flex;align-items:center;gap:9px;width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.cx-p:hover{border-color:var(--s1)}
+.cx-p:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cx-p .fl{width:26px;height:17px;flex:none}
+.cx-n{display:flex;flex-direction:column;min-width:0;flex:1}
+.cx-n b{font-size:.84rem}
+.cx-n span{font-size:.72rem;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-go{color:var(--s1);font-size:1rem;flex:none}
+.cx-pick{display:flex;gap:6px}
+.cx-pick select{flex:1;min-width:0;font:inherit;font-size:.84rem;padding:6px 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+.cx-pick .btn{min-height:34px;padding:5px 12px}
+.cx-pick .btn:disabled{opacity:.5;cursor:default}
+.cx-h{margin:4px 0 0;font-size:.74rem;color:var(--muted);line-height:1.4}
+html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .rt-map svg{width:100%;height:auto;max-height:330px;display:block;font-family:inherit}
 .rt-lg{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--text-2)}
 .rt-lg div{display:flex;align-items:center;gap:7px;line-height:1.3}
@@ -702,7 +720,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .kc-h .kc-lg .dd-p{left:10px;right:10px;top:calc(100% - 2px);max-height:min(17rem,55vh)}
 .kc-l2 .kc-lgp{padding:0 8px}
 .tip .tlw{margin-top:5px;font-size:.86rem;color:var(--text)}
-.kc-h .kc-cmp{flex:none;height:30px;padding:0 10px;font-size:.78rem;white-space:nowrap}
 .kc-pk{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
 .pk-cs{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:6px;border-bottom:1px solid var(--line)} /* the sub-tabs: they wrap, so the card has one scroll only (up and down) */
 /* each sub-tab in the plate tile's look: a tinted tile with a bold, spaced, upper-case label in the accent blue */
@@ -749,8 +766,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:0;letter-sp
 .tip.tip-ph .tcr{margin:8px 12px 10px;font-size:.68rem;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.pk-im img{transition:none}.pk-ph:hover .pk-im img{transform:none}}
 :where(html[data-ui="mobile"]) .pk-g{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
-:where(html[data-ui="mobile"]) .kc-h .kc-cmp{padding:0 8px;font-size:0}
-:where(html[data-ui="mobile"]) .kc-h .kc-cmp span{font-size:.9rem}
 /* desktop: the side panel is one row across the top (2026-12-13), so the views get the full width. Left to right: the title
    (home), search, the driving-side switch, the views as icons (names in their tooltips and for screen readers), then Sign in and
    About as icons whose panels drop down. app.js (placeChrome) moves the title into the bar; phones keep their own layout above */
@@ -858,7 +873,7 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 <script defer src="shared/data/credits.js?v=2026-12-13f"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14b"></script>
-<script defer src="desktop/app.js?v=2026-12-15c"></script>
+<script defer src="desktop/app.js?v=2026-12-15d"></script>
 <script defer src="mobile/keycard.js?v=2026-12-10d"></script>
 <script defer src="mobile/nav.js?v=2026-12-15a"></script>
 </body>

@@ -6,7 +6,7 @@ html[data-ui="mobile"] .card{max-height:none;height:min(330px,46dvh);transition:
 html[data-ui="mobile"] .card.snap-half{height:58dvh}
 html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - 100px)} /* the tab row and search line stay visible above it */
 html[data-ui="mobile"] .card.dragging{transition:none}
-html[data-ui="mobile"] .card .kc-b,html[data-ui="mobile"] .card .kc-r,html[data-ui="mobile"] .card .kc-p{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} /* locked card: the part under the header scrolls */
+html[data-ui="mobile"] .card .kc-b,html[data-ui="mobile"] .card .kc-r,html[data-ui="mobile"] .card .kc-x{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} /* locked card: the part under the header scrolls */
 html[data-ui="mobile"] .card .kc-h{touch-action:none}
 .kc-grab{display:none}
 html[data-ui="mobile"] .kc-grab{display:none;align-items:center;justify-content:center;flex:none;width:100%;height:20px;margin:0;padding:0;border:0;background:var(--surface);cursor:grab;touch-action:none;border-radius:16px 16px 0 0}
@@ -68,15 +68,11 @@ html[data-ui="mobile"] .dd-done{border:1px solid var(--line-2);background:var(--
 html[data-ui="mobile"] .dd-done:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dd-top{display:none}
 
-/* 15 Dec: the Key Card header on phones. The flag stands above the Compare button (⇄) on the left, the name and the
-   driving side, calling code and language pills beside them, ✕ at the right. The header is not positioned and has no blur here,
-   so an open dropdown (the Language list) is placed against the card itself, covering it, as in the card's body */
-html[data-ui="mobile"] .card .kc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"flag id close" "cmp id close";column-gap:10px;row-gap:6px;align-items:start;position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
-html[data-ui="mobile"] .card .kc-h .kc-flag{grid-area:flag;width:40px;height:27px;margin-top:2px}
-html[data-ui="mobile"] .card .kc-h .kc-id{grid-area:id;min-width:0}
-html[data-ui="mobile"] .card .kc-h .sp{display:none}
-html[data-ui="mobile"] .card .kc-h .kc-cmp{grid-area:cmp;justify-self:center;width:40px;height:28px;padding:0}
-html[data-ui="mobile"] .card .kc-h [data-a="close"]{grid-area:close}
+/* 15 Dec: the Key Card header on phones: flag, name with the driving side, calling code and language pills, ✕ (Compare is a
+   tab now). The header is not positioned and has no blur here, so an open dropdown (the Language list) is placed against the
+   card itself, covering it, as in the card's body */
+html[data-ui="mobile"] .card .kc-h{align-items:flex-start;position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface);padding:8px 10px 6px}
+html[data-ui="mobile"] .card .kc-h .kc-flag{width:36px;height:24px;margin-top:2px}
 html[data-ui="mobile"] .card .kc-h .kc-lg .dd-p{top:6px}
 
 /* Plonk It on phones: the sub-tabs small, in one row that slides sideways; the photos in one row that slides sideways too,
@@ -92,7 +88,6 @@ html[data-ui="mobile"] .pk-g{display:flex;gap:8px;overflow-x:auto;overflow-y:hid
 html[data-ui="mobile"] .pk-g::-webkit-scrollbar{display:none}
 html[data-ui="mobile"] .pk-ph{flex:0 0 40%;scroll-snap-align:start}
 html[data-ui="mobile"] .card .kc-tabs{margin-top:6px}
-html[data-ui="mobile"] .card .kc-h{padding:8px 10px 6px}
 html[data-ui="mobile"] .pk-col{gap:4px}
 html[data-ui="mobile"] .pk-st{padding:5px 8px;gap:6px;font-size:.72rem;white-space:nowrap}
 html[data-ui="mobile"] .pk-st>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}

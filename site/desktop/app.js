@@ -1517,6 +1517,15 @@ function wirePk(el, c, ti, tp, have) { // a sub-tab redraws only the photo pane;
     draw(P);
   });
 }
+/* the Key Card's Compare tab (15 Dec, in place of the header button): the country's look-alikes, each opening the side-by-side
+   comparison, and any other country from a list */
+function cmpPane(c) {
+  const tw = twinsOf(c);
+  const pairs = tw.length ? `<div class="cx-k">Its look-alikes</div><div class="cx-l">${tw.map((x) => `<button type="button" class="cx-p" data-cmpw="${esc(x.o.n)}"><span class="fl">${x.o.flag}</span><span class="cx-n"><b>${esc(x.o.short)}</b><span>${esc(KIND_LABEL[x.k] || x.k)} · ${esc(x.t)}</span></span><span class="cx-go" aria-hidden="true">⇄</span></button>`).join('')}</div>` : '';
+  const groups = Object.keys(REGIONS).concat('Other').map((r) => { const cs = C.filter((o) => o !== c && regionOf(o) === r); return cs.length ? `<optgroup label="${esc(r)}">${cs.map((o) => `<option value="${esc(o.n)}">${esc(o.short)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  return `${pairs}<div class="cx-k">Or any other country</div><div class="cx-pick"><select id="kc-cmpsel" aria-label="Country to compare ${esc(c.short)} with"><option value="">Choose a country…</option>${groups}</select><button type="button" class="btn" id="kc-cmpgo" disabled>Compare</button></div>
+    <p class="cx-h">Side by side, the rows where the two differ are marked. Tip: Shift-click a country on the map to compare it with this one.</p>`;
+}
 function routePane(c) {
   const R = (window.ROUTES || {})[c.code];
   const e = esc;
@@ -1634,9 +1643,9 @@ function renderCard() {
   el.innerHTML = `<div class="kc-h"><div class="kc-flag" role="img" aria-label="Flag of ${esc(c.short)}">${c.flag}</div>
       <div class="kc-id"><div class="kc-l1"><span class="kc-name" title="${esc(c.short)}">${esc(c.short)}</span><span class="kc-dom">${esc(c.dom)}</span></div>
       <div class="kc-l2"><span class="pill" tabindex="0" data-ti="${ti(tp(dl))}">${carSvg(c.side === 'L')}${c.side === 'L' ? 'Left' : 'Right'}</span><span class="pill call" tabindex="0" data-ti="${ti(tp('Calling code', 'Phone numbers from abroad start with ' + c.call + '.'))}">☎ ${esc(c.call)}</span>${lang}</div></div><span class="sp"></span>
-      <button class="btn kc-cmp" data-a="cmp" title="Compare side by side (or Shift-click another country)"><span aria-hidden="true">⇄</span> Compare</button>
       <button class="ib" data-a="close" aria-label="Close Key Card" title="Close (Esc)">✕</button></div>
-    <div class="kc-tabs" role="tablist" aria-label="Key Card sections"><button class="kc-tab" role="tab" data-tab="clues" id="kct-c" aria-controls="kcp-c">Clues</button><button class="kc-tab" role="tab" data-tab="routes" id="kct-r" aria-controls="kcp-r">Routes</button></div>
+    <div class="kc-tabs" role="tablist" aria-label="Key Card sections"><button class="kc-tab" role="tab" data-tab="clues" id="kct-c" aria-controls="kcp-c">Clues</button><button class="kc-tab" role="tab" data-tab="routes" id="kct-r" aria-controls="kcp-r">Routes</button><button class="kc-tab" role="tab" data-tab="compare" id="kct-x" aria-controls="kcp-x">Compare</button></div>
+    <div class="kc-x" id="kcp-x" role="tabpanel" aria-labelledby="kct-x" hidden>${cmpPane(c)}</div>
     <div class="kc-r" id="kcp-r" role="tabpanel" aria-labelledby="kct-r" hidden>${routePane(c)}</div>
     <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c">${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : `<div class="g2 g1 kc-txt">${textTiles}</div>
       ${reads}`}
@@ -1671,13 +1680,17 @@ function renderCard() {
   const setTab = (t) => {
     CARD_TAB = t;
     el.querySelectorAll('.kc-tab').forEach((b) => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    el.querySelector('.kc-b').hidden = t !== 'clues'; el.querySelector('.kc-r').hidden = t !== 'routes'; hideTip();
+    el.querySelector('.kc-b').hidden = t !== 'clues'; el.querySelector('.kc-r').hidden = t !== 'routes'; el.querySelector('.kc-x').hidden = t !== 'compare'; hideTip();
   };
   el.querySelectorAll('.kc-tab').forEach((b) => {
     b.onclick = () => setTab(b.dataset.tab);
-    b.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); const ks = ['clues', 'routes'], t = ks[(ks.indexOf(CARD_TAB) + (ev.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; setTab(t); el.querySelector(`.kc-tab[data-tab="${t}"]`).focus(); } };
+    b.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); const ks = ['clues', 'routes', 'compare'], t = ks[(ks.indexOf(CARD_TAB) + (ev.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; setTab(t); el.querySelector(`.kc-tab[data-tab="${t}"]`).focus(); } };
   });
-  setTab(CARD_TAB === 'routes' ? 'routes' : 'clues'); // (the Photos tab is gone: its photos are the Clues tab's now)
+  setTab(CARD_TAB === 'compare' && el.dataset.for === c.n ? 'compare' : CARD_TAB === 'routes' ? 'routes' : 'clues'); // Compare stays open only for the same country; the Photos tab is gone (its photos are the Clues tab's)
+  el.dataset.for = c.n;
+  el.querySelectorAll('[data-cmpw]').forEach((b) => { b.onclick = () => { hideTip(); openCompare(c.n, b.dataset.cmpw); }; });
+  const cs = el.querySelector('#kc-cmpsel'), cg = el.querySelector('#kc-cmpgo');
+  if (cs && cg) { cs.onchange = () => { cg.disabled = !cs.value; }; cg.onclick = () => { if (cs.value) openCompare(c.n, cs.value); }; }
   el.querySelectorAll('[data-go]').forEach((b) => { b.onclick = (e) => { hideTip(); if (e.shiftKey) openCompare(S.sel, b.dataset.go); else select(b.dataset.go); }; });
   el.querySelectorAll('[data-q]').forEach((b) => {
     b.onclick = () => { hideTip(); if (searchShow) searchShow(b.dataset.q); };
