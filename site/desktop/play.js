@@ -205,13 +205,20 @@
     root.innerHTML = `<div class="pl-gl"><aside class="pl-list" aria-label="Games"></aside><div class="pl-stage"></div></div>`;
     const gl = root.querySelector('.pl-gl'), list = root.querySelector('.pl-list'), host = root.querySelector('.pl-stage');
     const WG = () => (window.BRAIN && window.BRAIN.GAMES) || [];
+    const shut = (k) => ((st().ui || {}).collapsed || []).includes(k);
     function paintList(active) {
+      const sect = (k, title, games) => { const o = !shut(k);
+        return `<section aria-labelledby="pl-${k}-h"><h3 class="pl-sh" id="pl-${k}-h"><button type="button" class="pl-tog" data-s="${k}" aria-expanded="${o}" aria-controls="pl-col-${k}"><span class="pl-chev" aria-hidden="true"></span>${title} <span class="muted">${games.length}</span>${games.some((g) => g.id === active) ? '<span class="pl-dot" aria-label="(the game you are playing is here)"></span>' : ''}</button></h3><div class="pl-col" id="pl-col-${k}"${o ? '' : ' hidden'}>${games.map(row).join('')}</div></section>`; };
       const row = (g) => `<button type="button" class="pl-gi${g.id === active ? ' on' : ''}" data-g="${g.id}"${g.id === active ? ' aria-current="true"' : ''}><span class="pl-gico" aria-hidden="true">${g.ico}</span><span class="pl-gt2"><b>${esc(g.name)}</b><span class="pl-grules">${esc(g.rules)}</span></span>${best(g.id) ? `<span class="pl-gbest">${g.id === 'daily' || g.id === 'dive' ? best(g.id) * 10 + ' m' : best(g.id)}</span>` : ''}</button>`;
       list.innerHTML = `<h2 class="pl-lh">Games</h2>
-        <section aria-labelledby="pl-meta-h"><h3 class="pl-sh" id="pl-meta-h">GeoGuessr metas <span class="muted">${GAMES.length}</span></h3><div class="pl-col">${GAMES.map(row).join('')}</div></section>
-        ${WG().length ? `<section aria-labelledby="pl-world-h"><h3 class="pl-sh" id="pl-world-h">World &amp; Brain <span class="muted">${WG().length}</span></h3><div class="pl-col">${WG().map(row).join('')}</div></section>` : ''}
+        ${sect('meta', 'GeoGuessr metas', GAMES)}${WG().length ? sect('world', 'World &amp; Brain', WG()) : ''}
         <p class="pl-cr">Meta formats inspired by geocore.fun; the dive format by Krillion. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net. World facts: Natural Earth (public domain), World Bank (CC BY 4.0), Wikidata (CC0), GeoNames (CC BY 4.0).</p>`;
       list.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => open(b.dataset.g); });
+      list.querySelectorAll('.pl-tog').forEach((b) => { b.onclick = () => { // collapse or open a category; remembered in this browser
+        const k = b.dataset.s, U = st().ui = st().ui || {}, c = new Set(U.collapsed || []);
+        if (c.has(k)) c.delete(k); else c.add(k); U.collapsed = [...c]; keep();
+        const open = !c.has(k); b.setAttribute('aria-expanded', String(open)); list.querySelector('#pl-col-' + k).hidden = !open;
+      }; });
     }
     function open(id) {
       stop(); if (world) { world.destroy(); world = null; }

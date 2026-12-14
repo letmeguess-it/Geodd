@@ -832,8 +832,16 @@ html[data-ui="mobile"] .pl-l{width:30px;height:34px}
 .pl-stage{overflow:auto;min-width:0}
 .pl-lh{font-family:var(--serif);font-size:1.4rem;margin:0 6px 10px}
 .pl-list section{margin-bottom:16px}
-.pl-list .pl-sh{font-family:inherit;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin:0 6px 6px}
+.pl-list .pl-sh{font-family:inherit;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin:0 2px 4px}
 .pl-col{display:flex;flex-direction:column;gap:4px}
+.pl-col[hidden]{display:none}
+.pl-tog{display:flex;align-items:center;gap:6px;width:100%;padding:6px 4px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}
+.pl-tog:hover{background:var(--surface)}
+.pl-tog:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.pl-chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 2px;transition:transform .15s}
+.pl-tog[aria-expanded="false"] .pl-chev{transform:rotate(-45deg);margin-bottom:0}
+.pl-dot{width:7px;height:7px;border-radius:50%;background:var(--s1);margin-left:auto}
+@media (prefers-reduced-motion: reduce){.pl-chev{transition:none}}
 .pl-gi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .pl-gi:hover{background:var(--surface);border-color:var(--line)}
 .pl-gi.on{background:var(--surface);border-color:var(--s1);box-shadow:inset 3px 0 0 var(--s1)}
@@ -976,7 +984,7 @@ html[data-ui="mobile"] .wb-vsx{align-self:center}
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14c"></script>
-<script defer src="desktop/play.js?v=2026-12-15i"></script><!-- Practice and Games: before app.js, which mounts them -->
+<script defer src="desktop/play.js?v=2026-12-15j"></script><!-- Practice and Games: before app.js, which mounts them -->
 <script defer src="desktop/brain.js?v=2026-12-14b"></script><!-- the World & Brain games; their data loads when one starts -->
 <script defer src="desktop/app.js?v=2026-12-15n"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
