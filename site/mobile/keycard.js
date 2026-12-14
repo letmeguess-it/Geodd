@@ -2,7 +2,7 @@
 // to peek / half / full). The header (flag, name, ✕) stays put; everything under it scrolls inside the card, so every clue
 // is reachable without enlarging it. Does nothing in the desktop layout.
 // - Swipe the header left or right: next or previous country (same as the arrow keys on a keyboard).
-// - The clue tiles form a row you swipe sideways (addSwipe below).
+// - The Plonk It sub-tabs and photos slide sideways (mobile.css); open dropdowns cover the card, with a Done row (below).
 // app.js renders the card into #card; this file adds the gestures and tells app.js with two events:
 // geo-card-snap (the card's height is known, so the map can re-frame) and geo-card-step (detail: +1 or -1).
 // The snap machinery (SNAPS, setSnap) is kept with only 'peek' used, so heights stay in one place.
@@ -33,32 +33,12 @@
     g.addEventListener('click', function () { if (mobile()) setSnap(SNAPS[(SNAPS.indexOf(snap) + 1) % 3]); });
     card.insertBefore(g, card.firstChild);
   }
-  // Clue tiles as one row you swipe sideways: plate and language, then a copy of each roadside drawing (poles, bollards,
-  // road lines) as a tile of its own, with dots below. The copies and dots are hidden outside the mobile layout (mobile.css),
-  // where the usual two-column grid and the Roadside clues panel show instead, so a turn to landscape needs no undoing.
-  function addSwipe() {
-    var g = card.querySelector('.kc-b .g2'); if (!g || g.classList.contains('kc-swipe')) return;
-    g.classList.add('kc-swipe'); g.closest('.kc-b').classList.add('kc-swiped');
-    card.querySelectorAll('.kc-b .rs .rs-th').forEach(function (th) {
-      var t = document.createElement('div'), k = th.querySelector('i'), art = th.querySelector('.fr');
-      t.className = 't kc-sw-x'; t.tabIndex = 0; if (th.dataset.ti != null) t.dataset.ti = th.dataset.ti;
-      t.innerHTML = '<div class="th"><span class="tk">' + (k ? k.textContent : '') + '</span></div><div class="art"></div>';
-      if (art) t.querySelector('.art').appendChild(art.cloneNode(true));
-      g.appendChild(t);
-    });
-    var n = g.children.length, dots = document.createElement('div');
-    dots.className = 'kc-dots'; dots.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < n; i++) dots.appendChild(document.createElement('span'));
-    g.after(dots);
-    var mark = function () { var w = g.firstElementChild ? g.firstElementChild.offsetWidth + 8 : 1, i = Math.round(g.scrollLeft / w); Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === i); }); };
-    g.addEventListener('scroll', function () { requestAnimationFrame(mark); }, {passive: true}); mark();
-  }
-  // Dropdowns in the card (the Language list, Visible text clues): in the locked card a list hanging under its button would be
+  // Dropdowns in the card (the Language list): in the locked card a list hanging under its button would be
   // cut off, so mobile.css shows the open list over the card's content, under the header; this adds a title row with Done.
   card.addEventListener('toggle', function (e) {
     var d = e.target; if (!mobile() || !d.matches || !d.matches('details.dd') || !d.open) return;
     var p = d.querySelector('.dd-p'); if (!p || p.querySelector('.dd-top')) return;
-    var lab = d.querySelector('.lg-n, .vt-t'), top = document.createElement('div');
+    var lab = d.querySelector('.lg-n'), top = document.createElement('div');
     top.className = 'dd-top';
     top.innerHTML = '<span></span><button type="button" class="dd-done">Done</button>';
     top.firstChild.textContent = d.classList.contains('lg') ? 'Languages' : (lab ? lab.textContent : '');
@@ -68,17 +48,16 @@
   // app.js replaces the card's content for each country: put the bar back; a card that closes opens at peek next time
   var wasOpen = card.classList.contains('open');
   new MutationObserver(function () {
-    addSwipe();
     var open = card.classList.contains('open');
     if (open && !wasOpen) setSnap('peek', true);
     if (open !== wasOpen) lift();
     wasOpen = open;
   }).observe(card, {childList: true, attributes: true, attributeFilter: ['class']});
-  setSnap('peek', true); addSwipe();
+  setSnap('peek', true);
 
   var d = null, eat = false;
   // the three heights, as in mobile/mobile.css (computed, not measured: toggling classes to measure would animate the sheet)
-  function heightOf(s) { var H = window.innerHeight, nav = document.querySelector('.mnav'), nh = nav ? nav.offsetHeight : 0; return s === 'peek' ? Math.min(286, H * 0.44) : s === 'half' ? H * 0.58 : nav && nh ? H - nh - 60 : H - 100; } // the bottom tab bar (nav.js) takes nh
+  function heightOf(s) { var H = window.innerHeight, nav = document.querySelector('.mnav'), nh = nav ? nav.offsetHeight : 0; return s === 'peek' ? Math.min(330, H * 0.46) : s === 'half' ? H * 0.58 : nav && nh ? H - nh - 60 : H - 100; } // the bottom tab bar (nav.js) takes nh
   card.addEventListener('pointerdown', function (e) {
     if (!mobile() || !card.classList.contains('open') || e.button > 0) return;
     if (!e.target.closest('.kc-h')) return; // locked: only the header takes gestures (sideways = next / previous); the rest scrolls

@@ -2,11 +2,11 @@
    The Key Card sheet snaps to three heights: peek (name, flag and the first row of clues; the map stays visible),
    half, and full. A grab bar on top cycles them; dragging the bar or the header moves the sheet; swiping the header
    sideways opens the next or previous country. See mobile/keycard.js. */
-html[data-ui="mobile"] .card{max-height:none;height:min(286px,44dvh);transition:transform .22s ease,opacity .18s ease,height .24s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"] .card{max-height:none;height:min(330px,46dvh); /* keycard.js heightOf("peek") must match */transition:transform .22s ease,opacity .18s ease,height .24s cubic-bezier(.2,.8,.2,1)}
 html[data-ui="mobile"] .card.snap-half{height:58dvh}
 html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - 100px)} /* the tab row and search line stay visible above it */
 html[data-ui="mobile"] .card.dragging{transition:none}
-html[data-ui="mobile"] .card .kc-b,html[data-ui="mobile"] .card .kc-r,html[data-ui="mobile"] .card .kc-p{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} /* locked card: the part under the header scrolls */
+html[data-ui="mobile"] .card .kc-b,html[data-ui="mobile"] .card .kc-r,html[data-ui="mobile"] .card .kc-x{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} /* locked card: the part under the header scrolls */
 html[data-ui="mobile"] .card .kc-h{touch-action:none}
 .kc-grab{display:none}
 html[data-ui="mobile"] .kc-grab{display:none;align-items:center;justify-content:center;flex:none;width:100%;height:20px;margin:0;padding:0;border:0;background:var(--surface);cursor:grab;touch-action:none;border-radius:16px 16px 0 0}
@@ -15,13 +15,13 @@ html[data-ui="mobile"] .kc-grab:focus-visible{outline:2px solid var(--focus);out
 @media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .card{transition:none}}
 
 /* the map's zoom buttons and hints ride just above the Key Card sheet (keycard.js sets --sheet-h); hidden at full height */
-html[data-ui="mobile"] .gctl{bottom:max(44px, calc(var(--sheet-h, 0px) + 12px));transition:bottom .24s cubic-bezier(.2,.8,.2,1)}
-html[data-ui="mobile"] .gmsg{bottom:max(88px, calc(var(--sheet-h, 0px) + 60px))}
+html[data-ui="mobile"] .gctl{bottom:max(12px, calc(var(--sheet-h, 0px) + 12px));transition:bottom .24s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"] .gmsg{bottom:max(100px, calc(var(--sheet-h, 0px) + 100px))} /* above the credits row */
 html[data-ui="mobile"].sheet-full .gctl,html[data-ui="mobile"].sheet-full .gmsg{visibility:hidden}
 /* the coloured icon tiles of the views (index.html), a little smaller in the mobile tab row */
 html[data-ui="mobile"] .tab svg{width:22px;height:22px;padding:3px;border-radius:7px}
 
-/* bottom tab bar (mobile/nav.js): Globe, Study, Practice, More; the top keeps only the search line and filter */
+/* bottom tab bar (mobile/nav.js): Globe, Study, Look-alikes, More; the top keeps only the search line */
 .mnav,.mnav-more{display:none}
 html[data-ui="mobile"]{--nav-h:calc(58px + env(safe-area-inset-bottom, 0px))}
 html[data-ui="mobile"] .app{height:calc(100dvh - var(--nav-h))}
@@ -40,24 +40,16 @@ html[data-ui="mobile"] .mm[aria-current="page"]{background:var(--surface-2);font
 html[data-ui="mobile"] .mm small{margin-left:auto;color:var(--muted);font-size:.75rem}
 html[data-ui="mobile"] .mm-note{margin:0 8px 6px 46px;font-size:.8rem;color:var(--text-2)}
 /* view colours, as on the side panel's tabs (index.html) */
-.mn[data-v="globe"],.mm[data-v="globe"]{--ic:#2a78d6}.mn[data-v="study"]{--ic:#d4860b}.mm[data-v="look-alikes"]{--ic:#d4537e}.mm[data-v="table"]{--ic:#0f8f75}.mn[data-v="practice"]{--ic:#e0533d}
-@media (prefers-color-scheme: dark){.mn[data-v="globe"]{--ic:#5aa2ff}.mn[data-v="study"]{--ic:#f2b33d}.mm[data-v="look-alikes"]{--ic:#f07aa5}.mm[data-v="table"]{--ic:#3cc7a6}.mn[data-v="practice"]{--ic:#ff7a63}}
+.mn[data-v="globe"],.mm[data-v="globe"]{--ic:#2a78d6}.mn[data-v="study"]{--ic:#d4860b}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#d4537e}.mn[data-v="practice"]{--ic:#e0533d}.mm[data-v="study"]{--ic:#d4860b}
+@media (prefers-color-scheme: dark){.mn[data-v="globe"]{--ic:#5aa2ff}.mn[data-v="study"]{--ic:#f2b33d}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#f07aa5}.mn[data-v="practice"]{--ic:#ff7a63}.mm[data-v="study"]{--ic:#f2b33d}}
 /* the Key Card sheet stands on the tab bar */
 html[data-ui="mobile"] .card{bottom:var(--nav-h)}
-html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - var(--nav-h) - 60px)} /* the search line stays visible above it */
+html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - var(--nav-h) - 60px)} /* the search line stays visible above it *//* Key Card clue tiles in one row you swipe sideways (keycard.js): plate, language, poles, bollards, road lines, with dots */
 
-/* Key Card clue tiles in one row you swipe sideways (keycard.js): plate, language, poles, bollards, road lines, with dots */
-html:not([data-ui="mobile"]) .kc-sw-x,.kc-dots{display:none}
-html[data-ui="mobile"] .kc-b .g2.kc-swipe{display:flex;flex:none;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:2px}
-html[data-ui="mobile"] .kc-b .g2.kc-swipe::-webkit-scrollbar{display:none}
-html[data-ui="mobile"] .kc-b .g2.kc-swipe>*{flex:0 0 calc(100% - 44px);scroll-snap-align:start;min-height:128px}
-html[data-ui="mobile"] .kc-sw-x{display:flex;flex-direction:column}
-html[data-ui="mobile"] .kc-sw-x .art{flex:1;display:flex;align-items:flex-end;justify-content:center}
-html[data-ui="mobile"] .kc-sw-x .fr{width:100%;max-width:170px;height:96px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:6px;background:linear-gradient(#dfe8ef 93%,#b7c2a5 93%)}
-html[data-ui="mobile"] .kc-b.kc-swiped .rs{display:none} /* its drawings are in the row now */
-html[data-ui="mobile"] .kc-dots{display:flex;justify-content:center;gap:6px;padding:6px 0 2px}
-html[data-ui="mobile"] .kc-dots span{width:6px;height:6px;border-radius:50%;background:var(--line-2);transition:width .2s,background .2s}
-html[data-ui="mobile"] .kc-dots span.on{width:16px;border-radius:3px;background:var(--s1)}
+
+
+ /* its drawings are in the row now */
+
 
 /* open dropdowns (Language, Visible text clues) cover the card's content under the header, instead of hanging off the bottom
    of the locked card (keycard.js adds the title row with Done); the panel is placed against the card, not the scrolling part */
@@ -67,3 +59,36 @@ html[data-ui="mobile"] .dd-top{position:sticky;top:0;z-index:1;display:flex;alig
 html[data-ui="mobile"] .dd-done{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:inherit;font-weight:600;font-size:.8rem;padding:4px 12px;border-radius:999px;cursor:pointer}
 html[data-ui="mobile"] .dd-done:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dd-top{display:none}
+
+/* 15 Dec: the Key Card header on phones: flag, name with the driving side, calling code and language pills, ✕ (Compare is a
+   tab now). The header is not positioned and has no blur here, so an open dropdown (the Language list) is placed against the
+   card itself, covering it, as in the card's body */
+html[data-ui="mobile"] .card .kc-h{align-items:flex-start;position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface);padding:8px 10px 6px}
+html[data-ui="mobile"] .card .kc-h .kc-flag{width:36px;height:24px;margin-top:2px}
+html[data-ui="mobile"] .card .kc-h .kc-lg .dd-p{top:6px}
+
+/* Plonk It on phones: the sub-tabs small, in one row that slides sideways; the photos in one row that slides sideways too,
+   so the card stays short; the state strip on one line */
+html[data-ui="mobile"] .pk-cs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:4px;padding-bottom:5px}
+html[data-ui="mobile"] .pk-cs::-webkit-scrollbar{display:none}
+html[data-ui="mobile"] .pk-c{height:24px;padding:0 7px;gap:4px;font-size:.58rem;letter-spacing:.07em;border-radius:8px}
+html[data-ui="mobile"] .pk-n{font-size:.56rem}
+html[data-ui="mobile"] .kc-pk{gap:6px;margin:6px 0 8px}
+html[data-ui="mobile"] .pk-hd b{font-size:.84rem}
+html[data-ui="mobile"] .pk-sum{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* one line: each photo's note has the details */
+html[data-ui="mobile"] .pk-g{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:2px}
+html[data-ui="mobile"] .pk-g::-webkit-scrollbar{display:none}
+html[data-ui="mobile"] .pk-ph{flex:0 0 40%;scroll-snap-align:start}
+html[data-ui="mobile"] .card .kc-tabs{margin-top:6px}
+html[data-ui="mobile"] .pk-col{gap:4px}
+html[data-ui="mobile"] .pk-st{padding:5px 8px;gap:6px;font-size:.72rem;white-space:nowrap}
+html[data-ui="mobile"] .pk-st>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-ui="mobile"] .pk-all{height:24px;padding:0 8px;font-size:.68rem}
+.pk-sts{display:none}
+html[data-ui="mobile"] .pk-stl{display:none}
+html[data-ui="mobile"] .pk-sts{display:inline}
+
+/* 15 Dec: the map's credits (ⓘ) at the right, one row above the zoom buttons, riding above the Key Card with them, so the
+   expanded credit line never covers the + and Back buttons nor the card */
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{bottom:calc(max(12px, calc(var(--sheet-h, 0px) + 12px)) + 40px);transition:bottom .24s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"].sheet-full .maplibregl-ctrl-bottom-right{visibility:hidden}

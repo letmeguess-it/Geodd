@@ -1,5 +1,6 @@
-// Mobile layout: a tab bar fixed to the bottom of the screen, within thumb reach. Globe, Study and Practice, then More:
-// Look-alikes, Table, GitHub, Sign in (coming soon) and About & help. The top keeps only the search line and the filter.
+// Mobile layout: a tab bar fixed to the bottom of the screen, within thumb reach. Globe, Look-alikes and Practice, then
+// More: Study, GitHub, Sign in (coming soon) and About & help (15 Dec: Table removed; Practice on Plonk It photos). The top keeps only the search line;
+// the driving-side filter is a button on the map, as on desktop.
 // The buttons press the views' own tabs (app.js), so links, history and progress work exactly as before; this file only
 // draws the bar, mirrors which view is open, and runs the More menu. Shown only by mobile/mobile.css.
 (function () {
@@ -9,7 +10,7 @@
   var iconOf = function (v) { var t = tabOf(v), s = t && t.querySelector('svg'); return s ? s.outerHTML : ''; };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
   var DOTS = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="1.6" fill="currentColor"/><circle cx="10" cy="10" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/></svg>';
-  var MAIN = [['globe', 'Globe'], ['study', 'Study'], ['practice', 'Practice']], MORE = [['look-alikes', 'Look-alikes'], ['table', 'Table']];
+  var MAIN = [['globe', 'Globe'], ['look-alikes', 'Look-alikes'], ['practice', 'Practice']], MORE = [['study', 'Study']];
 
   var nav = document.createElement('nav');
   nav.className = 'mnav'; nav.setAttribute('aria-label', 'Views');

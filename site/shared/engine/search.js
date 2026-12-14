@@ -96,10 +96,12 @@ let PL = null;
 const PFOLD = {'ł': 'l', 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ß': 'ss'};
 const pk = (s) => s.replace(/[łøæœđðþıß]/g, (c) => PFOLD[c]); // so that Lodz finds Łódź and Kobenhavn finds København
 const pn = (s) => pk(norm(s));
+// extra region names (names_extra.js, from Wikidata), keyed by ISO 3166-2 code so they survive rebuilds of regions.js
+const xreg = (r) => (r.i && window.NAMES_EXTRA && window.NAMES_EXTRA.regions && window.NAMES_EXTRA.regions[r.i]) || [];
 function attach(R, T) {
   const rI = new Map(), tI = new Map();
   const put2 = (m, k, i) => { let a = m.get(k); if (!a) m.set(k, (a = [])); if (a[a.length - 1] !== i) a.push(i); };
-  R.forEach((r, i) => [r.n, r.e, ...(r.a ? r.a.split('|') : [])].forEach((n) => { if (!n) return; const k = pn(n); if (k.length >= 2) put2(rI, k, i); }));
+  R.forEach((r, i) => [r.n, r.e, ...(r.a ? r.a.split('|') : []), ...xreg(r)].forEach((n) => { if (!n) return; const k = pn(n); if (k.length >= 2) put2(rI, k, i); }));
   for (let i = 0; i < T.n.length; i++) { // towns are stored biggest first, so every list below is already in population order
     put2(tI, pn(T.n[i]), i);
     const a = T.a[i]; if (a) a.split('|').forEach((n) => { const k = pn(n); if (k) put2(tI, k, i); });
@@ -112,7 +114,10 @@ function placeIndex(R, T, rI, tI) { // the sorted key lists are only needed for 
 }
 // the same index built in slices of a few milliseconds while the page is idle, so dragging the globe never waits for it
 function attachAsync(R, T) {
-  return new Promise((done) => {
+  // the extra region names (names_regions.js, from Wikidata) load first, so they are in the index from the start; never blocks for long:
+  // a failed load resolves too
+  const pre = window.NAMES_EXTRA && window.NAMES_EXTRA.loadRegions ? window.NAMES_EXTRA.loadRegions() : Promise.resolve();
+  return pre.then(() => new Promise((done) => {
     const rI = new Map(), tI = new Map();
     const put2 = (m, k, i) => { let a = m.get(k); if (!a) m.set(k, (a = [])); if (a[a.length - 1] !== i) a.push(i); };
     let ri = 0, ti = 0;
@@ -120,7 +125,7 @@ function attachAsync(R, T) {
     const step = () => {
       const end = performance.now() + 6;
       while (ri < R.length && performance.now() < end) for (let k = 0; k < 100 && ri < R.length; k++, ri++) {
-        const r = R[ri]; [r.n, r.e, ...(r.a ? r.a.split('|') : [])].forEach((n) => { if (!n) return; const q = pn(n); if (q.length >= 2) put2(rI, q, ri); });
+        const r = R[ri]; [r.n, r.e, ...(r.a ? r.a.split('|') : []), ...xreg(r)].forEach((n) => { if (!n) return; const q = pn(n); if (q.length >= 2) put2(rI, q, ri); });
       }
       while (ri >= R.length && ti < T.n.length && performance.now() < end) for (let k = 0; k < 400 && ti < T.n.length; k++, ti++) {
         put2(tI, pn(T.n[ti]), ti);
@@ -130,7 +135,7 @@ function attachAsync(R, T) {
       PL = placeIndex(R, T, rI, tI); done();
     };
     later(step);
-  });
+  }));
 }
 const cname = (c) => (NAMES[c] && NAMES[c][0]) || c;
 const regionName = (i) => (i >= 0 && PL ? PL.R[i].n : '');

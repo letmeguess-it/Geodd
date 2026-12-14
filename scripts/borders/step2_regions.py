@@ -119,17 +119,39 @@ for cc in sorted(units):
         if L.get('within'):
             par = [f for f in base_gb if f['name'] == L['within']]
             feats = [f for f in feats if par and par[0]['geom'].contains(f['geom'].representative_point())]
+        if L.get('at'):  # pick shapes by a point inside each, for files whose names are attached to the wrong shapes (NAM ADM2)
+            from shapely.geometry import Point, box
+            allf = feats
+            feats = [dict(f) for f in feats if any(f['geom'].contains(Point(x, y)) for x, y in L['at'])]
+            if L.get('clip'):  # a box the layer is cut to, where a picked shape straddles today's border
+                for f in feats: f['geom'] = f['geom'].intersection(box(*L['clip']))
+            if L.get('fill_ne'):  # strips of that Natural Earth unit no district covers go to the side they touch most
+                unit = unary_union([u['geom'] for u in U if u['name'] == L['fill_ne']])
+                mine = unary_union([f['geom'] for f in feats])
+                rest = unary_union([f['geom'] for f in allf if unit.contains(f['geom'].representative_point())]).difference(mine)
+                left = unit.difference(mine).difference(rest)
+                if L.get('clip'): left = left.intersection(box(*L['clip']))  # a strip past the cut never goes to this side
+                for piece in getattr(left, 'geoms', [left]):
+                    if piece.is_empty or piece.geom_type != 'Polygon': continue
+                    ring = piece.buffer(0.002)
+                    if ring.intersection(mine).area > ring.intersection(rest).area:
+                        feats.append({'name': 'gap', 'geom': piece})
         for f in feats:
             to = None
-            if L.get('all'):
+            if L.get('at'):
+                to = L['to']
+            elif L.get('all'):
                 r = match_row(rows, f['name'], alias=L.get('alias')); to = r['name'] if r else None
             elif f['name'] in L['names']:
                 to = L['to']
             if not to: continue
             g = f['geom'].intersection(frame)
             if taken is not None: g = g.difference(taken)
-            parts[to].append(g); how[to].add('ADM2 ' + f['name']); alts[to].add(f['name'])
+            parts[to].append(g); how[to].add('ADM2 ' + f['name'])
+            if not L.get('at'): alts[to].add(f['name'])
             taken = g if taken is None else unary_union([taken, g])
+    for L in layers:
+        if isinstance(L, dict) and L.get('alts'): alts[L['to']].update(L['alts'])
     unassigned, keep_out = [], []
     if len(rows) == 1 and rows[0]['name'].startswith('Whole'):
         rows[0] = dict(rows[0], name=NAME[cc], whole=True); rowby = {r['name']: r for r in rows}

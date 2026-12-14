@@ -1,0 +1,16 @@
+{
+ "source": "relief.png",
+ "sourceSize": [
+  5400,
+  2700
+ ],
+ "minzoom": 0,
+ "maxzoom": 2,
+ "tileSize": 256,
+ "format": "webp",
+ "quality": 75,
+ "gamma": 1.0,
+ "alphaQuality": 50,
+ "tiles": 21,
+ "bytes": 348870
+}

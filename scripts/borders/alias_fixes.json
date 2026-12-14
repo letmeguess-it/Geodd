@@ -1,0 +1,272 @@
+{
+ "_about": "Reviewed 2026-12-13 (Phase 2 follow-up). Each region carried names that belong to another region (named in 'of'), so a search for them led to the wrong place. alias_fixes.py drops exactly these aliases. Used by step3b_clean_names.py and scripts/names/fix_region_aliases.py.",
+ "AF-DAY": {
+  "of": [
+   "AF-URU"
+  ],
+  "drop": [
+   "Orozgân",
+   "Oruzgan",
+   "Urusgan",
+   "Uruzgan",
+   "Uruzgan Vilayeti",
+   "Urūzgān",
+   "Ορουζγκάν",
+   "Урузган",
+   "אורוזגאן",
+   "اروزگان",
+   "ولاية أروزكان",
+   "ولایت اروزگان",
+   "ओरूज़्गान प्रान्त",
+   "ওরুজগন প্রদেশ",
+   "ウルーズガーン州",
+   "乌鲁兹甘省",
+   "우루즈간"
+  ]
+ },
+ "AF-PAN": {
+  "of": [
+   "AF-PAR"
+  ],
+  "drop": [
+   "Charikar",
+   "Parvan",
+   "Parvan Vilayeti",
+   "Tỉnh Parwan",
+   "Παρβάν",
+   "Парван",
+   "פרוואן",
+   "صوبہ پروان",
+   "ولاية بروان",
+   "ولایت پروان",
+   "परवान प्रान्त",
+   "পারওয়ান প্রদেশ",
+   "パルヴァーン州",
+   "帕尔旺省",
+   "파르반"
+  ]
+ },
+ "BY-HM": {
+  "of": [
+   "BY-MI"
+  ],
+  "drop": [
+   "Minsk Oblast",
+   "Minskaya Voblasts'",
+   "Минская Область"
+  ]
+ },
+ "BY-MI": {
+  "of": [
+   "BY-HM"
+  ],
+  "drop": [
+   "Минск",
+   "מינסק",
+   "민스크"
+  ]
+ },
+ "EG-LX": {
+  "of": [
+   "EG-KN"
+  ],
+  "drop": [
+   "محافظة قنا"
+  ]
+ },
+ "HR-01": {
+  "of": [
+   "HR-21"
+  ],
+  "drop": [
+   "Zagabria",
+   "Zagreb",
+   "Zágráb",
+   "Ζάγκρεμπ",
+   "자그레브"
+  ]
+ },
+ "ID-PD": {
+  "of": [
+   "ID-PB"
+  ],
+  "drop": [
+   "Papua Barat"
+  ]
+ },
+ "KZ-10": {
+  "of": [
+   "KZ-63"
+  ],
+  "drop": [
+   "Восточно-Казахстанская область"
+  ]
+ },
+ "KZ-33": {
+  "of": [
+   "KZ-19"
+  ],
+  "drop": [
+   "Алматинская область"
+  ]
+ },
+ "KZ-62": {
+  "of": [
+   "KZ-35"
+  ],
+  "drop": [
+   "Карагандинская область"
+  ]
+ },
+ "LB-BH": {
+  "of": [
+   "LB-BI"
+  ],
+  "drop": [
+   "محافظة البقاع"
+  ]
+ },
+ "ME-22": {
+  "of": [
+   "ME-13"
+  ],
+  "drop": [
+   "Плав"
+  ]
+ },
+ "PA-NT": {
+  "of": [
+   "PA-NB"
+  ],
+  "drop": [
+   "comarca Ngäbe-Buglé"
+  ]
+ },
+ "PS-DEB": {
+  "of": [
+   "PS-GZA"
+  ],
+  "drop": [
+   "محافظة غزة"
+  ]
+ },
+ "QA-RA": {
+  "of": [
+   "QA-DA"
+  ],
+  "drop": [
+   "الدوحة"
+  ]
+ },
+ "QA-SH": {
+  "of": [
+   "QA-RA"
+  ],
+  "drop": [
+   "بلدية الريان"
+  ]
+ },
+ "RU-ALT": {
+  "of": [
+   "RU-AL"
+  ],
+  "drop": [
+   "Altai",
+   "Altaj",
+   "Altaj köztársaság",
+   "Altajrepubliken",
+   "Altay Cumhuriyeti",
+   "Altái",
+   "Cộng hòa Altai",
+   "Repubblica dell'Altaj",
+   "Republik Altai",
+   "Republika Ałtaju",
+   "république de l'Altaï",
+   "Δημοκρατία των Αλτάι",
+   "Республика Алтай",
+   "Республіка Алтай",
+   "אלטאי",
+   "التائی جمہوریہ",
+   "جمهورية ألطاي",
+   "جمهوری آلتایی",
+   "अल्ताई गणराज्य",
+   "আলতাই প্রজাতন্ত্র",
+   "アルタイ共和国",
+   "阿尔泰共和国",
+   "알타이 공화국"
+  ]
+ },
+ "RU-ARK": {
+  "of": [
+   "RU-VLG"
+  ],
+  "drop": [
+   "Vologodskaya Oblast",
+   "Вологодская область"
+  ]
+ },
+ "RU-MOW": {
+  "of": [
+   "RU-MOS"
+  ],
+  "drop": [
+   "Moskovskaya",
+   "Московская область"
+  ]
+ },
+ "SM-02": {
+  "of": [
+   "SM-07"
+  ],
+  "drop": [
+   "San Marino"
+  ]
+ },
+ "TH-10": {
+  "of": [
+   "TH-50"
+  ],
+  "drop": [
+   "จังหวัดเชียงใหม่"
+  ]
+ },
+ "TH-36": {
+  "of": [
+   "TH-18"
+  ],
+  "drop": [
+   "จังหวัดชัยนาท"
+  ]
+ },
+ "TH-38": {
+  "of": [
+   "TH-43"
+  ],
+  "drop": [
+   "จังหวัดหนองคาย"
+  ]
+ },
+ "UA-32": {
+  "of": [
+   "UA-30"
+  ],
+  "drop": [
+   "Kiev",
+   "Kiew",
+   "Kijev",
+   "Kijów",
+   "Κίεβο",
+   "Киев",
+   "Київ",
+   "קייב",
+   "كييف",
+   "کیف",
+   "کییف",
+   "कीव",
+   "কিয়েভ",
+   "キエフ",
+   "基辅",
+   "키예프"
+  ]
+ }
+}

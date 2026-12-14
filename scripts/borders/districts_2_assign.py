@@ -65,7 +65,16 @@ for f in fc['features']:
 os.makedirs(os.path.join(WORK, 'pieces'), exist_ok=True)
 RP = os.path.join(WORK, 'report_assign.json')
 report = json.load(open(RP)) if sys.argv[1:] and os.path.exists(RP) else {}  # a partial run updates the full report
+# Countries whose geoBoundaries ADM2 file can't be used. Namibia (NAM ADM2, 2007 constituencies): the names sit on the wrong shapes
+# ("Otjiwarongo" lies in Oshikoto, "Luderitz" is given to seven shapes, two of them in Kavango), so every label would teach a wrong place.
+# Checked 2026-12-13: of 109 shapes, 1 holds a town of its own name. No districts until a correct source is found.
+BROKEN = {'NA': 'geoBoundaries NAM ADM2 names are attached to the wrong shapes'}
 for cc in sys.argv[1:] or sorted(regions):
+    if cc in BROKEN:
+        report[cc] = {'adm2': False, 'skipped': BROKEN[cc]}
+        stale = os.path.join(WORK, 'pieces', cc + '.geojson')
+        if os.path.exists(stale): os.remove(stale)
+        continue
     a3 = ISO3.get(cc); src = os.path.join(WORK, 'gb', f'{a3}.geojson') if a3 else ''
     if a3 and os.path.exists(os.path.join(WORK, 'gb', f'{a3}_ADM3.geojson')): src = os.path.join(WORK, 'gb', f'{a3}_ADM3.geojson')  # ADM2 = the sheet's regions
     regs = regions[cc]

@@ -75,7 +75,13 @@ R = {
     'TN': {'src': gb('TUN')},
     'IS': {'assign': {'Reykjavík': 'Capital Region (Höfuðborgarsvæði)'}},
     'UK': {'by': 'geonunit'},
-    'NA': {'assign': {'Kavango': 'Kavango East', 'Caprivi': 'Zambezi'}, 'layers': [{'adm2': gb('NAM', 'ADM2'), 'names': ['Kahenge', 'Kapako', 'Mpungu'], 'to': 'Kavango West'}]},
+    # Namibia: geoBoundaries' NAM ADM2 (2007 constituencies, public domain) has its names on the wrong shapes (its "Otjiwarongo" lies in
+    # Oshikoto, its "Kahenge" in Otjozondjupa), so Kavango West is picked by a point inside each of the four western 2007 Kavango
+    # constituencies (Mpungu, Kahenge, Kapako, Rundu Rural West). Checked 2026-12-13 against the region OpenStreetMap puts 7 test points in
+    # (only those yes/no answers are used; no OpenStreetMap geometry).
+    'NA': {'assign': {'Kavango': 'Kavango East', 'Caprivi': 'Zambezi'}, 'layers': [{'adm2': gb('NAM', 'ADM2'), 'to': 'Kavango West',
+           'at': [(18.26, -18.05), (18.86, -18.29), (19.44, -18.56), (19.75, -18.3)], 'clip': (17.9, -19.4, 19.76, -17.3), 'fill_ne': 'Kavango',
+           'alts': ['Kahenge', 'Kapako', 'Mpungu', 'Nkurenkuru']}]},  # Rundu Rural West straddles the 2013 border: cut at 19.76 E (Rundu itself is in Kavango East)
     'RU': {'enclave': True, 'assign': {'Moskovskaya': 'Moscow Oblast', 'Moskva': 'Moscow (city)'}},
     'UA': {'assign': {'Kiev': 'Kyiv Oblast', 'Kiev City': 'Kyiv (city)'}}, 'AE': {'enclave': True},
     'AU': {'assign': {'Lord Howe Island': 'New South Wales', 'Macquarie Island': 'Tasmania'}},
