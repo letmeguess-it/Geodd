@@ -68,7 +68,7 @@ def main(src, out_dir):
 
 def write_index(out):
     """index.js from the per-country files: code -> [guide slug, number of tips, {clue: number of tips}].
-    The clue counts (15 Dec) let Practice and the games pick fair questions without loading every country's file."""
+    The clue counts (15 Dec) let Practice pick fair questions without loading every country's file."""
     out = pathlib.Path(out); index = {}
     for f in sorted(out.glob('*.js')):
         if f.name == 'index.js': continue
