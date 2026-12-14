@@ -98,7 +98,6 @@
     : {type: 'raster', tiles: [IMG_BASE + 'day/{z}/{x}/{y}.webp?v=' + SAT_V], tileSize: 256, minzoom: 0, maxzoom: window.TIER.get() === 'high' ? 4 : 3, attribution: dayAttr()});
   // above the land and sea colours and the terrain tint, below our greyed countries, roads, borders and every name; it fades out
   // between zoom 5.5 and 7.5, where the street map takes over (the imagery is about 10 km a pixel at zoom 4)
-  window.SAT_TILES = () => ({url: IMG_BASE + 'day/{z}/{x}/{y}.webp?v=' + SAT_V, maxzoom: window.TIER.get() === 'high' ? 4 : 3, attribution: dayAttr()}); // the same day imagery, for the Pin Point game (brain.js)
   const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', paint: {'raster-fade-duration': 100, 'raster-resampling': 'linear'}}; // the base: right above the background, under the hill shading, water, roads and names
   const satNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('bluemarble'); };
   // relief at globe zoom (Phase 1): hill shading on land and a depth tint at sea from NOAA ETOPO1 (scripts/imagery/build_relief.py),

@@ -189,7 +189,7 @@ const swHTML = (cat) => `<span class="sw ${cat ? `h${cat.hue} p${cat.pat}` : 'nd
 
 /* ---------- state ---------- */
 const S = {view: 'globe', sel: null, hover: null, drive: null, tsort: {col: 0, dir: 1}, q: '', hl: null, hw: null, hlq: '', why: null, hp: null, cmp: null, landing: false}; // cmp: two country names side by side; landing: the start screen is showing // hp: the regions and towns a search points to // hl: countries a search points to, hw: weaker matches
-const VIEWS = [['globe', 'Globe'], ['study', 'Study'], ['look-alikes', 'Look-alikes'], ['practice', 'Practice'], ['games', 'Games']]; // 15 Dec: Table removed; Practice and Games (desktop/play.js) use Plonk It photos
+const VIEWS = [['globe', 'Globe'], ['study', 'Study'], ['look-alikes', 'Look-alikes'], ['practice', 'Practice']]; // 15 Dec: Table removed; Practice (desktop/play.js) uses Plonk It photos
 const sideOf = (c) => (c.side === 'L' ? 'L' : 'R');
 const matches = (c) => !S.drive || sideOf(c) === S.drive;
 const level = (c) => (!matches(c) ? 0 : !S.hl ? 2 : S.hl.has(c.n) ? 2 : (S.hw && S.hw.has(c.n)) ? 1 : 0); // 2 full, 1 half, 0 dimmed
@@ -209,11 +209,11 @@ const TAB_ICON = { // small line icons for the sidebar
   study: ic('<path d="M3 5.5 10 3l7 2.5-7 2.5z"/><path d="M6 7v4.5c0 1.3 1.8 2.5 4 2.5s4-1.2 4-2.5V7"/><path d="M17 5.5v5"/>'),
   'look-alikes': ic('<circle cx="6.5" cy="10" r="3.5"/><circle cx="13.5" cy="10" r="3.5"/>'),
   practice: ic('<path d="M10 3v2M10 15v2M3 10h2M15 10h2"/><circle cx="10" cy="10" r="4.5"/><circle cx="10" cy="10" r="1.3"/>'),
-  games: ic('<rect x="2.5" y="6" width="15" height="9" rx="4.5"/><path d="M6.5 9v3M5 10.5h3"/><circle cx="12.5" cy="9.6" r=".6"/><circle cx="14.4" cy="11.4" r=".6"/>')};
+};
 function buildChrome() {
   const nR = C.filter((c) => sideOf(c) === 'R').length, nL = C.length - nR;
   $('#tabs').innerHTML = VIEWS.map(([id, l]) => `<button class="tab" role="tab" data-v="${id}" aria-selected="false" title="${esc(l)}">${TAB_ICON[id] || ''}<span>${l}</span></button>`
-    + (id === 'games' ? `<a class="tab tab-link" href="${REPO_URL}" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="GitHub (opens in a new tab)">${TAB_ICON.code}<span>GitHub</span><span class="ext" aria-hidden="true">↗</span></a>` : '')).join('');
+    + (id === 'practice' ? `<a class="tab tab-link" href="${REPO_URL}" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="GitHub (opens in a new tab)">${TAB_ICON.code}<span>GitHub</span><span class="ext" aria-hidden="true">↗</span></a>` : '')).join('');
   const on3d = (() => { try { return localStorage.getItem('geo.3d.v1') === '1'; } catch (e) { return false; } })();
   $('#t3d').innerHTML = `${ic('<path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2"/>')}<span>3D view</span><span class="sw" aria-hidden="true"></span>`;
   $('#t3d').setAttribute('aria-pressed', String(on3d));
@@ -224,7 +224,7 @@ function buildChrome() {
     <p>The map is NASA satellite imagery (Blue Marble), with mountains shaded from elevation data; up close, roads and names come in over it. The Map layers button, bottom left, switches Terrain, 3D, Day and night, Rivers and Biomes, each with its own switch. Hover a country to see whether it is on the sheet; the filter button at the top left of the map greys out the countries that drive on the other side. Click anywhere on land: a pin drops there, the map zooms to the state or province under it, and the Key Card opens for that country with its clues narrowed to that state (its language, and the Plonk It notes that name it or the whole country). Hover a district to see its calling code where known (≈ marks the code of a nearby town). Type something you read (a street word, letter, route, region, town, phone area code or .domain) in the search line and the countries it could be light up on the globe. A region gets its outline and a town gets a dot. Press / to jump to the search line.</p>
     <p><b>Compare</b> puts two countries side by side and marks the rows where they differ: press ⇄ on a Key Card or Compare on a look-alike pair, or Shift-click a second country. Every view, country and comparison has its own link, so you can share it, and the browser's Back button steps back through them. The title brings you back to the start screen.</p>
     <p><b>Study</b> is a learning path in ten steps, from driving side and scripts to poles, bollards and look-alike pairs; each step names countries to open. <b>Look-alikes</b> lists the confusable pairs for every continent.</p>
-    <p><b>Practice</b> shows one Plonk It photo and four countries (keys 1 to 4, Enter for the next). Wrong choices are look-alikes and neighbours; cards you miss come back sooner. Pick the clues and the continent at the top. <b>Games</b> has thirteen guessing games (Photo Roulette, Plate Rush, Survival Run, Script Sleuth, Roadside Gauntlet, Twin Trouble, Clue Ladder, Photo Hangman, Scrambled, Dial &amp; Domain, State Hunter, Welcome Words, Left or Right?), formats inspired by geocore.fun. In both, a wrong answer shows the right country's photo, the photo of the country you picked and the comparison of the two, without leaving the game. Progress stays in this browser.</p>
+    <p><b>Practice</b> shows one Plonk It photo and four countries (keys 1 to 4, Enter for the next). Wrong choices are look-alikes and neighbours; cards you miss come back sooner. Pick the clues and the continent at the top. A wrong answer shows the right country's photo, the photo of the country you picked and the comparison of the two, without leaving Practice. Progress stays in this browser.</p>
     <p><b>3D view</b> in the Map layers button tilts the map as you zoom in and raises mountains and buildings.</p>
     <p>Data: your Geoguessr learning sheet (${C.length} countries, snapshot ${esc(D.snapshot)}) and the Beginner, Amateur and Pro cheatsheets. Script and plate groupings are derived from those sheets. Borders: Natural Earth (public domain). Regions and districts: Natural Earth (public domain) and geoBoundaries (Runfola et al. 2020), each country's outlines under their own source licence (CC BY, ODbL, CC BY-SA, national open licences; <a href="${REPO_URL}/blob/main/data/csv/Boundary%20Licences.csv" target="_blank" rel="noopener">list by country</a>), brought up to the current provinces and matched to the sheet's region list. District calling codes: libphonenumber (Apache 2.0). Terrain: Terrain Tiles by Mapzen on AWS Open Data: United States 3DEP and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; and national data from Australia, Austria, Canada, the EU, Mexico, New Zealand, Norway and the UK (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">full credits</a>). Towns: GeoNames (CC BY 4.0). Extra country names in their official languages: Unicode CLDR (Unicode License v3); extra region names: Wikidata (CC0). Region capitals checked against Wikidata (CC0) and <a href="https://simplemaps.com/data/world-cities" target="_blank" rel="noopener noreferrer">SimpleMaps World Cities</a> (CC BY 4.0). Map: © OpenStreetMap contributors, tiles from OpenFreeMap (OpenMapTiles), drawn with MapLibre GL (BSD); place search beyond our town list by Photon (komoot) on OpenStreetMap data; satellite imagery: NASA Blue Marble and Black Marble (public domain). Flags: country-flag-icons (MIT). Photos and notes of the clues: Plonk It contributors (CC BY-NC-SA 4.0), shown from plonkit.net.</p>
     <p id="layer-credits"${window.CREDITS && CREDITS.aboutHTML() ? '' : ' hidden'}>${window.CREDITS ? CREDITS.aboutHTML() : ''}</p>
@@ -397,7 +397,7 @@ function mountView() {
   host.classList.toggle('fill', S.view === 'globe'); host.scrollTop = 0;
   $('#stage').classList.toggle('on-globe', S.view === 'globe');
   setTimeout(showActiveTab, 0);
-  VIEW = ({globe: mountGlobe, study: mountStudy, 'look-alikes': mountTwins, practice: window.mountPractice, games: window.mountGames}[S.view])(host);
+  VIEW = ({globe: mountGlobe, study: mountStudy, 'look-alikes': mountTwins, practice: window.mountPractice}[S.view])(host);
   if (S.view === 'globe') wirePctEdit();
   renderCard();
   syncChrome();
@@ -446,7 +446,7 @@ function applyURL() { // put the page in the state the address bar describes (fi
     S.landing = u.landing && !u.sel && !u.cmp && !u.q;
     if (S.landing && VIEW && VIEW.home) VIEW.home();
     refresh();
-    if (/^#table(?=$|[/?])/.test(location.hash)) history.replaceState(history.state, '', stateHash() || '#globe'); // the Table view was removed on 15 Dec: the address bar shows where the link landed
+    if (/^#(table|games)(?=$|[/?])/.test(location.hash)) history.replaceState(history.state, '', stateHash() || '#globe'); // the Table view was removed on 15 Dec, the Games tab parked on 14 Dec: the address bar shows where the link landed
   } finally { urlMute--; }
 }
 try { localStorage.removeItem('geo.practice.v1'); } catch (e) { /* storage off */ } // the old drawings quiz's record; the new Practice keeps geo.play.v1
@@ -1789,7 +1789,7 @@ function openCompare(a, b) {
   const x = $('#cmp-x'); if (x) x.focus({preventScroll: true});
 }
 function closeCompare() { if (!S.cmp) return; S.cmp = null; hideTip(); syncURL(true); renderCompare(); }
-function cmpRows(a, b) { // the comparison's rows for two countries (the Compare view, and a wrong answer in Practice and the games)
+function cmpRows(a, b) { // the comparison's rows for two countries (the Compare view, and a wrong answer in Practice)
   let nDiff = 0, nRows = 0;
   const rows = CMP_ROWS.map((r) => {
     const cell = (c) => {
@@ -1873,9 +1873,9 @@ function paintLanding() {
         <button class="btn pri" data-l="study">${nDone ? 'Continue' : 'Start the path'}</button>
       </section>
       <section class="door">
-        <span class="door-n">3</span><h3>Practise and play</h3>
-        <p>Real Plonk It photos: practise with four choices, or play one of thirteen guessing games. A miss shows the comparison right there.</p>
-        <button class="btn pri" data-l="games">Play a game</button>
+        <span class="door-n">3</span><h3>Practise with real photos</h3>
+        <p>One Plonk It photo, four countries. Cards you miss come back sooner, and a miss shows the comparison right there.</p>
+        <button class="btn pri" data-l="practice">Start practising</button>
       </section>
     </div>
     <div class="land-more">
@@ -1892,7 +1892,7 @@ $('#land').addEventListener('click', (e) => {
   if (t.dataset.try) { if (searchSet) searchSet(t.dataset.try); return; }
   const a = t.dataset.l;
   if (a === 'search') { leaveLanding(true); $('#sq').focus(); }
-  else if (a === 'study' || a === 'look-alikes' || a === 'games' || a === 'practice') setView(a);
+  else if (a === 'study' || a === 'look-alikes' || a === 'practice') setView(a);
   else if (a === 'globe' || a === 'close') leaveLanding(true);
   else if (a === 'random') { const pool = C.filter((c) => !S.drive || sideOf(c) === S.drive); select(pool[Math.floor(Math.random() * pool.length)].n); }
   else if (a === 'pair') { const t2 = TW[Math.floor(Math.random() * TW.length)]; openCompare(t2.a.n, t2.b.n); }
@@ -1988,7 +1988,7 @@ document.addEventListener('keydown', (e) => {
     const i = C.indexOf(BY.get(S.sel)); select(C[(i + (e.key === 'ArrowRight' ? 1 : -1) + C.length) % C.length].n);
   }
 });
-// what Practice and Games (desktop/play.js) use from this file; set before the first view is mounted
+// what Practice (desktop/play.js) uses from this file; set before the first view is mounted
 window.APP = {C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows};
 applyURL();
 window.__app = {S, C, select, setView, GEO, pickRegion: (id) => { if (searchRegion) searchRegion(id); }, refresh, get view() { return VIEW; }}; // handy for debugging (view.stat: recent globe frame times)

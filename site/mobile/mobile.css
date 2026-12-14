@@ -40,8 +40,8 @@ html[data-ui="mobile"] .mm[aria-current="page"]{background:var(--surface-2);font
 html[data-ui="mobile"] .mm small{margin-left:auto;color:var(--muted);font-size:.75rem}
 html[data-ui="mobile"] .mm-note{margin:0 8px 6px 46px;font-size:.8rem;color:var(--text-2)}
 /* view colours, as on the side panel's tabs (index.html) */
-.mn[data-v="globe"],.mm[data-v="globe"]{--ic:#2a78d6}.mn[data-v="study"]{--ic:#d4860b}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#d4537e}.mn[data-v="practice"]{--ic:#e0533d}.mn[data-v="games"]{--ic:#7c4dd6}.mm[data-v="study"]{--ic:#d4860b}
-@media (prefers-color-scheme: dark){.mn[data-v="globe"]{--ic:#5aa2ff}.mn[data-v="study"]{--ic:#f2b33d}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#f07aa5}.mn[data-v="practice"]{--ic:#ff7a63}.mn[data-v="games"]{--ic:#b08cff}.mm[data-v="study"]{--ic:#f2b33d}}
+.mn[data-v="globe"],.mm[data-v="globe"]{--ic:#2a78d6}.mn[data-v="study"]{--ic:#d4860b}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#d4537e}.mn[data-v="practice"]{--ic:#e0533d}.mm[data-v="study"]{--ic:#d4860b}
+@media (prefers-color-scheme: dark){.mn[data-v="globe"]{--ic:#5aa2ff}.mn[data-v="study"]{--ic:#f2b33d}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#f07aa5}.mn[data-v="practice"]{--ic:#ff7a63}.mm[data-v="study"]{--ic:#f2b33d}}
 /* the Key Card sheet stands on the tab bar */
 html[data-ui="mobile"] .card{bottom:var(--nav-h)}
 html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - var(--nav-h) - 60px)} /* the search line stays visible above it *//* Key Card clue tiles in one row you swipe sideways (keycard.js): plate, language, poles, bollards, road lines, with dots */
