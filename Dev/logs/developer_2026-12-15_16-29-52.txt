@@ -1,0 +1,13 @@
+Developer: developer
+Task: source-backups
+Time: 2026-12-15T16:29:52+00:00
+Status: tests-passed
+
+Summary:
+Layer 1: scripts/backup/sources.json (7 sources with licence, credit, users; reasons for what is not backed up), backup_sources.py (download, per-file geoBoundaries licence filter, MANIFEST/SHA256SUMS/SKIPPED, pack under 1.9 GB), README.md (make and restore), and by-hand workflow backup-sources.yml that attaches the pack to a GitHub Release. Tried here: Natural Earth, libphonenumber and Blue Marble downloaded and packed (99 files, 85 MB); geoBoundaries, NASA and NOAA hosts are blocked in this sandbox, so they run first on GitHub.
+
+Files in the task (4):
+  .github/workflows/backup-sources.yml
+  scripts/backup/README.md
+  scripts/backup/backup_sources.py
+  scripts/backup/sources.json

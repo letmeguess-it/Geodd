@@ -1,0 +1,36 @@
+name: Back up source data
+# Disaster plan 6: downloads every raw dataset our build scripts use (scripts/backup/sources.json) and attaches them, with
+# MANIFEST.json, SHA256SUMS and SKIPPED.txt, to a new GitHub Release named sources-<date>. Runs only by hand:
+# Actions tab > "Back up source data" > Run workflow. It never touches the site or GitHub Pages.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write   # to create the release; nothing else
+concurrency:
+  group: backup-sources
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download every source
+        run: python3 scripts/backup/backup_sources.py "$RUNNER_TEMP/sources" --pack
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="sources-$(date -u +%Y-%m-%d-%H%M)"
+          cd "$RUNNER_TEMP/sources/packed"
+          {
+            echo "Backup of every raw dataset the build scripts download, made $(date -u +%Y-%m-%dT%H:%MZ) from $GITHUB_SHA."
+            echo
+            echo "Each file keeps its own licence and credit, listed per file in MANIFEST.json. Files left out (and why) are in SKIPPED.txt."
+            echo "How to restore: scripts/backup/README.md."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Source data backup $tag" --notes-file "$RUNNER_TEMP/notes.md" --latest=false ./*

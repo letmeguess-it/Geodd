@@ -1,0 +1,12 @@
+Developer: developer
+Task: mirror-host
+Time: 2026-12-15T16:30:59+00:00
+Status: in-development
+
+Summary:
+wrangler.jsonc (Cloudflare Workers static assets publishing ./site, no build), canonical link to the GitHub Pages address in site/index.html, docs/MIRROR.md setup guide for the owner. Research: Cloudflare static asset requests are free and unlimited (20,000 files, 25 MiB each); Netlify free is a 300-credit hard limit (about 15 GB a month), so Cloudflare was chosen.
+
+Files in the task (3):
+  docs/MIRROR.md
+  site/index.html
+  wrangler.jsonc
