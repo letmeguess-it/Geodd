@@ -1,0 +1,53 @@
+name: Tester (Dev & Testing layer)
+# The automatic Tester. When a developer pushes a task to the Dev & Testing branch, this picks up every
+# task in Dev/tasks/ whose STATUS is ready-for-test, runs Test/run_tests.py on it, and commits the results
+# back to the same branch: Test/logs/<test name>_<date & time>.txt for each failure, Test/reports/ for each
+# run, and the task's new STATUS (tests-passed or tests-failed).
+# This file exists only on the Dev & Testing branch. It never deploys anything; main's pages.yml does that.
+on:
+  push:
+    branches: [dev-test, 'claude/**']
+    paths: ['Dev/tasks/**', 'Test/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dev-tests-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch main (the baseline every task is tested against)
+        run: git fetch origin main:refs/remotes/origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the headless browser for the page smoke test
+        run: |
+          npm install -g playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run the Tester on every ready-for-test task
+        id: tests
+        run: python3 -I Test/run_tests.py
+        continue-on-error: true
+      - name: Commit logs, reports and task statuses back to this branch
+        run: |
+          git config user.name "dev-tester[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Test/logs Test/reports Dev/tasks
+          if git diff --cached --quiet; then echo "nothing to record"; exit 0; fi
+          git commit -m "Tester: results for ready-for-test tasks [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Fail the run if any test failed
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "Some tests failed: see the newest files in Test/logs/ on this branch."
+          exit 1

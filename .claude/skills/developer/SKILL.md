@@ -1,0 +1,32 @@
+---
+name: developer
+description: Build a new or parked World Meta Explorer idea on the Dev & Testing branch, inside Dev/tasks/, bottom to top (data, then middle, then frontend), log the work, and hand it to the Tester. Use for any new feature, data change or fix before it goes near main.
+---
+
+# Developer (Dev & Testing layer)
+
+Read `Dev/README.md` first. You are on the Dev & Testing branch, never on `main`.
+
+1. **Start the task.** `python3 -I Dev/devtool.py new <task-id> "<the idea in one line>"`. Use a short kebab-case id
+   (`japan-plate-fix`). Fill in `TASK.md`: the expected result the owner should see, and which layers it touches.
+2. **Work bottom to top.** Finish and tick each layer in `TASK.md` before the next:
+   1. data / backend: `data/csv/*.csv`, `scripts/meta/meta_extra.json`, generator scripts;
+   2. middle: rebuild generated payloads from layer 1 (never hand-edit them), engine code;
+   3. frontend: `site/index.html`, `site/desktop`, `site/mobile`.
+3. **Touch only files inside the task.** Bring each file in with
+   `python3 -I Dev/devtool.py checkout <task-id> <repo path>` and edit `Dev/tasks/<task-id>/files/<repo path>`.
+   To run a generator, check out the script and its inputs too and run the copy, so it reads and writes inside the
+   task (for example `python3 -I Dev/tasks/<id>/files/scripts/meta/build_data.py`).
+   Do not edit the real `site/`, `data/` or `scripts/` on this branch.
+4. **Follow the project rules** (CLAUDE.md / project instructions): smallest change, no new frameworks or build
+   steps, escape data put into HTML, keep keyboard, ARIA, mobile, dark mode and offline behaviour, give every
+   changed site file a new `?v=` stamp in `index.html` (check out `site/index.html` too), and never rebuild the
+   geo release set unless the task is about it.
+5. **Log each finished step.** `python3 -I Dev/devtool.py log <task-id> developer "<what was done and why>"`.
+   One log per completed step (per layer is a good size).
+6. **Hand over.** `python3 -I Dev/devtool.py ready <task-id>`, then run the Tester skill (or
+   `python3 -I Test/run_tests.py <task-id>`). Commit and push the branch; the Tester workflow also runs on push.
+7. **If tests fail,** read the newest `Test/logs/<test>_<time>.txt`, fix the copies, log the fix, mark ready again.
+   Repeat until the report says all passed. Never weaken or delete a shared test to make a task pass.
+8. **Report to the owner** what the task does, how to see it, and the passing report. Do not approve, promote or
+   open a pull request until the owner confirms the result.

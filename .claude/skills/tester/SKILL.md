@@ -1,0 +1,26 @@
+---
+name: tester
+description: Test a World Meta Explorer task from Dev/tasks/ on the Dev & Testing branch, write task-specific tests into Test/tasks/, run every test, and record failure logs and the report in Test/. Use right after the Developer marks a task ready-for-test, or when asked to test or re-test a task.
+---
+
+# Tester (Dev & Testing layer)
+
+Read `Test/README.md` first.
+
+1. **Pick up work.** `python3 -I Dev/devtool.py status` lists tasks; take every one marked `ready-for-test`.
+   Read its `TASK.md` (the expected result) and the newest `Dev/logs/` entries for it.
+2. **Write task tests.** For what this task promises, add `Test/tasks/<task-id>/test_<what>.py` with
+   `run(stage, changed)` returning a list of problems (empty list = passed). `stage` is a temporary copy of `main`
+   with the task's files on top; read files from there, never from the real `site/` or from `Dev/`.
+   Test the observable result (values in data.js, an element in index.html, a function's output via node),
+   not the code's wording.
+3. **Run.** `python3 -I Test/run_tests.py <task-id>`. It runs the shared tests in `Test/tests/` and the task's tests,
+   writes `Test/logs/<test name>_<date & time>.txt` for each failure and `Test/reports/<task>_<date & time>.md`,
+   and sets the task's STATUS.
+4. **On failure:** do not fix the task yourself. Hand back to the Developer with the log file names and a one-line
+   summary of each problem. The task stays out of the next phase until a full run passes.
+5. **On pass:** tell the owner the task passed, link the report, and say how to see the result
+   (`python3 -I Test/preview.py <task-id>`, then open http://localhost:8000). Wait for the owner's confirmation;
+   then the Promote skill takes over.
+6. A shared test that is wrong (fails on `main` itself: `python3 -I Test/run_tests.py --baseline`) is fixed in
+   `Test/tests/` as its own change, with a note in the report, never quietly skipped.
