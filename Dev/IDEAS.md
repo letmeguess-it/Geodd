@@ -21,7 +21,7 @@ Ideas from the owner, recorded for discussion. A parked idea is not started unti
   most of the gain) enough, or also split `geo_lite.js` per region? Add a page-weight budget test?
 
 ## keep-running-offline: survive outages of outside services (points 1 and 2)
-- **Status:** parked (2026-12-15), **waiting on an owner decision about Plonk It photos (licensing)**
+- **Status:** parked (2026-12-15)
 - **Owner's words:** "1 & 2. If any licensing violations are found from 1 & 2, ask me questions straight away and wait
   for my confirmation before proceeding any further."
 - **Restated:** (1) keep everything the site needs inside the repo, with nothing core loaded live from other sites;
@@ -35,4 +35,5 @@ Ideas from the owner, recorded for discussion. A parked idea is not started unti
   show the caption and a "photo unavailable" note.
 - **Pros:** the site keeps working in an outage; the test catches any new hidden outside dependency.
 - **Cons/risks:** a stricter page-security rule or test may need adjusting whenever a new outside service is added.
-- **Open questions:** owner's choice on the Plonk It photos (see above).
+- **Owner decision (2026-12-15):** "Keep linking, add fallback": photos stay hot-linked from plonkit.net; when it is
+  unreachable the card shows the caption and a "photo unavailable" note. Photos are never copied into the repo.
