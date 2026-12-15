@@ -14,7 +14,7 @@ For each task the Tester:
   4. sets the task's status to tests-passed or tests-failed.
 Exit code 1 if any task failed.
 """
-import datetime, importlib.util, os, shutil, subprocess, sys, tempfile, traceback
+import datetime, importlib.util, os, shutil, sys, traceback
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 TEST = os.path.join(ROOT, 'Test')
@@ -22,10 +22,6 @@ LOGS = os.path.join(TEST, 'logs')
 REPORTS = os.path.join(TEST, 'reports')
 sys.path.insert(0, os.path.join(ROOT, 'Dev'))
 import devtool  # noqa: E402
-
-# What the staging copy needs from the baseline. data/ outside data/csv is not in git.
-STAGE_PATHS = ['site', 'data/csv', 'scripts']
-
 
 class Skip(Exception):
     """A test raises Skip('why') when it cannot run here (for example no browser)."""
@@ -35,22 +31,7 @@ def stamp():
     return datetime.datetime.now().astimezone().strftime('%Y-%m-%d_%H-%M-%S')
 
 
-def build_stage(files_dir):
-    """Baseline tree from git (main), then the task's files on top. Returns (stage dir, changed paths)."""
-    base = devtool.baseline_ref()
-    stage = tempfile.mkdtemp(prefix='wme_stage_')
-    arch = subprocess.run(['git', 'archive', base] + STAGE_PATHS, cwd=ROOT, capture_output=True, check=True).stdout
-    subprocess.run(['tar', '-x', '-C', stage], input=arch, check=True)
-    changed = []
-    if files_dir:
-        for r, _, fs in os.walk(files_dir):
-            for f in fs:
-                rel = os.path.relpath(os.path.join(r, f), files_dir).replace(os.sep, '/')
-                dst = os.path.join(stage, rel)
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copyfile(os.path.join(r, f), dst)
-                changed.append(rel)
-    return stage, sorted(changed)
+build_stage = devtool.build_stage  # main + the task's files, in a temporary folder
 
 
 def load_tests(task_id):

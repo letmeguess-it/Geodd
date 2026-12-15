@@ -20,7 +20,9 @@ idea ──► Dev/tasks/<task>/  ──► Tester (Test/)  ──► passed? �
 3. **Develop only inside Dev/.** Copy each file you need with
    `python3 -I Dev/devtool.py checkout <task-id> <repo path>`. It lands in `Dev/tasks/<task-id>/files/<repo path>`,
    copied from `main`. Edit those copies only; never the real `site/`, `data/` or `scripts/` on this branch.
-   Generators are run on the copies too (copy the script and its inputs into the task).
+   Generated files are never hand-edited: run the generator with
+   `python3 -I Dev/devtool.py build <task-id> scripts/meta/build_data.py`. It runs on `main` + the task's copies in a
+   temporary folder and keeps every file the script changed in the task.
 4. **Log every finished piece of development:** `python3 -I Dev/devtool.py log <task-id> <dev-name> "<what was done>"`
    writes `Dev/logs/<dev-name>_<date & time>.txt` (who, task, time, summary, files).
 5. **Hand over to the Tester:** `python3 -I Dev/devtool.py ready <task-id>`. On push, the Tester picks it up

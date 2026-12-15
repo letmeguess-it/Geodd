@@ -5,6 +5,8 @@ Run from the repository root:
   python3 -I Dev/devtool.py new <task-id> "<one-line idea>"      start a task folder
   python3 -I Dev/devtool.py checkout <task-id> <repo/path> ...    copy files from the baseline into the task
   python3 -I Dev/devtool.py log <task-id> <dev-name> "<summary>"  write Dev/logs/<dev-name>_<date & time>.txt
+  python3 -I Dev/devtool.py build <task-id> <script> [args]     run a generator on main + the task's files and
+                                                                 keep every file it changed in the task
   python3 -I Dev/devtool.py ready <task-id>                       hand the task to the Tester
   python3 -I Dev/devtool.py approve <task-id> "<who/where>"       record the owner's go-ahead (after tests pass)
   python3 -I Dev/devtool.py promote <task-id>                     copy the task's files into a branch cut from main
@@ -13,13 +15,15 @@ Run from the repository root:
 Statuses, in order: in-development -> ready-for-test -> tests-failed | tests-passed -> approved -> promoted.
 A failed task goes back to in-development when the developer changes it.
 """
-import datetime, os, re, shutil, subprocess, sys
+import datetime, filecmp, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DEV = os.path.join(ROOT, 'Dev')
 TASKS = os.path.join(DEV, 'tasks')
 LOGS = os.path.join(DEV, 'logs')
 STATUSES = ['in-development', 'ready-for-test', 'tests-failed', 'tests-passed', 'approved', 'promoted']
+# What a staging copy holds from the baseline. data/ outside data/csv is not in git.
+STAGE_PATHS = ['site', 'data/csv', 'scripts']
 # Workspace folders that never go to main.
 LAYER_DIRS = ('Dev/', 'Test/', '.claude/', '.github/workflows/dev-tests.yml', 'CLAUDE.md')
 
@@ -129,6 +133,59 @@ def cmd_checkout(tid, paths):
         set_status(tid, 'in-development')
 
 
+def build_stage(files_dir):
+    """Temporary folder: the baseline (main) from git, then the task's files on top. Returns (folder, changed paths)."""
+    stage = tempfile.mkdtemp(prefix='wme_stage_')
+    arch = subprocess.run(['git', 'archive', baseline_ref()] + STAGE_PATHS, cwd=ROOT, capture_output=True, check=True).stdout
+    subprocess.run(['tar', '-x', '-C', stage], input=arch, check=True)
+    changed = []
+    if files_dir:
+        for r, _, fs in os.walk(files_dir):
+            for f in fs:
+                rel = os.path.relpath(os.path.join(r, f), files_dir).replace(os.sep, '/')
+                dst = os.path.join(stage, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(os.path.join(r, f), dst)
+                changed.append(rel)
+    return stage, sorted(changed)
+
+
+def cmd_build(tid, script, args):
+    """Run a generator (python or node) inside a staging copy; files it changes are copied into the task."""
+    files = os.path.join(task_dir(tid), 'files')
+    stage, _ = build_stage(files)
+    before = tempfile.mkdtemp(prefix='wme_before_')
+    try:
+        for p in STAGE_PATHS:
+            shutil.copytree(os.path.join(stage, p), os.path.join(before, p))
+        script = script.strip('/')
+        runner = {'.py': [sys.executable, '-I'], '.js': ['node'], '.cjs': ['node'], '.mjs': ['node']}.get(os.path.splitext(script)[1])
+        if not runner:
+            sys.exit('unknown script type: ' + script)
+        r = subprocess.run(runner + [os.path.join(stage, script)] + list(args), cwd=stage)  # repository root of the copy
+        if r.returncode:
+            sys.exit('the script failed; nothing was copied into the task')
+        kept = []
+        for p in STAGE_PATHS:
+            for d, _, fs in os.walk(os.path.join(stage, p)):
+                if '__pycache__' in d or 'node_modules' in d:
+                    continue
+                for f in fs:
+                    rel = os.path.relpath(os.path.join(d, f), stage).replace(os.sep, '/')
+                    old = os.path.join(before, rel)
+                    if not os.path.exists(old) or not filecmp.cmp(old, os.path.join(d, f), shallow=False):
+                        dst = os.path.join(files, rel)
+                        os.makedirs(os.path.dirname(dst), exist_ok=True)
+                        shutil.copyfile(os.path.join(d, f), dst)
+                        kept.append(rel)
+        print('kept in the task: %s' % (', '.join(kept) or 'nothing changed'))
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+        shutil.rmtree(before, ignore_errors=True)
+    if kept and get_status(tid) != 'in-development':
+        set_status(tid, 'in-development')
+
+
 def cmd_log(tid, dev, summary):
     d = task_dir(tid)
     os.makedirs(LOGS, exist_ok=True)
@@ -210,6 +267,7 @@ def main(a):
     if c == 'new' and len(r) == 2: cmd_new(*r)
     elif c == 'checkout' and len(r) >= 2: cmd_checkout(r[0], r[1:])
     elif c == 'log' and len(r) == 3: cmd_log(*r)
+    elif c == 'build' and len(r) >= 2: cmd_build(r[0], r[1], r[2:])
     elif c == 'ready' and len(r) == 1: cmd_ready(*r)
     elif c == 'approve' and len(r) == 2: cmd_approve(*r)
     elif c == 'promote' and len(r) == 1: cmd_promote(*r)

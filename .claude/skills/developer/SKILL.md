@@ -15,8 +15,9 @@ Read `Dev/README.md` first. You are on the Dev & Testing branch, never on `main`
    3. frontend: `site/index.html`, `site/desktop`, `site/mobile`.
 3. **Touch only files inside the task.** Bring each file in with
    `python3 -I Dev/devtool.py checkout <task-id> <repo path>` and edit `Dev/tasks/<task-id>/files/<repo path>`.
-   To run a generator, check out the script and its inputs too and run the copy, so it reads and writes inside the
-   task (for example `python3 -I Dev/tasks/<id>/files/scripts/meta/build_data.py`).
+   To run a generator: `python3 -I Dev/devtool.py build <task-id> <script path> [args]` (for example
+   `scripts/meta/build_data.py`). It runs from the repository root of a temporary copy (main + the task's files)
+   and keeps every file the script changed in the task.
    Do not edit the real `site/`, `data/` or `scripts/` on this branch.
 4. **Follow the project rules** (CLAUDE.md / project instructions): smallest change, no new frameworks or build
    steps, escape data put into HTML, keep keyboard, ARIA, mobile, dark mode and offline behaviour, give every
