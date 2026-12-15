@@ -1746,7 +1746,7 @@ function renderCard() {
    new tab" menu and letting go opens nothing; the short tap or click is opened by hand. Ctrl-, Cmd-, Shift- and middle-clicks and
    the keyboard keep the plain link. Hover tooltips on a desktop are unchanged. */
 (() => {
-  const SEL = 'a.pk-ph, a.cmp-ph, a.tw-ph, a.pl-ph', HOLD = 400;
+  const SEL = 'a.pk-ph, a.cmp-ph, a.tw-ph, a.pl-ph, .pl-ph.pl-qph', HOLD = 400; // .pl-qph: a Practice question's photo, no link (15 Dec)
   let timer = 0, at = null, cur = null, held = false;
   const html = (a) => {
     if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open[^<]*/g, 'let go to close');
@@ -1762,6 +1762,7 @@ function renderCard() {
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest || (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return;
     const a = e.target.closest(SEL); if (!a) return;
+    if (e.pointerType === 'mouse' && a.matches('a.cmp-ph')) return; // Compare with a mouse: hover shows the photo (below), a click is a plain link; touch keeps the long press, landscape phones included
     cur = a; held = false; at = [e.clientX, e.clientY]; unlink(a); clearTimeout(timer);
     timer = setTimeout(() => { timer = 0; const h = html(a); if (!h) return; held = true; (a.dataset.tside ? showTipSide : showTipBeside)(a, h); tip.dataset.for = 'hold'; if (navigator.vibrate) navigator.vibrate(12); }, HOLD);
   }, {passive: true, capture: true});
@@ -1775,6 +1776,20 @@ function renderCard() {
     if (!held && a.dataset.href) window.open(a.dataset.href, '_blank', 'noopener'); // a short tap: open it
     held = false; cur = null; relink(a);
   }, true);
+})();
+
+/* Compare photos with a mouse (15 Dec): hover (or keyboard focus) shows the photo large with its whole note, as on the Key Card,
+   in the Compare view and in a Practice answer's comparison. Touch screens keep the long press above, so a phone in landscape
+   (desktop layout) works as before. */
+(() => {
+  const SEL = 'a.cmp-ph';
+  const show = (a) => { const c = a.dataset.c && BYC.get(a.dataset.c), h = c && a.dataset.cat ? pkTip(c, a.dataset.cat, 'click') : ''; if (!h) return; showTipBeside(a, h); tip.dataset.for = 'cmp'; };
+  const hide = () => { if (tip.dataset.for === 'cmp') hideTip(); };
+  document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !e.target.closest) return; const a = e.target.closest(SEL); if (a && !a.contains(e.relatedTarget)) show(a); });
+  document.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse' || !e.target.closest) return; const a = e.target.closest(SEL); if (a && !a.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', (e) => { const a = e.target.closest && e.target.closest(SEL); if (a && a.matches(':focus-visible')) show(a); });
+  document.addEventListener('focusout', (e) => { if (e.target.closest && e.target.closest(SEL)) hide(); });
+  document.addEventListener('scroll', hide, {capture: true, passive: true});
 })();
 
 /* ---------- COMPARE: two countries side by side, the rows where they differ are the tells ---------- */
