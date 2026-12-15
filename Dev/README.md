@@ -1,5 +1,7 @@
 # dev-test branch: the Dev folder (Layer 1)
 
+The binding rules are in [`workflow.md`](../workflow.md); this page explains the Dev side in detail.
+
 `dev-test` holds every file of `main`, plus two workflow folders: `Dev/` (everything about development and the
 hand-over to testing) and `Test/` (everything about testing, and `Good-to-go.txt`). New and parked ideas are built
 and tested here. `main` (Layer 2) only receives a pull request after the owner confirms the tests passed, and the
@@ -15,7 +17,7 @@ check main = dev-test 1:1 ─► Dev/tasks/<task>/ ─► HANDOVER.md ─► Tes
 
 ## Step 0, every time: main and dev-test must match 1:1
 `python3 -I Dev/devtool.py sync-check` compares every file of `main` with `dev-test`, apart from the workflow's own
-files (`Dev/`, `Test/`, `.claude/`, `CLAUDE.md`, `.github/workflows/dev-tests.yml`), and also flags uncommitted
+files (`Dev/`, `Test/`, `.claude/`, `CLAUDE.md`, `workflow.md`, `.github/workflows/dev-tests.yml`), and also flags uncommitted
 edits to project files. Every command below runs this check first and refuses to start if anything differs.
 When `main` has moved on (after a merge), `python3 -I Dev/devtool.py sync` brings it into `dev-test` and checks again.
 

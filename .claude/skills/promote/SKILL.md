@@ -5,6 +5,8 @@ description: Move a World Meta Explorer task whose tests passed into a pull requ
 
 # Promote (Layer 2: main)
 
+The ruleset is `workflow.md` at the root of dev-test; where this skill and it differ, `workflow.md` wins.
+
 1. `python3 -I Dev/devtool.py sync-check` must pass (main and dev-test match 1:1).
 2. `python3 -I Dev/devtool.py status`: the task must be `tests-passed`, and its newest report in `Test/reports/`
    must say all passed. If not, stop and send it back to the Developer.

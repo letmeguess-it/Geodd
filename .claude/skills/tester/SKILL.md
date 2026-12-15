@@ -5,6 +5,8 @@ description: Test a World Meta Explorer task from Dev/tasks/ on the dev-test bra
 
 # Tester (Dev & Testing layer)
 
+The ruleset is `workflow.md` at the root of dev-test; where this skill and it differ, `workflow.md` wins.
+
 Read `Test/README.md` first. You are on the `dev-test` branch.
 
 0. **Check main and dev-test match 1:1:** `python3 -I Dev/devtool.py sync-check` (the runner also checks and refuses,

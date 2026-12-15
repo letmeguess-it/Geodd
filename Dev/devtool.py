@@ -31,7 +31,7 @@ STATUSES = ['in-development', 'ready-for-test', 'tests-failed', 'tests-passed', 
 # What a test copy holds from the project.
 STAGE_PATHS = ['site', 'data/csv', 'scripts']
 # The workflow's own files: they exist only on dev-test and never go to main. Everything else must match main 1:1.
-LAYER_PATHS = ('Dev/', 'Test/', '.claude/', '.github/workflows/dev-tests.yml', 'CLAUDE.md')
+LAYER_PATHS = ('Dev/', 'Test/', '.claude/', '.github/workflows/dev-tests.yml', 'CLAUDE.md', 'workflow.md')
 MAIN = 'origin/main'
 
 

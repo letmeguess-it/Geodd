@@ -5,6 +5,8 @@ description: Build a new or parked World Meta Explorer idea on the dev-test bran
 
 # Developer (Dev & Testing layer)
 
+The ruleset is `workflow.md` at the root of dev-test; where this skill and it differ, `workflow.md` wins.
+
 Read `Dev/README.md` first. You are on the `dev-test` branch, never on `main`.
 
 0. **Check main and dev-test match 1:1:** `python3 -I Dev/devtool.py sync-check`. If it lists differences, run
