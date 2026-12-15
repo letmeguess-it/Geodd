@@ -1505,7 +1505,7 @@ function pkLoad(code, done) {
    is shown from the browser's own cache when the card opens. Nothing is stored by us: they are plain <img> requests (CSP img-src).
    - pkHover: a pointer resting 250 ms on a country (map, canvas globe, a one-country search suggestion or result flag);
    - pkIdleWarm: Wi-Fi or a wired line (or a desktop where the browser does not say), browser idle: the Top 50 countries' first
-     photos, about 3 MB, at most once every 3 days (localStorage geo.pkwarm.v1 = time of the last full run).
+     photos (up to 6 each; about 60 photos, under 1 MB, in Dec 2026), at most once every 3 days (localStorage geo.pkwarm.v1 = time of the last full run).
    Neither runs with Save-Data or on 2g/3g; the open card itself always loads its first two rows at high priority (pkPane). */
 const PK_FIRST = 6; // the photos the card shows first: two rows of three
 const PK_ASKED = new Set(); // photo URLs already asked for in this page
