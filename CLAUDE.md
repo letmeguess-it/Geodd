@@ -11,3 +11,15 @@ This branch is Layer 1 of a two-layer workflow. **`workflow.md` is the ruleset: 
 - Never push to `main` and never merge a pull request; the owner merges by hand.
 - Every finished development step gets `Dev/logs/<dev name>_<date & time>.txt`; every failed test gets
   `Test/logs/<test name>_<date & time>.txt`.
+
+## Efficiency
+Read only the files the task needs; reuse what you already know; smallest reliable change; targeted tests first, full
+run only when a change could affect it; short output; point to log paths instead of pasting logs. Never skip essential tests.
+
+## Report (end of every dev or test task)
+Task, main changes, files, tests run (passed/failed), bugs fixed, Dev/logs and Test/logs paths, commit hash, PR URL,
+open issues; mark each item done, unverified or waiting for approval.
+
+## Command words
+`.claude/commands/` holds /question, /idea, /go, /plan-only, /dev, /test, /fix, /bug, /data, /db, /project-status,
+/preview, /good-to-go, /sync, /park, /audit, /explain, /research, /report, /undo.
