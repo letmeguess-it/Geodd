@@ -1,5 +1,8 @@
 # dev-test branch
 
+**First step of every new session:** unless the owner's first message starts with `/session <branch>`, ask which branch
+to work on (run /session: list the branches, recommend `dev-test`) before doing anything else.
+
 This branch is Layer 1 of a two-layer workflow. **`workflow.md` is the ruleset: read it and follow every rule, every time.**
 `Dev/README.md` and `Test/README.md` give the details.
 
@@ -22,4 +25,4 @@ open issues; mark each item done, unverified or waiting for approval.
 
 ## Command words
 `.claude/commands/` holds /question, /idea, /go, /plan-only, /dev, /test, /fix, /bug, /data, /db, /project-status,
-/preview, /good-to-go, /sync, /park, /audit, /explain, /research, /report, /undo.
+/preview, /good-to-go, /sync, /park, /audit, /explain, /research, /report, /undo, /session.
