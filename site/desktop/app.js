@@ -1752,6 +1752,8 @@ function renderCard() {
     if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open[^<]*/g, 'let go to close');
     const c = a.dataset.c && BYC.get(a.dataset.c), h = c && a.dataset.cat ? pkTip(c, a.dataset.cat, 'tap') : '';
     if (h) return h.replace(/tap to open[^<]*/g, 'let go to close');
+    const t = c && a.dataset.tid ? pkTipId(c, a.dataset.tid, 'tap') : ''; // a Practice answer's photo: that very tip
+    if (t) return t.replace(/tap to open[^<]*/g, 'let go to close');
     const im = a.querySelector('img'); if (!im || !im.getAttribute('src')) return ''; // Practice: the photo only, so the question's answer is not given away
     return `<div class="tph"><img src="${esc(im.getAttribute('src').replace('/resize/450/', '/resize/600/'))}" alt=""></div><div class="tcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</div>`;
   };
@@ -1762,7 +1764,7 @@ function renderCard() {
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest || (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return;
     const a = e.target.closest(SEL); if (!a) return;
-    if (e.pointerType === 'mouse' && a.matches('a.cmp-ph')) return; // Compare with a mouse: hover shows the photo (below), a click is a plain link; touch keeps the long press, landscape phones included
+    if (e.pointerType === 'mouse' && a.matches('a.cmp-ph, a.pl-ph[data-tid]')) return; // Compare and Practice answers with a mouse: hover shows the photo (below), a click is a plain link; touch keeps the long press, landscape phones included
     cur = a; held = false; at = [e.clientX, e.clientY]; unlink(a); clearTimeout(timer);
     timer = setTimeout(() => { timer = 0; const h = html(a); if (!h) return; held = true; (a.dataset.tside ? showTipSide : showTipBeside)(a, h); tip.dataset.for = 'hold'; if (navigator.vibrate) navigator.vibrate(12); }, HOLD);
   }, {passive: true, capture: true});
@@ -1779,11 +1781,11 @@ function renderCard() {
 })();
 
 /* Compare photos with a mouse (15 Dec): hover (or keyboard focus) shows the photo large with its whole note, as on the Key Card,
-   in the Compare view and in a Practice answer's comparison. Touch screens keep the long press above, so a phone in landscape
-   (desktop layout) works as before. */
+   in the Compare view, and in a wrong Practice answer (its two photos and its comparison). Touch screens keep the long press
+   above, so a phone in landscape (desktop layout) works as before. */
 (() => {
-  const SEL = 'a.cmp-ph';
-  const show = (a) => { const c = a.dataset.c && BYC.get(a.dataset.c), h = c && a.dataset.cat ? pkTip(c, a.dataset.cat, 'click') : ''; if (!h) return; showTipBeside(a, h); tip.dataset.for = 'cmp'; };
+  const SEL = 'a.cmp-ph, a.pl-ph[data-tid]';
+  const show = (a) => { const c = a.dataset.c && BYC.get(a.dataset.c), h = !c ? '' : a.dataset.tid ? pkTipId(c, a.dataset.tid, 'click') : a.dataset.cat ? pkTip(c, a.dataset.cat, 'click') : ''; if (!h) return; showTipBeside(a, h); tip.dataset.for = 'cmp'; };
   const hide = () => { if (tip.dataset.for === 'cmp') hideTip(); };
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !e.target.closest) return; const a = e.target.closest(SEL); if (a && !a.contains(e.relatedTarget)) show(a); });
   document.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse' || !e.target.closest) return; const a = e.target.closest(SEL); if (a && !a.contains(e.relatedTarget)) hide(); });
@@ -1815,10 +1817,15 @@ const CMP_ROWS = [
 function pkBest(c, cat) { // the one Plonk It tip shown for a clue: the one the guide marks important, else its first (null: none loaded)
   const P = (window.PLONKIT || {})[c.code]; if (!P) return null;
   const r = P.tips.find((t) => t[1] === cat && t[5]) || P.tips.find((t) => t[1] === cat); if (!r) return null;
-  return {img: r[2].split('|')[0], note: r[3].split('\n')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1, url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
+  return {tid: r[0], img: r[2].split('|')[0], note: r[3].split('\n')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1, url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
 }
-function pkTip(c, cat, verb) { // a Plonk It photo shown large with its whole note (hover on desktop, a long press on phones)
-  const b = pkBest(c, cat); if (!b) return '';
+function pkTip(c, cat, verb) { return pkTipOf(c, pkBest(c, cat), verb); } // a clue's best Plonk It photo, large with its whole note
+function pkTipId(c, tid, verb) { // one particular Plonk It tip (a Practice answer's photo), large with its whole note
+  const P = (window.PLONKIT || {})[c.code], r = P && P.tips.find((t) => t[0] === tid); if (!r) return '';
+  return pkTipOf(c, {img: r[2].split('|')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1}, verb);
+}
+function pkTipOf(c, b, verb) { // a Plonk It photo shown large with its whole note (hover on desktop, a long press on phones)
+  if (!b) return '';
   const paras = b.text.split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
   return `<div class="tph"><img src="${esc(PK_IMG(b.img, 600))}" alt=""></div><div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}${b.sec ? ' · ' + esc(b.sec) : ''}</div>${paras}${b.more ? `<div class="tp tmore">+${b.more} more photo${b.more > 1 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · ${verb || 'click'} to open on Plonk It</div>`;
 }

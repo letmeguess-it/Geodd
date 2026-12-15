@@ -33,9 +33,10 @@
     const k = pick(avail), all = P.tips.filter((t) => t[1] === k); // the clue first, then a photo of it: a clue with many tips (signs) does not crowd out the rest
     const fresh = all.filter((t) => !seen || !seen.has(c.code + ':' + t[0]));
     const r = pick(fresh.length ? fresh : all);
-    return {c, cat: r[1], id: c.code + ':' + r[0], img: r[2].split('|')[0], text: r[3], sec: r[4] || '', url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
+    return {c, cat: r[1], id: c.code + ':' + r[0], tid: r[0], img: r[2].split('|')[0], text: r[3], sec: r[4] || '', url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
   }
-  const photoHTML = (p, w) => `<a class="pl-ph" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open this photo's tip on Plonk It (new tab)"><img src="${esc(PK_IMG(p.img, w || 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async"></a>`;
+  // an answer's photo: a link to its tip; data-c and data-tid let hover (mouse) or a long press (touch) show it with its note (app.js)
+  const photoHTML = (p, w, code) => `<a class="pl-ph"${code && p.tid ? ` data-c="${esc(code)}" data-tid="${esc(p.tid)}"` : ''} href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open this photo's tip on Plonk It (new tab)"><img src="${esc(PK_IMG(p.img, w || 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async"></a>`;
   // a question's photo (15 Dec): no link to its tip, which would give the answer away; credited in small type underneath instead.
   // The answer panel keeps photoHTML's links. A long press (or held click) still shows it large (app.js).
   const qPhotoHTML = (p) => `<div class="pl-ph pl-qph"><img src="${esc(PK_IMG(p.img, 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></div><p class="pl-phcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</p>`;
@@ -71,7 +72,7 @@
     const [Pc] = await Promise.all([loadP(c), g ? loadP(g) : null, cmpWith ? loadP(cmpWith) : null]);
     if (!box.isConnected) return;
     const ph = box.querySelector('.pl-fbph');
-    const cell = (who, p, cap) => `<figure class="pl-fig"><figcaption>${fl(who)}${esc(who.short)} <span class="muted">· ${esc(cap)}</span></figcaption>${p ? photoHTML(p, 450) : '<div class="pl-ph none">No Plonk It photo for this clue</div>'}</figure>`;
+    const cell = (who, p, cap) => `<figure class="pl-fig"><figcaption>${fl(who)}${esc(who.short)} <span class="muted">· ${esc(cap)}</span></figcaption>${p ? photoHTML(p, 450, who.code) : '<div class="pl-ph none">No Plonk It photo for this clue</div>'}</figure>`;
     const mine = q.photo || (Pc ? (await photoOf(c, [cat], null)) || (await photoOf(c, ANY_FB, null)) : null);
     const theirs = g ? (pkBest(g, cat) ? Object.assign({cat}, pkBest(g, cat)) : null) : null;
     if (ph) { ph.innerHTML = cell(c, mine, CLUE[(mine && mine.cat) || cat] || 'clue') + (g ? cell(g, theirs, CLUE[cat] || 'clue') : ''); imgErr(ph); }
