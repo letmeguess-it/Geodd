@@ -615,7 +615,7 @@ const GEO = (() => {
 // the globe: the real map (map.js, MapLibre) where WebGL works, else the canvas globe below
 function mountGlobe(host) {
   if (window.mountMapGlobe) {
-    const X = {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace, resetAll, goBack, onCam: (k) => { if (histCur && !restoring) histCur.cam = k; }, pickRegion: (id) => { if (searchRegion) searchRegion(id); },
+    const X = {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace, resetAll, goBack, onHover: pkHover, onCam: (k) => { if (histCur && !restoring) histCur.cam = k; }, pickRegion: (id) => { if (searchRegion) searchRegion(id); },
       clearRegion: clearPickedState, // the map's pin left the picked state
       get seen() { return GLOBE_SEEN; }, set seen(v) { GLOBE_SEEN = v; }};
     try { const v = window.mountMapGlobe(host, X); if (v) return v; } catch (e) { console.warn('Map failed, using the canvas globe', e); } }
@@ -894,7 +894,7 @@ function mountCanvasGlobe(host) {
 
   // hover and click: the canvas is one element, so the pointer is matched against what the last frame drew (topmost first)
   function setRegion(q) { if ((q && q.r) !== (hrg && hrg.r)) { hrg = q; schedule(); } else if (q) hrg = q; }
-  function setHover(n) { if (S.hover !== n) { S.hover = n; schedule(); } }
+  function setHover(n) { if (S.hover !== n) { S.hover = n; schedule(); pkHover(n); } }
   const regionLine = (q) => { // what the sheet says about the region under the pointer
     const R = window.REGIONS && window.REGIONS[q.r]; if (!R || (q.c && R.c !== q.c)) return ''; // never label a region of another country
     return `<div class="tp">${esc(R.n)}${R.e && R.e !== R.n ? ' (' + esc(R.e) + ')' : ''}${R.i ? ' · ' + esc(R.i) : ''}</div>${BIO.tip(R)}`;
@@ -1190,7 +1190,10 @@ function mountSearch() {
     ul.hidden = !sug.length; cl.hidden = !sug.length; inp.setAttribute('aria-expanded', String(!!sug.length));
     ul.innerHTML = sug.map((e, i) => { const cs = e.cs.map((x) => BYC.get(x)).filter(Boolean); return `<li role="option" id="so${i}" data-i="${i}" aria-selected="false"><span class="ty${e.type === 'map' || e.type === 'wait' ? ' ty-map' : ''}">${esc(e.type === 'try' ? 'Try' : e.type === 'map' || e.type === 'wait' ? 'Map' : (CLUES.TYPE_LABEL[e.type] || e.type))}</span><b class="k">${esc(e.k)}</b><span class="m">${esc(e.m || '')}</span><span class="fls">${cs.slice(0, 4).map(flag).join('')}${cs.length > 4 ? `<span class="more">+${cs.length - 4}</span>` : ''}</span></li>`; }).join('');
   }
-  function mark(i) { act = i; [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i))); if (i >= 0) { inp.setAttribute('aria-activedescendant', 'so' + i); ul.children[i].scrollIntoView({block: 'nearest'}); } else inp.removeAttribute('aria-activedescendant'); }
+  const sugWarm = (e) => { const c = e && e.cs && e.cs.length === 1 ? BYC.get(e.cs[0]) : null; pkHover(c ? c.n : null); }; // a suggestion in one country: its card's photos
+  ul.addEventListener('pointerover', (ev) => { const li = ev.target.closest('li[data-i]'); if (li && ev.pointerType === 'mouse') sugWarm(sug[+li.dataset.i]); });
+  res.addEventListener('pointerover', (ev) => { const b = ev.target.closest('button[data-n]'); if (b && ev.pointerType === 'mouse') pkHover(b.dataset.n); });
+  function mark(i) { act = i; sugWarm(sug[i]); [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i))); if (i >= 0) { inp.setAttribute('aria-activedescendant', 'so' + i); ul.children[i].scrollIntoView({block: 'nearest'}); } else inp.removeAttribute('aria-activedescendant'); }
   function placeText(P, text) { // one line saying what the globe is showing
     const I = CLUES.pinfo, rs = P.regions.map((id) => I('region', id)), ts = P.towns.map((id) => I('town', id));
     if (P.area) return `area code ${text}: ${rs.slice(0, 3).map((r) => `${r.name} (${r.sub})`).join(', ')}${rs.length > 3 ? ` +${rs.length - 3} more` : ''}`;
@@ -1497,6 +1500,52 @@ function pkLoad(code, done) {
   el.onerror = () => { el.remove(); done(null); };
   document.head.appendChild(el);
 }
+/* ---------- PHOTO SPEED-UPS (15 Dec): the photos a Key Card opens on are fetched before it opens ----------
+   Plonk It's photos (about 10 KB of WebP at 450 px) come from Cloudflare with a one-year cache header, so a photo asked for early
+   is shown from the browser's own cache when the card opens. Nothing is stored by us: they are plain <img> requests (CSP img-src).
+   - pkHover: a pointer resting 250 ms on a country (map, canvas globe, a one-country search suggestion or result flag);
+   - pkIdleWarm: Wi-Fi or a wired line (or a desktop where the browser does not say), browser idle: the Top 50 countries' first
+     photos, about 3 MB, at most once every 3 days (localStorage geo.pkwarm.v1 = time of the last full run).
+   Neither runs with Save-Data or on 2g/3g; the open card itself always loads its first two rows at high priority (pkPane). */
+const PK_FIRST = 6; // the photos the card shows first: two rows of three
+const PK_ASKED = new Set(); // photo URLs already asked for in this page
+const pkSlow = () => { const cn = navigator.connection; return !!cn && (cn.saveData || /(^|-)2g$|^3g$/.test(cn.effectiveType || '')); };
+function pkOpenRows(P) { // the tips the card opens on: the sub-tab picked last if the guide has it, else the first (as pkPane, before any state filter)
+  const by = {}; P.tips.forEach((r) => { if (r[1] === 'house') return; (by[r[1]] = by[r[1]] || []).push(r); if (r[5]) (by.key = by.key || []).push(r); });
+  const k = by[PK_CAT] ? PK_CAT : (PK_CATS.find(([x]) => by[x]) || [])[0];
+  return k ? by[k].slice(0, PK_FIRST) : [];
+}
+function pkWarm(code, done) { // the country's guide file, then its first photos; done() once they have all answered
+  pkLoad(code, (P) => {
+    const urls = P ? pkOpenRows(P).map((r) => PK_IMG(r[2].split('|')[0], 450)).filter((u) => !PK_ASKED.has(u)) : [];
+    let left = urls.length; if (!left) { if (done) done(); return; }
+    const end = () => { if (--left === 0 && done) done(); };
+    urls.forEach((u) => { PK_ASKED.add(u); const im = new Image(); im.decoding = 'async'; im.onload = end; im.onerror = end; im.src = u; });
+  });
+}
+let pkHovT = 0, pkHovC = null;
+function pkHover(name) {
+  const c = name ? BY.get(name) : null, code = c ? c.code : null;
+  if (code === pkHovC) return; pkHovC = code; clearTimeout(pkHovT);
+  if (!code || pkSlow() || !(window.PLONKIT_INDEX || {})[code]) return;
+  pkHovT = setTimeout(() => pkWarm(code), 250);
+}
+function pkIdleWarm() {
+  const KEY = 'geo.pkwarm.v1', cn = navigator.connection;
+  try { if (Date.now() - (+localStorage.getItem(KEY) || 0) < 3 * 864e5) return; } catch (e) { return; }
+  const line = () => !pkSlow() && (cn && cn.type ? /^(wifi|ethernet)$/.test(cn.type) : window.matchMedia('(pointer: fine)').matches && !(navigator.deviceMemory < 4));
+  if (!line()) return;
+  const todo = C.filter((c) => isTop50(c) && (window.PLONKIT_INDEX || {})[c.code]).map((c) => c.code);
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 50));
+  const next = () => {
+    if (!line()) return; // the connection changed: stop, and try again on a later visit
+    if (document.hidden) { document.addEventListener('visibilitychange', next, {once: true}); return; }
+    const code = todo.shift();
+    if (!code) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { /* private mode */ } return; }
+    pkWarm(code, () => setTimeout(() => idle(next, {timeout: 2000}), 300)); // one country at a time, a short pause between
+  };
+  setTimeout(() => idle(next, {timeout: 4000}), 8000); // after the globe and its first tiles
+}
 function pkSummary(c, cat) { // our own one-line text for the clue, where the sheet has one
   const T = {plate: c.plate, pole: strip(c, c.pot || c.pos), bollard: strip(c, c.bot || c.bos), road: [strip(c, c.ros), roadDesc(c)].filter(Boolean).join(' '),
     lang: [c.lang, strip(c, c.note)].filter(Boolean).join(': '), car: D.cam[c.n] || ''}[cat];
@@ -1540,7 +1589,7 @@ function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-lin
     const imgs = r[2].split('|'), paras = r[3].split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
     return `<div class="tph"><img src="${esc(PK_IMG(imgs[0], 600))}" alt=""></div><div class="tt">${esc(r[4] || label)} · ${i + 1} of ${rows.length}</div>${paras}${imgs.length > 1 ? `<div class="tp tmore">+${imgs.length - 1} more photo${imgs.length > 2 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · click to open on Plonk It</div>`;
   };
-  const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt="" loading="lazy" decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
+  const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt=""${i < PK_FIRST ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
   const s = cur === 'key' ? '' : pkSummary(c, cur);
   return `${strip}<div class="pk-cs" role="tablist" aria-label="Clues with Plonk It photos">${tabs}</div>
     <div class="pk-col" id="pkp" role="tabpanel" aria-labelledby="pkt-${cur}"><div class="pk-hd"><b>${esc(label)}</b><span>${rows.length} photo${rows.length === 1 ? '' : 's'}</span><a href="${esc(url(rows[0]))}" target="_blank" rel="noopener noreferrer">On Plonk It ↗</a></div>
@@ -2049,6 +2098,10 @@ document.addEventListener('keydown', (e) => {
   }
 });
 // what Practice (desktop/play.js) uses from this file; set before the first view is mounted
+// a Key Card photo that loaded (or failed) shows; until then its slot pulses (index.html .pk-im img.ld)
+document.addEventListener('load', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('pk-im')) t.classList.add('ld'); }, true);
+document.addEventListener('error', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('pk-im')) t.classList.add('ld'); }, true);
+pkIdleWarm();
 window.APP = {C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows};
 applyURL();
 window.__app = {S, C, select, setView, GEO, pickRegion: (id) => { if (searchRegion) searchRegion(id); }, refresh, get view() { return VIEW; }}; // handy for debugging (view.stat: recent globe frame times)
