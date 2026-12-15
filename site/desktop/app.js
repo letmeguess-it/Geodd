@@ -2101,8 +2101,29 @@ document.addEventListener('keydown', (e) => {
 // a Key Card photo that loaded (or failed) shows; until then its slot pulses (index.html .pk-im img.ld)
 document.addEventListener('load', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('pk-im')) t.classList.add('ld'); }, true);
 document.addEventListener('error', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('pk-im')) t.classList.add('ld'); }, true);
+// Plonk It photos unreachable (offline, or plonkit.net down): after two photos fail and none loads, one notice for the
+// whole site (tips stay as text; Practice pauses itself). A photo that loads hides it again.
+const PKNET = (() => {
+  let fails = 0, el = null, closed = false;
+  const isPk = (t) => t && t.tagName === 'IMG' && (t.currentSrc || t.src || '').startsWith('https://www.plonkit.net/');
+  const show = () => {
+    if (closed) return;
+    if (!el) {
+      el = document.createElement('div'); el.className = 'pk-down'; el.setAttribute('role', 'status');
+      el.innerHTML = '<span>Plonk It photos can\'t be reached right now (you may be offline, or plonkit.net is down). Tips are still shown as text; Practice is paused until the photos are back.</span><button type="button" class="pk-down-x" aria-label="Hide this notice">×</button>';
+      el.querySelector('button').onclick = () => { closed = true; el.hidden = true; };
+      document.body.appendChild(el);
+    }
+    el.hidden = false;
+  };
+  const fail = () => { if (++fails >= 2) show(); };
+  const ok = () => { fails = 0; if (el) el.hidden = true; };
+  document.addEventListener('error', (e) => { if (isPk(e.target)) fail(); }, true);
+  document.addEventListener('load', (e) => { if (isPk(e.target)) ok(); }, true);
+  return {fail, ok};
+})();
 pkIdleWarm();
-window.APP = {C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows};
+window.APP = {PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows};
 applyURL();
 window.__app = {S, C, select, setView, GEO, pickRegion: (id) => { if (searchRegion) searchRegion(id); }, refresh, get view() { return VIEW; }}; // handy for debugging (view.stat: recent globe frame times)
 })();
