@@ -70,7 +70,7 @@ The Key Card's Clues tab shows the photos and captions of each country's [Plonk 
 
 | What | Owner and licence | How it is used |
 |---|---|---|
-| Photos (screenshots and graphics in the guides) | Plonk It contributors, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), as stated on every Plonk It guide | Shown straight from plonkit.net (`https://www.plonkit.net/images/resize/…`); no image is stored in this repository |
+| Photos (screenshots and graphics in the guides) | Plonk It contributors, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), as stated on every Plonk It guide | Shown straight from plonkit.net (`https://www.plonkit.net/images/resize/…`); no image is stored in this repository. To show at once, a country's first few photos may be fetched by the visitor's browser just before its card opens (pointer resting on the country, or the Top 50 countries on Wi-Fi, at most every 3 days); they stay in the browser's own cache |
 | Captions, guide sections, tip ids | Plonk It contributors, CC BY-NC-SA 4.0 | Stored in `site/shared/data/plonkit/<CODE>.js` (130 countries, 5,088 tips, read 12 Dec 2026), bold marks and link targets removed. These files are **not** under our CC BY 4.0 data licence: they keep CC BY-NC-SA 4.0 (non-commercial, share alike) and must keep this credit when reused |
 | Street View imagery inside the screenshots | © Google | Unchanged, as Plonk It shows it |
 
