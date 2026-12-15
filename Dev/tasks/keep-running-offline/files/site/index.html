@@ -798,7 +798,7 @@ html:not([data-ui="mobile"]) .pl-rail .pl-top{padding:2px 2px 0}
 html:not([data-ui="mobile"]) .pl-rail .pl-side{padding:12px}
 html:not([data-ui="mobile"]) .pl-pr .pl-q{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:18px;min-height:0;overflow:hidden;align-content:start}
 html:not([data-ui="mobile"]) .pl-pr .pl-q>:not(.pl-fbx){grid-column:1}
-html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-wait,html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-empty{grid-column:1/-1}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-paused,html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-wait,html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-empty{grid-column:1/-1}
 html:not([data-ui="mobile"]) .pl-pr .pl-opts{align-self:start}
 html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-ph{width:min(100%,calc((100vh - 330px) * 4 / 3));margin:0}
 html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-phcr{width:min(100%,calc((100vh - 330px) * 4 / 3));margin:3px 0 0}
@@ -821,7 +821,8 @@ html[data-ui="mobile"] .pl-pr .pl-head{order:1}html[data-ui="mobile"] .pl-pr .pl
 .pl-chips .chip{font-size:.75rem;min-height:28px;padding:2px 9px;cursor:pointer}
 .pl-cr{font-size:.72rem;color:var(--muted);margin:14px 0 0}
 .pl-wait,.pl-empty{padding:30px 10px;text-align:center;color:var(--text-2)}
-.pl-off{padding:12px 0;color:var(--text-2)}.pl-off p{margin:0 0 10px}
+.pl-off{padding:12px 0;color:var(--text-2)}.pl-off p{margin:0 0 10px;max-width:46ch}.pl-paused{padding:40px 10px;display:grid;justify-items:center;text-align:center;gap:6px}
+.pk-down{position:fixed;left:50%;bottom:calc(12px + var(--nav-h, env(safe-area-inset-bottom, 0px)));transform:translateX(-50%);z-index:1000;width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:.82rem;line-height:1.35}.pk-down[hidden]{display:none}.pk-down-x{border:0;background:none;font-size:1.1rem;line-height:1;cursor:pointer;color:inherit;padding:0 2px}
 html[data-ui="mobile"] .pl{padding:10px 10px 30px}
 html[data-ui="mobile"] .pl-q{padding:12px}
 html[data-ui="mobile"] .pl-opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -883,8 +884,8 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-15a"></script>
-<script defer src="desktop/play.js?v=2026-12-15o"></script><!-- Practice: before app.js, which mounts it -->
-<script defer src="desktop/app.js?v=2026-12-15v"></script>
+<script defer src="desktop/play.js?v=2026-12-15p"></script><!-- Practice: before app.js, which mounts it -->
+<script defer src="desktop/app.js?v=2026-12-15w"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15b"></script>
 </body>

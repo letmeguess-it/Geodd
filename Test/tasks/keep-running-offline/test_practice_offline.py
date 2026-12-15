@@ -1,5 +1,6 @@
-"""keep-running-offline: when Plonk It's photos cannot be reached, Practice says so, does not count the question,
-and "Try another photo" moves on, at desktop and phone sizes."""
+"""keep-running-offline: when Plonk It's photos cannot be reached, Practice is paused (no question, no answer buttons,
+a "Check again" button that re-checks and stays paused while offline), and a site-wide notice says the photos are
+unreachable, at desktop and phone sizes."""
 import importlib.util, os
 
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -16,8 +17,9 @@ def run(stage, changed):
         p = res['practice'].get(size)
         if not p:
             problems.append(size + ': Practice was not checked'); continue
-        if not p['message']: problems.append(size + ': no "photos can\'t be reached" message in Practice')
-        if not p['optionsDisabled']: problems.append(size + ': answer buttons still active with no photo')
-        if not p['next']: problems.append(size + ': no "Try another photo" button')
-        elif not p.get('afterTryAnother'): problems.append(size + ': "Try another photo" did not show a new question')
+        if not p['paused']: problems.append(size + ': Practice is not paused')
+        if not p['noAnswers']: problems.append(size + ': answer buttons shown with no photo')
+        if not p['notice']: problems.append(size + ': no site-wide "Plonk It photos can\'t be reached" notice')
+        if not p['retry']: problems.append(size + ': no "Check again" button')
+        elif not p.get('stillPausedAfterRetry'): problems.append(size + ': "Check again" while offline did not stay paused')
     return problems

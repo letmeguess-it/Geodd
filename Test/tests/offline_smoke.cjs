@@ -25,14 +25,15 @@ try { ({ chromium } = require('playwright')); } catch (e) { process.exit(3); }
       await page.evaluate((h) => { location.hash = h; }, v);
       await page.waitForTimeout(1200);
       if (v === '#practice' && checkPractice) {
-        await page.waitForSelector('.pl-off', { timeout: 8000 }).catch(() => {});
+        await page.waitForSelector('.pl-paused', { timeout: 10000 }).catch(() => {});
         out[label] = await page.evaluate(() => ({
-          message: !!document.querySelector('.pl-off'),
-          optionsDisabled: [...document.querySelectorAll('.pl-o')].every((b) => b.disabled),
-          next: !!document.querySelector('.pl-off .pl-next'),
+          paused: !!document.querySelector('.pl-q .pl-paused'),
+          noAnswers: !document.querySelector('.pl-q .pl-o'),
+          retry: !!document.querySelector('.pl-paused .pl-retry'),
+          notice: !!document.querySelector('.pk-down:not([hidden])'),
         }));
-        const n = await page.$('.pl-off .pl-next');
-        if (n) { await n.click(); await page.waitForTimeout(1500); out[label].afterTryAnother = !!(await page.$('.pl-q .pl-ask')); }
+        const n = await page.$('.pl-paused .pl-retry');
+        if (n) { await n.click(); await page.waitForSelector('.pl-paused', { timeout: 10000 }).catch(() => {}); out[label].stillPausedAfterRetry = !!(await page.$('.pl-q .pl-paused')); }
       }
     }
     await page.close();

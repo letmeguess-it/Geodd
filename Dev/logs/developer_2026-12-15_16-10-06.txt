@@ -1,0 +1,12 @@
+Developer: developer
+Task: keep-running-offline
+Time: 2026-12-15T16:10:06+00:00
+Status: in-development
+
+Summary:
+Frontend, revised per owner: Practice now checks each photo before asking; after two unreachable photos it pauses (panel with reason, progress safe, Check again; re-checks on 'online'), replacing the per-question 'Try another photo'. New site-wide notice (app.js PKNET) after two failed Plonk It photos, hidden again when one loads. New ?v= stamps for app.js and play.js; styles in index.html. Tests updated.
+
+Files in the task (3):
+  site/desktop/app.js
+  site/desktop/play.js
+  site/index.html

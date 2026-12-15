@@ -1,0 +1,12 @@
+Developer: developer
+Task: keep-running-offline
+Time: 2026-12-15T16:11:40+00:00
+Status: tests-passed
+
+Summary:
+Frontend fix: the Plonk It notice sat over the phone's bottom navigation; it now sits above it (var(--nav-h)).
+
+Files in the task (3):
+  site/desktop/app.js
+  site/desktop/play.js
+  site/index.html

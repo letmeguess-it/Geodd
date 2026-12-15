@@ -8,8 +8,8 @@
 (function () {
   'use strict';
   // app.js's own names, handed over as window.APP before the first view is mounted (app.js keeps its names private)
-  let C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows;
-  const bind = () => { ({C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows} = window.APP); };
+  let PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows;
+  const bind = () => { ({PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows} = window.APP); };
   const KEY = 'geo.play.v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = (m) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { /* storage off: this visit only */ } };
@@ -115,7 +115,19 @@
       const fresh = all.filter((x) => !S0.cards[x.key]); if (fresh.length) return pick(fresh);
       return all.sort((a, b) => (S0.cards[a.key].box - S0.cards[b.key].box) || (S0.cards[a.key].due - S0.cards[b.key].due))[0];
     };
+    let photoFails = 0, paused = false;
+    const photoLoads = (u) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(true); im.onerror = () => ok(false); im.src = u; });
+    function pause() {
+      paused = true; busy = false; cur = null;
+      qEl.innerHTML = `<div class="pl-off pl-paused" role="status"><h3 class="pl-ask">Practice is paused</h3>
+        <p>Plonk It's photos can't be reached right now (you may be offline, or plonkit.net is down). Every question here is a Plonk It photo, so Practice waits until they are back. Your progress is safe.</p>
+        <button type="button" class="btn pl-retry">Check again</button></div>`;
+      qEl.querySelector('.pl-retry').onclick = () => { photoFails = 0; ask(); };
+    }
+    const onOnline = () => { if (paused && !dead) { photoFails = 0; ask(); } };
+    window.addEventListener('online', onOnline);
     async function ask() {
+      paused = false;
       if (dead) return; busy = true;
       const card = choose();
       if (!card) { qEl.innerHTML = '<div class="pl-empty">Nothing to practise with these filters. Pick more clues or another continent.</div>'; busy = false; return; }
@@ -123,19 +135,17 @@
       const m = S0.cards[card.key] || {}, seen = new Set(m.last ? [m.last] : []);
       const p = await photoOf(card.c, [card.k], seen); if (dead) return;
       if (!p) { recent.push(card.key); return ask(); }
+      // every question is a Plonk It photo: check it loads first. One failure may be a single missing photo, so try another;
+      // two in a row means the photos can't be reached (offline, or plonkit.net down), and Practice pauses
+      if (!(await photoLoads(PK_IMG(p.img, 600)))) { if (dead) return; PKNET.fail(); recent.push(card.key); if (++photoFails >= 2) return pause(); return ask(); }
+      if (dead) return; photoFails = 0; PKNET.ok();
       const opts = options(card.c, 4, pool().filter((o) => has(o, card.k)), false); // choices that have a photo for this clue too
       cur = {card, photo: p, opts, answer: card.c, cat: card.k};
       qEl.innerHTML = `<div class="pl-kind">${esc(CLUE[card.k])}${m.box ? ` · box ${m.box} of 5` : ' · new card'}</div><h3 class="pl-ask">Which country is this?</h3>${qPhotoHTML(p)}
         <div class="pl-opts">${opts.map((o, i) => `<button type="button" class="pl-o" data-i="${i}"><span class="pl-key">${i + 1}</span>${fl(o)}<span>${esc(o.short)}</span></button>`).join('')}</div><div class="pl-fbx"></div>`;
       imgErr(qEl);
-      const q = cur, qi = qEl.querySelector('.pl-qph img');
-      if (qi) qi.addEventListener('error', () => { // photo unreachable (offline or plonkit.net down): the question cannot be answered, so it is not counted
-        if (dead || cur !== q || q.done) return; q.done = true;
-        qEl.querySelectorAll('.pl-o').forEach((b) => { b.disabled = true; b.classList.add('dim'); });
-        const fb = qEl.querySelector('.pl-fbx');
-        fb.innerHTML = '<div class="pl-off" role="status"><p>Plonk It\'s photos can\'t be reached right now (you may be offline, or plonkit.net is down). This question isn\'t counted.</p><button type="button" class="btn pl-next">Try another photo</button></div>';
-        fb.querySelector('.pl-next').onclick = () => { recent.push(q.card.key); if (recent.length > 6) recent.shift(); ask(); };
-      }, {once: true});
+      const qi = qEl.querySelector('.pl-qph img');
+      if (qi) qi.addEventListener('error', () => { if (!dead && cur && !cur.done && cur.photo === p) { cur.done = true; pause(); } }, {once: true}); // lost after the check
       qEl.querySelectorAll('.pl-o').forEach((b) => { b.onclick = () => answer(+b.dataset.i); });
       busy = false;
     }
@@ -161,7 +171,7 @@
     };
     document.addEventListener('keydown', onKey);
     paintSide(); ask();
-    return {update() {}, destroy() { dead = true; document.removeEventListener('keydown', onKey); }};
+    return {update() {}, destroy() { dead = true; document.removeEventListener('keydown', onKey); window.removeEventListener('online', onOnline); }};
   };
   function confirmReset(btn) { // a second press within 4 s confirms (no browser dialog)
     if (btn.dataset.sure) { delete btn.dataset.sure; btn.textContent = btn.dataset.lab; return true; }

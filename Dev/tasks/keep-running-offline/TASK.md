@@ -18,13 +18,16 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 - With the internet off, or plonkit.net / OpenFreeMap / Photon down, every view (Study, Look-alikes, Practice, Globe)
   still opens with no script error. The globe shows the NASA imagery and our own shapes; Plonk It photos show
   "Photo unavailable" with their captions (already the case before this task).
-- New: in Practice, when the question's photo can't load, the answer buttons are greyed out, a note says Plonk It's
-  photos can't be reached and the question isn't counted, and "Try another photo" moves on. Before, the quiz showed
-  an empty box and still let you answer (and lose your streak).
+- New (revised 2026-12-15 at the owner's request): Practice checks each photo before showing a question. If photos
+  can't be reached (two in a row fail), Practice is paused: "Practice is paused" with the reason, "Your progress is
+  safe", and a "Check again" button; it also re-checks by itself when the browser comes back online. No question or
+  answer buttons are shown while paused.
+- New: one site-wide notice (bottom of the screen, can be hidden) when Plonk It photos can't be reached: tips are still
+  shown as text, Practice is paused. It disappears when a photo loads again. No drawings are used as a fallback.
 - Owner decision (2026-12-15): Plonk It photos stay linked from plonkit.net, never copied (Google Street View).
 
 ## Task-specific tests the Tester should add
 - New shared test `Test/tests/test_offline.py`: every outside server blocked, no script error at desktop and phone
   sizes, and no request to an outside server that is not on its known list (catches new hidden dependencies).
-- `Test/tasks/keep-running-offline/test_practice_offline.py`: Practice shows the note, disables the answers, and
-  "Try another photo" brings a new question.
+- `Test/tasks/keep-running-offline/test_practice_offline.py`: Practice is paused with no answer buttons, the
+  site-wide notice shows, and "Check again" while still offline stays paused.
