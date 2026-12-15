@@ -36,6 +36,9 @@
     return {c, cat: r[1], id: c.code + ':' + r[0], img: r[2].split('|')[0], text: r[3], sec: r[4] || '', url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
   }
   const photoHTML = (p, w) => `<a class="pl-ph" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open this photo's tip on Plonk It (new tab)"><img src="${esc(PK_IMG(p.img, w || 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async"></a>`;
+  // a question's photo (15 Dec): no link to its tip, which would give the answer away; credited in small type underneath instead.
+  // The answer panel keeps photoHTML's links. A long press (or held click) still shows it large (app.js).
+  const qPhotoHTML = (p) => `<div class="pl-ph pl-qph"><img src="${esc(PK_IMG(p.img, 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></div><p class="pl-phcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</p>`;
   const imgErr = (root) => root.querySelectorAll('.pl-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true}));
 
   // three to five wrong answers that are hard on purpose: look-alikes first, then the same continent and driving side, then anyone
@@ -121,7 +124,7 @@
       if (!p) { recent.push(card.key); return ask(); }
       const opts = options(card.c, 4, pool().filter((o) => has(o, card.k)), false); // choices that have a photo for this clue too
       cur = {card, photo: p, opts, answer: card.c, cat: card.k};
-      qEl.innerHTML = `<div class="pl-kind">${esc(CLUE[card.k])}${m.box ? ` · box ${m.box} of 5` : ' · new card'}</div><h3 class="pl-ask">Which country is this?</h3>${photoHTML(p)}
+      qEl.innerHTML = `<div class="pl-kind">${esc(CLUE[card.k])}${m.box ? ` · box ${m.box} of 5` : ' · new card'}</div><h3 class="pl-ask">Which country is this?</h3>${qPhotoHTML(p)}
         <div class="pl-opts">${opts.map((o, i) => `<button type="button" class="pl-o" data-i="${i}"><span class="pl-key">${i + 1}</span>${fl(o)}<span>${esc(o.short)}</span></button>`).join('')}</div><div class="pl-fbx"></div>`;
       imgErr(qEl);
       qEl.querySelectorAll('.pl-o').forEach((b) => { b.onclick = () => answer(+b.dataset.i); });

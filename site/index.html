@@ -435,7 +435,8 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .cmp-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* photos open on a tap or click and show large while held (app.js): no text selection or system menu on them */
 :is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph),:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
-@media (hover: none){:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph) img{pointer-events:none;-webkit-user-drag:none}} /* the press lands on the link, not the picture: no "save image" menu */
+.pl-qph,.pl-qph img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none} /* a Practice question's photo: no link (no peeking at the answer), still held to see it large */
+@media (hover: none){:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph,.pl-qph) img{pointer-events:none;-webkit-user-drag:none}} /* the press lands on the link, not the picture: no "save image" menu */
 .cmp-ph.bad{display:grid;place-items:center}.cmp-ph.bad img{display:none}.cmp-ph.bad::after{content:"Photo unavailable";font-size:.72rem;color:var(--muted)}
 .cmp-art:has(.cmp-ph){align-items:stretch}
 .cmp-sample{font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
@@ -750,6 +751,7 @@ html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
 .pl-ph img{width:100%;height:100%;object-fit:contain;display:block}
 .pl-ph.bad img{display:none}.pl-ph.bad::after,.pl-ph.none{display:grid;place-items:center;font-size:.78rem;color:var(--muted)}.pl-ph.bad::after{content:"Photo unavailable";position:absolute;inset:0}
 .pl-ph.none{aspect-ratio:4/3;border-radius:12px;background:var(--surface-3);text-align:center;padding:0 10px}
+.pl-phcr{width:min(100%,640px,66vh);margin:3px auto 0;font-size:.62rem;line-height:1.3;color:var(--muted);text-align:right} /* the question photo's credit, plain text */
 .pl-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .pl-opts.six{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pl-o{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-size:.9rem;text-align:left;cursor:pointer}
@@ -795,6 +797,7 @@ html:not([data-ui="mobile"]) .pl-pr .pl-q>:not(.pl-fbx){grid-column:1}
 html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-wait,html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-empty{grid-column:1/-1}
 html:not([data-ui="mobile"]) .pl-pr .pl-opts{align-self:start}
 html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-ph{width:min(100%,calc((100vh - 330px) * 4 / 3));margin:0}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-phcr{width:min(100%,calc((100vh - 330px) * 4 / 3));margin:3px 0 0}
 html:not([data-ui="mobile"]) .pl-pr .pl-fbx{grid-column:2;grid-row:1/-1;overflow:auto;min-height:0;max-height:100%}
 html:not([data-ui="mobile"]) .pl-pr .pl-fbx>.pl-fb{margin-top:0}
 html:not([data-ui="mobile"]) .pl-pr .pl-fbx:empty{display:grid;place-items:center;border:1px dashed var(--line-2);border-radius:12px;color:var(--muted);font-size:.85rem;text-align:center;padding:20px}
@@ -875,8 +878,8 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-14c"></script>
-<script defer src="desktop/play.js?v=2026-12-15l"></script><!-- Practice: before app.js, which mounts it -->
-<script defer src="desktop/app.js?v=2026-12-15r"></script>
+<script defer src="desktop/play.js?v=2026-12-15m"></script><!-- Practice: before app.js, which mounts it -->
+<script defer src="desktop/app.js?v=2026-12-15s"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15b"></script>
 </body>
