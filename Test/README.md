@@ -1,15 +1,25 @@
-# Test layer
+# dev-test branch: the Test folder
 
-The Tester takes a finished task from `Dev/tasks/<task>/`, builds a staging copy (current `main` with the
-task's files laid on top, in a temporary folder), runs the tests, and records the result. Nothing in the
-real `site/`, `data/` or `scripts/` is touched.
+Everything about testing lives here, and so does `Good-to-go.txt`, the owner's confirmations that a tested task
+may go to `main`.
 
 ```
 python3 -I Test/run_tests.py               # every task whose STATUS is ready-for-test
 python3 -I Test/run_tests.py <task-id>     # one task
-python3 -I Test/run_tests.py --baseline    # main as it is: checks the tests themselves
+python3 -I Test/run_tests.py --baseline    # the project as it is, no task: checks the tests themselves
+python3 -I Test/preview.py <task-id>       # open the tested copy in your browser at http://localhost:8000
 ```
-It also runs by itself on every push of a task to the Dev & Testing branch (`.github/workflows/dev-tests.yml`).
+It also runs by itself on every push to `dev-test` that touches `Dev/tasks/` or `Test/` (`.github/workflows/dev-tests.yml`).
+
+## What a run does
+1. Checks that `main` and `dev-test` match 1:1. If not, nothing is tested and `Test/logs/sync_check_<date & time>.txt`
+   lists what differs.
+2. Reads the task's `Dev/tasks/<task>/HANDOVER.md` and builds the test copy in `Test/staging/<task>/`: the project's
+   files on `dev-test` with the task's files laid on top. The copy stays there for `preview.py` until the next run
+   (it is not committed: `Test/.gitignore`).
+3. Runs every shared test in `Test/tests/` and the task's own tests in `Test/tasks/<task>/`.
+4. Writes `Test/logs/<test name>_<date & time>.txt` for each failed test, `Test/reports/<task>_<date & time>.md` for the
+   run, and sets the task's status to `tests-passed` or `tests-failed`.
 
 ## Shared tests (`Test/tests/`), bottom to top
 | Layer | Test | What it checks |
@@ -23,12 +33,10 @@ It also runs by itself on every push of a task to the Dev & Testing branch (`.gi
 
 ## Task tests (`Test/tasks/<task>/test_*.py`)
 The Tester writes tests for what the task itself should do (for example "Japan's calling code is +81 in data.js").
-Each test file has `run(stage, changed)` returning a list of problems (empty = passed); `stage` is the staging
-copy's folder and `changed` the task's files. It may `raise Skip('reason')`.
+Each file has `run(stage, changed)` returning a list of problems (empty = passed); `stage` is `Test/staging/<task>`,
+`changed` the task's files. It may `raise Skip('reason')`.
 
-## Results
-- `Test/logs/<test name>_<date & time>.txt`: one file per failed test, with every problem found.
-- `Test/reports/<task>_<date & time>.md`: one file per run, with every test's result, time and log.
-- The task's `STATUS` becomes `tests-passed` or `tests-failed`.
-
-A task with any failed test goes back to development. Only a task whose last run passed can be approved.
+## Good-to-go.txt
+One entry per approved task, newest last: the task, the time, who confirmed, their confirmation message word for word,
+the passing report, the `main` commit at the time, and the files going to `main`. Written only by
+`python3 -I Dev/devtool.py approve`, which refuses unless the task's last run passed. `promote` refuses a task with no entry.

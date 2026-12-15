@@ -6,15 +6,19 @@ Run from the repository root:
   python3 -I Test/run_tests.py <task-id> ...   test these tasks (any status before approved)
   python3 -I Test/run_tests.py --baseline      test main as it is (no task), to check the tests themselves
 
+First it checks that dev-test matches main 1:1 (Dev/devtool.py sync-check); if not, nothing is tested and
+Test/logs/sync_check_<date & time>.txt says what differs.
+
 For each task the Tester:
-  1. builds a staging copy: the baseline (main) with the task's Dev/tasks/<id>/files laid on top;
+  1. builds the test copy in Test/staging/<task>/: the project's files on dev-test (identical to main)
+     with the task's Dev/tasks/<id>/files laid on top, and reads the task's Dev/tasks/<id>/HANDOVER.md;
   2. runs every shared test in Test/tests/ and the task's own tests in Test/tasks/<id>/;
   3. writes Test/logs/<test name>_<date & time>.txt for every failed test,
      and Test/reports/<task>_<date & time>.md for the whole run;
   4. sets the task's status to tests-passed or tests-failed.
 Exit code 1 if any task failed.
 """
-import datetime, importlib.util, os, shutil, sys, traceback
+import datetime, importlib.util, os, sys, traceback
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 TEST = os.path.join(ROOT, 'Test')
@@ -31,7 +35,7 @@ def stamp():
     return datetime.datetime.now().astimezone().strftime('%Y-%m-%d_%H-%M-%S')
 
 
-build_stage = devtool.build_stage  # main + the task's files, in a temporary folder
+build_stage = devtool.build_stage  # Test/staging/<task>: the project + the task's files
 
 
 def load_tests(task_id):
@@ -46,7 +50,7 @@ def load_tests(task_id):
             if f.startswith('test_') and f.endswith('.py'):
                 spec = importlib.util.spec_from_file_location('t_' + f[:-3] + '_' + str(len(out)), os.path.join(d, f))
                 m = importlib.util.module_from_spec(spec)
-                m.Skip, m.ROOT, m.BASELINE_REF = Skip, ROOT, devtool.baseline_ref()
+                m.Skip, m.ROOT, m.BASELINE_REF = Skip, ROOT, devtool.MAIN
                 spec.loader.exec_module(m)
                 out.append((f[:-3], os.path.relpath(os.path.join(d, f), ROOT), m))
     return out
@@ -65,27 +69,25 @@ def run_task(task_id):
     label = task_id or 'baseline'
     files_dir = os.path.join(devtool.task_dir(task_id), 'files') if task_id else None
     when = stamp()
-    stage, changed = build_stage(files_dir)
+    stage, changed = build_stage(files_dir, label)
     results = []
-    try:
-        for name, src, m in load_tests(task_id):
-            t0 = datetime.datetime.now()
-            try:
-                problems = list(m.run(stage, changed) or [])
-                res = 'FAILED' if problems else 'passed'
-            except Skip as e:
-                problems, res = [], 'skipped: %s' % e
-            except Exception:
-                problems, res = ['the test itself crashed:\n' + traceback.format_exc()], 'FAILED'
-            secs = (datetime.datetime.now() - t0).total_seconds()
-            log = write_fail_log(name, label, src, problems, when) if problems else ''
-            results.append((name, res, secs, len(problems), log))
-            print('  %-28s %-10s %5.1fs %s' % (name, res, secs, log))
-    finally:
-        shutil.rmtree(stage, ignore_errors=True)
+    # the test copy stays in Test/staging/ for preview.py until the next run
+    for name, src, m in load_tests(task_id):
+        t0 = datetime.datetime.now()
+        try:
+            problems = list(m.run(stage, changed) or [])
+            res = 'FAILED' if problems else 'passed'
+        except Skip as e:
+            problems, res = [], 'skipped: %s' % e
+        except Exception:
+            problems, res = ['the test itself crashed:\n' + traceback.format_exc()], 'FAILED'
+        secs = (datetime.datetime.now() - t0).total_seconds()
+        log = write_fail_log(name, label, src, problems, when) if problems else ''
+        results.append((name, res, secs, len(problems), log))
+        print('  %-28s %-10s %5.1fs %s' % (name, res, secs, log))
     failed = [r for r in results if r[1] == 'FAILED']
     os.makedirs(REPORTS, exist_ok=True)
-    rep = ['# Test run: %s' % label, '', 'Time: %s' % when, 'Baseline: %s' % devtool.baseline_ref(),
+    rep = ['# Test run: %s' % label, '', 'Time: %s' % when, 'main: %s' % devtool.git('rev-parse', '--short', devtool.MAIN), 'Test copy: Test/staging/%s/' % label,
            'Result: **%s**' % ('FAILED (%d of %d tests)' % (len(failed), len(results)) if failed else 'all passed'), '',
            'Changed files tested (%d):' % len(changed)] + ['- `%s`' % c for c in changed] + \
           ['', '| Test | Result | Problems | Seconds | Log |', '|---|---|---|---|---|'] + \
@@ -113,6 +115,15 @@ def main(a):
                 and devtool.get_status(t) == 'ready-for-test'] if os.path.isdir(devtool.TASKS) else []
         if not todo:
             print('no task is ready-for-test'); return 0
+    probs = devtool.sync_problems()
+    if probs:
+        when = stamp()
+        log = write_fail_log('sync_check', ', '.join(t or 'baseline' for t in todo), 'Dev/devtool.py (sync-check)',
+                             ['main and dev-test do not match 1:1, so no test was run. '
+                              'Fix: python3 -I Dev/devtool.py sync'] + probs, when)
+        print('main and dev-test do not match 1:1; nothing tested. See ' + log)
+        return 1
+    print('dev-test matches main 1:1')
     ok = True
     for t in todo:
         print('Testing %s' % (t or 'baseline (main)'))

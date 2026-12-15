@@ -1,31 +1,38 @@
 #!/usr/bin/env python3
-"""Developer tool for the Dev & Testing layer (see Dev/README.md).
+"""Developer tool for the dev-test branch (see Dev/README.md).
 
-Run from the repository root:
-  python3 -I Dev/devtool.py new <task-id> "<one-line idea>"      start a task folder
-  python3 -I Dev/devtool.py checkout <task-id> <repo/path> ...    copy files from the baseline into the task
+Run from the repository root, on the dev-test branch:
+  python3 -I Dev/devtool.py sync-check                            does dev-test match main 1:1? (every command below checks first)
+  python3 -I Dev/devtool.py sync                                  bring main's latest commits into dev-test, then check again
+  python3 -I Dev/devtool.py new <task-id> "<one-line idea>"       start a task folder
+  python3 -I Dev/devtool.py checkout <task-id> <repo/path> ...    copy project files into the task
+  python3 -I Dev/devtool.py build <task-id> <script> [args]       run a generator on the project + the task's files and
+                                                                  keep every file it changed in the task
   python3 -I Dev/devtool.py log <task-id> <dev-name> "<summary>"  write Dev/logs/<dev-name>_<date & time>.txt
-  python3 -I Dev/devtool.py build <task-id> <script> [args]     run a generator on main + the task's files and
-                                                                 keep every file it changed in the task
-  python3 -I Dev/devtool.py ready <task-id>                       hand the task to the Tester
-  python3 -I Dev/devtool.py approve <task-id> "<who/where>"       record the owner's go-ahead (after tests pass)
-  python3 -I Dev/devtool.py promote <task-id>                     copy the task's files into a branch cut from main
+  python3 -I Dev/devtool.py ready <task-id>                       write the hand-over file and pass the task to the Tester
+  python3 -I Dev/devtool.py approve <task-id> "<owner>" "<owner's confirmation message>"
+                                                                  record the go-ahead in Test/Good-to-go.txt (tests must have passed)
+  python3 -I Dev/devtool.py promote <task-id>                     copy the task's files into branch promote/<task-id> cut from main
   python3 -I Dev/devtool.py status                                list every task and its status
 
 Statuses, in order: in-development -> ready-for-test -> tests-failed | tests-passed -> approved -> promoted.
 A failed task goes back to in-development when the developer changes it.
 """
-import datetime, filecmp, os, re, shutil, subprocess, sys, tempfile
+import datetime, filecmp, os, re, shutil, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DEV = os.path.join(ROOT, 'Dev')
 TASKS = os.path.join(DEV, 'tasks')
 LOGS = os.path.join(DEV, 'logs')
+TEST = os.path.join(ROOT, 'Test')
+STAGING = os.path.join(TEST, 'staging')
+GOOD_TO_GO = os.path.join(TEST, 'Good-to-go.txt')
 STATUSES = ['in-development', 'ready-for-test', 'tests-failed', 'tests-passed', 'approved', 'promoted']
-# What a staging copy holds from the baseline. data/ outside data/csv is not in git.
+# What a test copy holds from the project.
 STAGE_PATHS = ['site', 'data/csv', 'scripts']
-# Workspace folders that never go to main.
-LAYER_DIRS = ('Dev/', 'Test/', '.claude/', '.github/workflows/dev-tests.yml', 'CLAUDE.md')
+# The workflow's own files: they exist only on dev-test and never go to main. Everything else must match main 1:1.
+LAYER_PATHS = ('Dev/', 'Test/', '.claude/', '.github/workflows/dev-tests.yml', 'CLAUDE.md')
+MAIN = 'origin/main'
 
 
 def stamp():
@@ -42,6 +49,89 @@ def safe_name(s):
         sys.exit('name is empty after removing unsafe characters')
     return s
 
+
+def git(*a, check=True, binary=False):
+    r = subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=not binary)
+    if check and r.returncode:
+        sys.exit('git %s failed:\n%s' % (' '.join(a), r.stderr if not binary else r.stderr.decode()))
+    return r.stdout if binary else r.stdout.strip()
+
+
+def is_layer(path):
+    return path.startswith(LAYER_PATHS) or path in LAYER_PATHS
+
+
+# ---------- main <-> dev-test 1:1 check ----------
+
+def fetch_main():
+    """Refresh origin/main; offline, the last fetched copy is used (and said so)."""
+    r = subprocess.run(['git', 'fetch', '-q', 'origin', 'main:refs/remotes/origin/main'], cwd=ROOT, capture_output=True, text=True)
+    if subprocess.run(['git', 'rev-parse', '--verify', '-q', MAIN], cwd=ROOT, capture_output=True).returncode:
+        sys.exit('cannot read main: git fetch origin main failed:\n' + r.stderr)
+    if r.returncode:
+        print('(could not reach GitHub; comparing with the copy of main fetched last time)')
+    return r.returncode == 0
+
+
+def tree(ref):
+    out = {}
+    for line in git('ls-tree', '-r', '-z', ref, binary=True).split(b'\0'):
+        if line:
+            meta, path = line.split(b'\t', 1)
+            out[path.decode()] = meta.split()[2].decode()
+    return out
+
+
+def sync_problems():
+    """Differences between main and dev-test outside the workflow folders, committed or not."""
+    fetch_main()
+    m, d = tree(MAIN), tree('HEAD')
+    probs = []
+    for p in sorted(set(m) | set(d)):
+        if is_layer(p):
+            continue
+        if p not in d:
+            probs.append('only on main (missing from dev-test): ' + p)
+        elif p not in m:
+            probs.append('only on dev-test (not on main): ' + p)
+        elif m[p] != d[p]:
+            probs.append('different from main: ' + p)
+    for line in git('status', '--porcelain', '-z', '--untracked-files=all', binary=True).decode().split('\0'):
+        p = line[3:]
+        if p and not is_layer(p):
+            probs.append('changed in the working folder, not committed: ' + p)
+    return probs
+
+
+def require_sync(what):
+    probs = sync_problems()
+    if probs:
+        msg = ['main and dev-test do not match 1:1, so %s cannot start.' % what,
+               'Run: python3 -I Dev/devtool.py sync   (brings main\'s latest into dev-test)', ''] + probs[:50]
+        if len(probs) > 50:
+            msg.append('... and %d more' % (len(probs) - 50))
+        sys.exit('\n'.join(msg))
+
+
+def cmd_sync_check():
+    probs = sync_problems()
+    if probs:
+        print('NOT matching main (%d difference(s)):' % len(probs))
+        print('\n'.join('  ' + p for p in probs))
+        sys.exit(1)
+    print('dev-test matches main 1:1 (main @ %s), apart from the workflow files: %s'
+          % (git('rev-parse', '--short', MAIN), ', '.join(LAYER_PATHS)))
+
+
+def cmd_sync():
+    if git('status', '--porcelain'):
+        sys.exit('commit your work first')
+    fetch_main()
+    git('merge', '--no-edit', MAIN)
+    cmd_sync_check()
+
+
+# ---------- tasks ----------
 
 def task_dir(tid, must_exist=True):
     d = os.path.join(TASKS, safe_name(tid))
@@ -63,19 +153,16 @@ def set_status(tid, st):
         f.write('%s  %s\n' % (now_iso(), st))
 
 
-def baseline_ref():
-    """main as the remote knows it, else local main."""
-    for ref in ('origin/main', 'main'):
-        if subprocess.run(['git', 'rev-parse', '--verify', '-q', ref], cwd=ROOT, capture_output=True).returncode == 0:
-            return ref
-    sys.exit('cannot find main or origin/main; run: git fetch origin main')
+def task_files(tid):
+    src = os.path.join(task_dir(tid), 'files')
+    return sorted(os.path.relpath(os.path.join(r, f), src).replace(os.sep, '/') for r, _, fs in os.walk(src) for f in fs)
 
 
 TASK_TEMPLATE = """# {tid}
 
 Idea: {idea}
 Started: {when}
-Baseline: {base} @ {sha}
+main at start: {sha}
 
 ## Layers (bottom to top: finish each before the next)
 - [ ] 1. Data / backend: source tables (data/csv), meta_extra.json, generator scripts (scripts/)
@@ -96,68 +183,80 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 
 
 def cmd_new(tid, idea):
+    require_sync('a new task')
     tid = safe_name(tid)
     d = task_dir(tid, must_exist=False)
     if os.path.exists(d):
         sys.exit('task already exists: ' + tid)
     os.makedirs(os.path.join(d, 'files'))
-    base = baseline_ref()
-    sha = subprocess.run(['git', 'rev-parse', '--short', base], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    sha = git('rev-parse', '--short', MAIN)
     with open(os.path.join(d, 'TASK.md'), 'w') as f:
-        f.write(TASK_TEMPLATE.format(tid=tid, idea=idea, when=now_iso(), base=base, sha=sha))
-    with open(os.path.join(d, 'BASELINE'), 'w') as f:
-        f.write(sha + '\n')
+        f.write(TASK_TEMPLATE.format(tid=tid, idea=idea, when=now_iso(), sha=sha))
     set_status(tid, 'in-development')
-    print('created Dev/tasks/%s (baseline %s %s)' % (tid, base, sha))
+    print('created Dev/tasks/%s (main %s)' % (tid, sha))
 
 
 def cmd_checkout(tid, paths):
+    require_sync('development')
     d = task_dir(tid)
-    base = baseline_ref()
     for p in paths:
         p = p.strip('/').replace('\\', '/')
-        if p.startswith(LAYER_DIRS) or '..' in p.split('/'):
+        if is_layer(p) or '..' in p.split('/'):
             sys.exit('not a project file: ' + p)
         dst = os.path.join(d, 'files', p)
         if os.path.exists(dst):
             print('already in task, kept as is:', p); continue
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        r = subprocess.run(['git', 'show', '%s:%s' % (base, p)], cwd=ROOT, capture_output=True)
-        if r.returncode == 0:
-            open(dst, 'wb').write(r.stdout)
-            print('copied from %s: %s' % (base, p))
+        src = os.path.join(ROOT, p)
+        if os.path.isfile(src):
+            shutil.copyfile(src, dst)
+            print('copied: %s' % p)
         else:
             open(dst, 'wb').close()
-            print('new file (not on main): %s' % p)
+            print('new file (not in the project yet): %s' % p)
     if get_status(tid) != 'in-development':
         set_status(tid, 'in-development')
 
 
-def build_stage(files_dir):
-    """Temporary folder: the baseline (main) from git, then the task's files on top. Returns (folder, changed paths)."""
-    stage = tempfile.mkdtemp(prefix='wme_stage_')
-    arch = subprocess.run(['git', 'archive', baseline_ref()] + STAGE_PATHS, cwd=ROOT, capture_output=True, check=True).stdout
-    subprocess.run(['tar', '-x', '-C', stage], input=arch, check=True)
+def copy_project(dst):
+    for p in STAGE_PATHS:
+        shutil.copytree(os.path.join(ROOT, p), os.path.join(dst, p), ignore=shutil.ignore_patterns('__pycache__', 'node_modules'))
+
+
+def overlay(files_dir, dst):
     changed = []
-    if files_dir:
-        for r, _, fs in os.walk(files_dir):
-            for f in fs:
-                rel = os.path.relpath(os.path.join(r, f), files_dir).replace(os.sep, '/')
-                dst = os.path.join(stage, rel)
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copyfile(os.path.join(r, f), dst)
-                changed.append(rel)
-    return stage, sorted(changed)
+    for r, _, fs in os.walk(files_dir):
+        for f in fs:
+            rel = os.path.relpath(os.path.join(r, f), files_dir).replace(os.sep, '/')
+            os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
+            shutil.copyfile(os.path.join(r, f), os.path.join(dst, rel))
+            changed.append(rel)
+    return sorted(changed)
+
+
+def build_stage(files_dir, label):
+    """Test/staging/<label>/: the project's files on dev-test (identical to main) with the task's files on top.
+    Kept after a run so the owner can preview it; ignored by git; replaced by the next run."""
+    stage = os.path.join(STAGING, safe_name(label))
+    shutil.rmtree(stage, ignore_errors=True)
+    os.makedirs(stage)
+    copy_project(stage)
+    return stage, (overlay(files_dir, stage) if files_dir else [])
 
 
 def cmd_build(tid, script, args):
-    """Run a generator (python or node) inside a staging copy; files it changes are copied into the task."""
+    """Run a generator (python or node) in a scratch copy under Dev/.build; files it changes are kept in the task."""
+    require_sync('development')
     files = os.path.join(task_dir(tid), 'files')
-    stage, _ = build_stage(files)
-    before = tempfile.mkdtemp(prefix='wme_before_')
+    work = os.path.join(DEV, '.build')
+    shutil.rmtree(work, ignore_errors=True)
+    stage, before = os.path.join(work, 'run'), os.path.join(work, 'before')
+    os.makedirs(stage)
+    kept = []
     try:
-        for p in STAGE_PATHS:
-            shutil.copytree(os.path.join(stage, p), os.path.join(before, p))
+        copy_project(stage)
+        overlay(files, stage)
+        shutil.copytree(stage, before)
         script = script.strip('/')
         runner = {'.py': [sys.executable, '-I'], '.js': ['node'], '.cjs': ['node'], '.mjs': ['node']}.get(os.path.splitext(script)[1])
         if not runner:
@@ -165,7 +264,6 @@ def cmd_build(tid, script, args):
         r = subprocess.run(runner + [os.path.join(stage, script)] + list(args), cwd=stage)  # repository root of the copy
         if r.returncode:
             sys.exit('the script failed; nothing was copied into the task')
-        kept = []
         for p in STAGE_PATHS:
             for d, _, fs in os.walk(os.path.join(stage, p)):
                 if '__pycache__' in d or 'node_modules' in d:
@@ -180,76 +278,101 @@ def cmd_build(tid, script, args):
                         kept.append(rel)
         print('kept in the task: %s' % (', '.join(kept) or 'nothing changed'))
     finally:
-        shutil.rmtree(stage, ignore_errors=True)
-        shutil.rmtree(before, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
     if kept and get_status(tid) != 'in-development':
         set_status(tid, 'in-development')
 
 
 def cmd_log(tid, dev, summary):
-    d = task_dir(tid)
+    task_dir(tid)
     os.makedirs(LOGS, exist_ok=True)
     name = '%s_%s.txt' % (safe_name(dev), stamp())
-    files = sorted(os.path.relpath(os.path.join(r, f), os.path.join(d, 'files'))
-                   for r, _, fs in os.walk(os.path.join(d, 'files')) for f in fs)
+    files = task_files(tid)
     body = ['Developer: ' + dev, 'Task: ' + tid, 'Time: ' + now_iso(), 'Status: ' + get_status(tid), '',
             'Summary:', summary, '', 'Files in the task (%d):' % len(files)] + ['  ' + f for f in files]
     open(os.path.join(LOGS, name), 'w').write('\n'.join(body) + '\n')
     print('wrote Dev/logs/' + name)
 
 
+def dev_logs_for(tid):
+    if not os.path.isdir(LOGS):
+        return []
+    return sorted(f for f in os.listdir(LOGS) if f.endswith('.txt')
+                  and ('Task: %s\n' % tid) in open(os.path.join(LOGS, f), encoding='utf-8').read())
+
+
+def section(md, title):
+    m = re.search(r'## %s.*?\n(.*?)(?=\n## |\Z)' % re.escape(title), md, re.S)
+    v = m.group(1).strip() if m else ''
+    return v if v.strip('- \n') else ''
+
+
 def cmd_ready(tid):
+    require_sync('the hand-over to testing')
     d = task_dir(tid)
-    if not any(fs for _, _, fs in os.walk(os.path.join(d, 'files'))):
+    files = task_files(tid)
+    if not files:
         sys.exit('the task has no files yet')
+    md = open(os.path.join(d, 'TASK.md'), encoding='utf-8').read()
+    hand = ['# Hand-over to testing: ' + tid, '', 'Time: ' + now_iso(), 'main: ' + git('rev-parse', '--short', MAIN), '',
+            '## Expected result', section(md, 'Expected result') or '(not filled in)', '',
+            '## Tests asked for', section(md, 'Task-specific tests') or '(none)', '',
+            '## Files to test (%d)' % len(files)] + ['- `%s`' % f for f in files] + \
+           ['', '## Development logs'] + (['- `Dev/logs/%s`' % f for f in dev_logs_for(tid)] or ['(none)'])
+    open(os.path.join(d, 'HANDOVER.md'), 'w').write('\n'.join(hand) + '\n')
     set_status(tid, 'ready-for-test')
-    print('%s is ready for the Tester: python3 -I Test/run_tests.py %s' % (tid, tid))
+    print('wrote Dev/tasks/%s/HANDOVER.md; ready for the Tester: python3 -I Test/run_tests.py %s' % (tid, tid))
 
 
-def cmd_approve(tid, who):
+def last_report(tid):
+    rep = os.path.join(TEST, 'reports')
+    rs = sorted(f for f in os.listdir(rep) if f.startswith(tid + '_')) if os.path.isdir(rep) else []
+    return rs[-1] if rs else None
+
+
+def cmd_approve(tid, who, message):
     if get_status(tid) != 'tests-passed':
         sys.exit('only a task whose tests passed can be approved (now: %s)' % get_status(tid))
-    with open(os.path.join(task_dir(tid), 'APPROVAL.txt'), 'w') as f:
-        f.write('Approved by: %s\nTime: %s\n' % (who, now_iso()))
+    require_sync('approval')
+    entry = ['=' * 72, 'Task: ' + tid, 'Time: ' + now_iso(), 'Confirmed by: ' + who,
+             'Confirmation message:', '  ' + message.strip().replace('\n', '\n  '),
+             'Passing test report: Test/reports/%s' % last_report(tid), 'main at approval: ' + git('rev-parse', '--short', MAIN),
+             'Files going to main:'] + ['  ' + f for f in task_files(tid)]
+    new = not os.path.exists(GOOD_TO_GO)
+    with open(GOOD_TO_GO, 'a', encoding='utf-8') as f:
+        if new:
+            f.write('Good to go: the owner\'s confirmations that a tested task may go to main.\n'
+                    'One entry per task, newest last. Written by: python3 -I Dev/devtool.py approve\n')
+        f.write('\n'.join(entry) + '\n')
     set_status(tid, 'approved')
-    print('approved; next: python3 -I Dev/devtool.py promote %s' % tid)
-
-
-def git(*a, check=True):
-    r = subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True)
-    if check and r.returncode:
-        sys.exit('git %s failed:\n%s' % (' '.join(a), r.stderr))
-    return r.stdout.strip()
+    print('recorded in Test/Good-to-go.txt; next: python3 -I Dev/devtool.py promote %s' % tid)
 
 
 def cmd_promote(tid):
     """Make branch promote/<task> from main holding only the task's files (no Dev/ or Test/)."""
     if get_status(tid) != 'approved':
         sys.exit('promote needs the owner\'s approval first (status now: %s)' % get_status(tid))
+    if not os.path.exists(GOOD_TO_GO) or ('Task: %s\n' % tid) not in open(GOOD_TO_GO, encoding='utf-8').read():
+        sys.exit('no confirmation for %s in Test/Good-to-go.txt' % tid)
     if git('status', '--porcelain'):
-        sys.exit('commit or stash your changes first')
-    d = task_dir(tid)
-    src = os.path.join(d, 'files')
-    files = sorted(os.path.relpath(os.path.join(r, f), src) for r, _, fs in os.walk(src) for f in fs)
-    base = baseline_ref()
+        sys.exit('commit your work first')
+    require_sync('promotion')
+    files = task_files(tid)
     here = git('rev-parse', '--abbrev-ref', 'HEAD')
     branch = 'promote/' + safe_name(tid)
-    tmp = os.path.join(ROOT, '.promote_tmp')
+    tmp = os.path.join(DEV, '.promote')
     shutil.rmtree(tmp, ignore_errors=True)
-    shutil.copytree(src, tmp)  # the files must survive the branch switch
-    git('checkout', '-B', branch, base)
+    shutil.copytree(os.path.join(task_dir(tid), 'files'), tmp)  # the files must survive the branch switch
+    git('checkout', '-q', '-B', branch, MAIN)
     try:
-        for f in files:
-            dst = os.path.join(ROOT, f)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(os.path.join(tmp, f), dst)
+        overlay(tmp, ROOT)
         git('add', '--', *files)
-        git('commit', '-m', '%s (promoted from Dev/tasks/%s after tests passed)' % (tid, tid))
+        git('commit', '-q', '-m', '%s (promoted from dev-test after tests passed; see Test/Good-to-go.txt there)' % tid)
     finally:
+        git('checkout', '-q', here)
         shutil.rmtree(tmp, ignore_errors=True)
-        git('checkout', here)
     set_status(tid, 'promoted')
-    print('branch %s holds %d file(s) on top of %s; push it and open a PR into main' % (branch, len(files), base))
+    print('branch %s holds %d file(s) on top of main; push it and open a PR into main' % (branch, len(files)))
 
 
 def cmd_status():
@@ -264,12 +387,14 @@ def main(a):
     if not a or a[0] in ('-h', '--help'):
         print(__doc__); return
     c, r = a[0], a[1:]
-    if c == 'new' and len(r) == 2: cmd_new(*r)
+    if c == 'sync-check' and not r: cmd_sync_check()
+    elif c == 'sync' and not r: cmd_sync()
+    elif c == 'new' and len(r) == 2: cmd_new(*r)
     elif c == 'checkout' and len(r) >= 2: cmd_checkout(r[0], r[1:])
-    elif c == 'log' and len(r) == 3: cmd_log(*r)
     elif c == 'build' and len(r) >= 2: cmd_build(r[0], r[1], r[2:])
+    elif c == 'log' and len(r) == 3: cmd_log(*r)
     elif c == 'ready' and len(r) == 1: cmd_ready(*r)
-    elif c == 'approve' and len(r) == 2: cmd_approve(*r)
+    elif c == 'approve' and len(r) == 3: cmd_approve(*r)
     elif c == 'promote' and len(r) == 1: cmd_promote(*r)
     elif c == 'status' and not r: cmd_status()
     else: sys.exit(__doc__)

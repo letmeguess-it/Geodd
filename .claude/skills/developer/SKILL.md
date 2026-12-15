@@ -1,11 +1,14 @@
 ---
 name: developer
-description: Build a new or parked World Meta Explorer idea on the Dev & Testing branch, inside Dev/tasks/, bottom to top (data, then middle, then frontend), log the work, and hand it to the Tester. Use for any new feature, data change or fix before it goes near main.
+description: Build a new or parked World Meta Explorer idea on the dev-test branch, inside Dev/tasks/, bottom to top (data, then middle, then frontend), log the work, and hand it to the Tester. Use for any new feature, data change or fix before it goes near main.
 ---
 
 # Developer (Dev & Testing layer)
 
-Read `Dev/README.md` first. You are on the Dev & Testing branch, never on `main`.
+Read `Dev/README.md` first. You are on the `dev-test` branch, never on `main`.
+
+0. **Check main and dev-test match 1:1:** `python3 -I Dev/devtool.py sync-check`. If it lists differences, run
+   `python3 -I Dev/devtool.py sync`, commit, and check again. Do not start until it passes.
 
 1. **Start the task.** `python3 -I Dev/devtool.py new <task-id> "<the idea in one line>"`. Use a short kebab-case id
    (`japan-plate-fix`). Fill in `TASK.md`: the expected result the owner should see, and which layers it touches.
@@ -18,14 +21,14 @@ Read `Dev/README.md` first. You are on the Dev & Testing branch, never on `main`
    To run a generator: `python3 -I Dev/devtool.py build <task-id> <script path> [args]` (for example
    `scripts/meta/build_data.py`). It runs from the repository root of a temporary copy (main + the task's files)
    and keeps every file the script changed in the task.
-   Do not edit the real `site/`, `data/` or `scripts/` on this branch.
+   Do not edit the project's own `site/`, `data/` or `scripts/` on this branch: they must stay identical to `main`.
 4. **Follow the project rules** (CLAUDE.md / project instructions): smallest change, no new frameworks or build
    steps, escape data put into HTML, keep keyboard, ARIA, mobile, dark mode and offline behaviour, give every
    changed site file a new `?v=` stamp in `index.html` (check out `site/index.html` too), and never rebuild the
    geo release set unless the task is about it.
 5. **Log each finished step.** `python3 -I Dev/devtool.py log <task-id> developer "<what was done and why>"`.
    One log per completed step (per layer is a good size).
-6. **Hand over.** `python3 -I Dev/devtool.py ready <task-id>`, then run the Tester skill (or
+6. **Hand over.** `python3 -I Dev/devtool.py ready <task-id>` (writes `Dev/tasks/<task-id>/HANDOVER.md`), then run the Tester skill (or
    `python3 -I Test/run_tests.py <task-id>`). Commit and push the branch; the Tester workflow also runs on push.
 7. **If tests fail,** read the newest `Test/logs/<test>_<time>.txt`, fix the copies, log the fix, mark ready again.
    Repeat until the report says all passed. Never weaken or delete a shared test to make a task pass.

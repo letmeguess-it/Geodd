@@ -1,17 +1,20 @@
 ---
 name: tester
-description: Test a World Meta Explorer task from Dev/tasks/ on the Dev & Testing branch, write task-specific tests into Test/tasks/, run every test, and record failure logs and the report in Test/. Use right after the Developer marks a task ready-for-test, or when asked to test or re-test a task.
+description: Test a World Meta Explorer task from Dev/tasks/ on the dev-test branch, write task-specific tests into Test/tasks/, run every test, and record failure logs and the report in Test/. Use right after the Developer marks a task ready-for-test, or when asked to test or re-test a task.
 ---
 
 # Tester (Dev & Testing layer)
 
-Read `Test/README.md` first.
+Read `Test/README.md` first. You are on the `dev-test` branch.
+
+0. **Check main and dev-test match 1:1:** `python3 -I Dev/devtool.py sync-check` (the runner also checks and refuses,
+   logging `Test/logs/sync_check_<time>.txt`). If they differ, sync first; test nothing until they match.
 
 1. **Pick up work.** `python3 -I Dev/devtool.py status` lists tasks; take every one marked `ready-for-test`.
-   Read its `TASK.md` (the expected result) and the newest `Dev/logs/` entries for it.
+   Read its `Dev/tasks/<task-id>/HANDOVER.md` (expected result, tests wanted, files, development logs).
 2. **Write task tests.** For what this task promises, add `Test/tasks/<task-id>/test_<what>.py` with
    `run(stage, changed)` returning a list of problems (empty list = passed). `stage` is a temporary copy of `main`
-   with the task's files on top; read files from there, never from the real `site/` or from `Dev/`.
+   (the project with the task's files on top), which is `Test/staging/<task-id>/`; read files from there.
    Test the observable result (values in data.js, an element in index.html, a function's output via node),
    not the code's wording.
 3. **Run.** `python3 -I Test/run_tests.py <task-id>`. It runs the shared tests in `Test/tests/` and the task's tests,

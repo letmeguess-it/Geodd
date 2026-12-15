@@ -1,12 +1,12 @@
 name: Tester (Dev & Testing layer)
-# The automatic Tester. When a developer pushes a task to the Dev & Testing branch, this picks up every
+# The automatic Tester. When a developer pushes a task to the dev-test branch, this checks that main and dev-test match 1:1, picks up every
 # task in Dev/tasks/ whose STATUS is ready-for-test, runs Test/run_tests.py on it, and commits the results
 # back to the same branch: Test/logs/<test name>_<date & time>.txt for each failure, Test/reports/ for each
 # run, and the task's new STATUS (tests-passed or tests-failed).
-# This file exists only on the Dev & Testing branch. It never deploys anything; main's pages.yml does that.
+# This file exists only on the dev-test branch. It never deploys anything; main's pages.yml does that.
 on:
   push:
-    branches: [dev-test, 'claude/**']
+    branches: [dev-test]
     paths: ['Dev/tasks/**', 'Test/**']
   workflow_dispatch:
 permissions:
