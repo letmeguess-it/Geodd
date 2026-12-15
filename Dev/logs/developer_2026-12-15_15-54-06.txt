@@ -1,0 +1,11 @@
+Developer: developer
+Task: keep-running-offline
+Time: 2026-12-15T15:54:06+00:00
+Status: in-development
+
+Summary:
+Frontend: Practice (desktop/play.js) now handles a question photo that can't load (offline or plonkit.net down): answers disabled, note shown, question not counted, 'Try another photo' moves on. Small .pl-off style and new play.js ?v= stamp in index.html. Probed the page with all outside servers blocked: only tiles.openfreemap.org and www.plonkit.net were called, no script errors; other views already had fallbacks. Layers 1 and 2 n/a.
+
+Files in the task (2):
+  site/desktop/play.js
+  site/index.html

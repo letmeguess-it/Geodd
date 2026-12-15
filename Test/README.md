@@ -30,6 +30,7 @@ It also runs by itself on every push to `dev-test` that touches `Dev/tasks/` or 
 | 2/3 | `test_js_syntax` | every hand-written script parses (`node --check`) |
 | 3 | `test_page_references` | `index.html` points only at files that exist; a changed file gets a new `?v=` |
 | 3 | `test_page_smoke` | the page opens in headless Chromium (desktop and phone) and visits Study, Look-alikes, Practice and Globe without a script error |
+| 3 | `test_offline` | the page works with every outside server blocked (desktop and phone, no script error), and calls no outside server missing from its known list |
 
 ## Task tests (`Test/tasks/<task>/test_*.py`)
 The Tester writes tests for what the task itself should do (for example "Japan's calling code is +81 in data.js").
