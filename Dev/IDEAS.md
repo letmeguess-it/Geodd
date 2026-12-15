@@ -1,0 +1,21 @@
+# Ideas
+
+Ideas from the owner, recorded for discussion. A parked idea is not started until the owner says `/go <idea>`.
+
+## faster-first-load: split the site's files into smaller chunks
+- **Status:** parked (2026-12-15)
+- **Owner's words:** "To have a better performance at loading, break down the files into chunks if you have to."
+- **Restated:** make the first visit faster by loading only what the first screen needs, and fetching the rest
+  (big map files, MapLibre, data for other tabs) later or when a tab is opened.
+- **Measured on main @ 40433d6:** the page loads 29 files, about 3.6 MB raw / 1.3 MB gzipped. The big ones:
+  `maplibre-gl.mjs` 1.1 MB (295 KB gz, modulepreloaded at once), `geo/geo_lite.js` 963 KB (464 KB gz),
+  `d3.min.js` 274 KB, `geo/world.js` 237 KB, `desktop/app.js` 184 KB, `data/data.js` 160 KB,
+  `geo/clues_world.js` 130 KB. All scripts are `defer` (none block the first paint), but all download up front.
+- **Pros:** faster first screen, less data on phones, Globe/MapLibre users pay only when they open that view.
+- **Cons:** more moving parts (load-on-demand code, loading states); the project rule is "no build step", so
+  chunks must be hand-split files, not a bundler.
+- **Risks:** a tab opened before its chunk arrives (needs a waiting state); offline behaviour; every split file
+  needs its own `?v=` stamp; `test_geo_release_set` ties the geo files to one build stamp, so geo splitting must
+  go through the generator, not by hand.
+- **Open questions:** Which view should be instant (Study? Globe)? Is "lazy-load whole files" (simplest, likely
+  most of the gain) enough, or also split `geo_lite.js` per region? Add a page-weight budget test?
