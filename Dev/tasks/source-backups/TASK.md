@@ -26,3 +26,6 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 - test_backup_sources: every URL in a script is either backed up or listed with a reason; the plan (no network) covers
   geoBoundaries with metadata, Belgium ADM3, libphonenumber; Oman excluded; the licence filter keeps open licences and
   skips direct-permission, swisstopo and INE; the workflow runs only by hand, only asks for contents: write, never Pages.
+
+## Owner decision (2026-12-15)
+- geoBoundaries files under the swisstopo and INE licences: "Leave them out for now" (they stay in SKIPPED.txt; the build still downloads them live).
