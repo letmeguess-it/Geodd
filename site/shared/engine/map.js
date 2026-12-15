@@ -790,6 +790,7 @@
     let hoverN = null;
     function setHover(n) {
       if (S.hover === n && hoverN === n) return; S.hover = n; hoverN = n;
+      if (X.onHover) X.onHover(n); // app.js: a country rested on starts loading its Key Card photos
       if (map.getLayer('o-hover-line')) { const f = ['==', ['get', 'n'], n && n !== S.sel ? n : '']; map.setFilter('o-hover-line', f); map.setFilter('o-hover-fill', f); }
     }
     function paint() {
