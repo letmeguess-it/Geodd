@@ -1,0 +1,21 @@
+Developer: developer
+Task: rename-geodd
+Time: 2026-12-16T12:43:17+00:00
+Status: in-development
+
+Summary:
+Owner chose to rename the Cloudflare worker too: wrangler.jsonc name and docs/MIRROR.md now say geodd
+
+Files in the task (12):
+  README.md
+  docs/MIRROR.md
+  docs/notes.md
+  scripts/backup/backup_sources.py
+  scripts/backup/sources.json
+  scripts/borders/package.json
+  scripts/names/wikidata_regions.py
+  scripts/routes/build_routes.py
+  site/desktop/app.js
+  site/desktop/play.js
+  site/index.html
+  wrangler.jsonc

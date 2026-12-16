@@ -3,7 +3,7 @@ from any address (no root-absolute paths), and the page names the GitHub Pages a
 import json, os, re
 
 LIMIT_FILES, LIMIT_BYTES = 20000, 25 * 1024 * 1024  # Cloudflare static assets, free plan
-MAIN = 'https://letmeguess-it.github.io/Geoguessr/'
+MAIN = 'https://letmeguess-it.github.io/Geodd/'
 
 
 def run(stage, changed):
@@ -22,7 +22,7 @@ def run(stage, changed):
         if os.path.getsize(f) > LIMIT_BYTES: problems.append('%s is over 25 MiB' % os.path.relpath(f, stage))
         if f.endswith(('.html', '.js', '.css', '.mjs')):
             for m in re.findall(r'(?:src|href)="/(?!/)[^"]*"|url\(\s*[\'"]?/(?!/)[^)]*\)', open(f, encoding='utf-8', errors='replace').read()):
-                problems.append('%s: root-absolute path %s breaks under /Geoguessr/ or the mirror' % (os.path.relpath(f, stage), m))
+                problems.append('%s: root-absolute path %s breaks under /Geodd/ or the mirror' % (os.path.relpath(f, stage), m))
     html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
     canon = re.findall(r'<link rel="canonical" href="([^"]+)"', html)
     if canon != [MAIN]: problems.append('index.html needs exactly one canonical link to %s, found %s' % (MAIN, canon))

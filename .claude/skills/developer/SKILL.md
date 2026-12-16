@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Build a new or parked World Meta Explorer idea on the dev-test branch, inside Dev/tasks/, bottom to top (data, then middle, then frontend), log the work, and hand it to the Tester. Use for any new feature, data change or fix before it goes near main.
+description: Build a new or parked Geodd idea on the dev-test branch, inside Dev/tasks/, bottom to top (data, then middle, then frontend), log the work, and hand it to the Tester. Use for any new feature, data change or fix before it goes near main.
 ---
 
 # Developer (Dev & Testing layer)

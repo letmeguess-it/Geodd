@@ -1,6 +1,6 @@
 ---
 name: promote
-description: Move a World Meta Explorer task whose tests passed into a pull request against main, only after the owner has confirmed the result. Use when the owner says a tested task is good to go to main.
+description: Move a Geodd task whose tests passed into a pull request against main, only after the owner has confirmed the result. Use when the owner says a tested task is good to go to main.
 ---
 
 # Promote (Layer 2: main)

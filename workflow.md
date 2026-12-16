@@ -1,4 +1,4 @@
-# World Meta Explorer: development workflow (ruleset)
+# Geodd: development workflow (ruleset)
 
 These rules apply to every piece of work on this project: features, fixes, data changes, design changes and
 parked ideas. They are not optional, and nothing below may be skipped because a change looks small.

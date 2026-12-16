@@ -1,0 +1,20 @@
+Developer: developer
+Task: rename-geodd
+Time: 2026-12-16T12:42:20+00:00
+Status: in-development
+
+Summary:
+Renamed World Meta Explorer and the repo name Geoguessr to Geodd in 11 files (task copies); GeoGuessr game name and worker name left; bumped app.js/play.js ?v= stamps
+
+Files in the task (11):
+  README.md
+  docs/MIRROR.md
+  docs/notes.md
+  scripts/backup/backup_sources.py
+  scripts/backup/sources.json
+  scripts/borders/package.json
+  scripts/names/wikidata_regions.py
+  scripts/routes/build_routes.py
+  site/desktop/app.js
+  site/desktop/play.js
+  site/index.html

@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Test a World Meta Explorer task from Dev/tasks/ on the dev-test branch, write task-specific tests into Test/tasks/, run every test, and record failure logs and the report in Test/. Use right after the Developer marks a task ready-for-test, or when asked to test or re-test a task.
+description: Test a Geodd task from Dev/tasks/ on the dev-test branch, write task-specific tests into Test/tasks/, run every test, and record failure logs and the report in Test/. Use right after the Developer marks a task ready-for-test, or when asked to test or re-test a task.
 ---
 
 # Tester (Dev & Testing layer)
