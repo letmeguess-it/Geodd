@@ -1,0 +1,12 @@
+Developer: developer
+Task: phone-layout-5
+Time: 2026-12-16T17:29:25+00:00
+Status: in-development
+
+Summary:
+Key Card facts: Drives|Call tile + two-line Language tile at 44px; Study stages in a row; Look-alikes/Practice filters one row; list rise-in animations
+
+Files in the task (3):
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css
