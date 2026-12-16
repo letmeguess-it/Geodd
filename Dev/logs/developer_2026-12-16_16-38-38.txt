@@ -1,0 +1,13 @@
+Developer: developer
+Task: phone-layout-3
+Time: 2026-12-16T16:38:38+00:00
+Status: in-development
+
+Summary:
+Key Card facts: replaced the three tall tiles with one 30px row (Drives+Call in one tile with a divider, Language beside it, no caption); peek 232px. Compare on phones: full screen, Differs/All switch (Differs on first), pinned title row and names, fold line for same rows, 3-line look-alike note with tap to expand, smaller photos, rows slide in on first draw only, landscape tweaks. app.js: CMP_DIFF starts on for phones, switch and fold markup (hidden on desktop by CSS), CMP_SHOWN flag.
+
+Files in the task (4):
+  site/desktop/app.js
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css

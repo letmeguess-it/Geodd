@@ -1,0 +1,9 @@
+Test: test_compare
+Test file: Test/tasks/phone-layout-3/test_compare.py
+Task: phone-layout-3
+Time: 2026-12-16_16-38-39
+Result: FAILED
+
+Problems (2):
+- phone upright: Compare did not open
+- phone sideways: Compare did not open
