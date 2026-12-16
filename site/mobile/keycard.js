@@ -1,6 +1,7 @@
-// Mobile layout: the Key Card is locked to one height over the bottom of the map (user's choice, 10 Dec; it used to snap
-// to peek / half / full). The header (flag, name, ✕) stays put; everything under it scrolls inside the card, so every clue
-// is reachable without enlarging it. Does nothing in the desktop layout.
+// Mobile layout: the Key Card is a bottom sheet with two heights (16 Dec; it was locked to one height from 10 Dec):
+// PEEK (flag, name, the three key facts, the clue chips; the map stays visible) and FULL (the whole card, scrolling inside).
+// The header (flag, name, ✕) stays put; everything under it scrolls inside the card. Does nothing in the desktop layout.
+// - Swipe the header up or down (or tap the bar on top): peek <-> full. Pull a peeking card down to close it.
 // - Swipe the header left or right: next or previous country (same as the arrow keys on a keyboard).
 // - The Plonk It sub-tabs and photos slide sideways (mobile.css); open dropdowns cover the card, with a Done row (below).
 // app.js renders the card into #card; this file adds the gestures and tells app.js with two events:
@@ -9,8 +10,8 @@
 (function () {
   'use strict';
   var card = document.getElementById('card'); if (!card || !window.LAYOUT) return;
-  var SNAPS = ['peek', 'half', 'full'], snap = 'peek';
-  var LABEL = {peek: 'Show more of the Key Card', half: 'Show the whole Key Card', full: 'Show less of the Key Card'};
+  var SNAPS = ['peek', 'full'], snap = 'peek';
+  var LABEL = {peek: 'Show the whole Key Card', full: 'Show less of the Key Card'};
   var mobile = function () { return window.LAYOUT.mobile; };
   var side = function () { return window.LAYOUT.landscape; }; // phone on its side: the card is a panel on the right (mobile.css), no sheet heights
   var tell = function () { setTimeout(function () { document.dispatchEvent(new CustomEvent('geo-card-snap')); }, 260); };
@@ -31,7 +32,7 @@
     if (card.querySelector('.kc-grab')) return;
     var g = document.createElement('button');
     g.type = 'button'; g.className = 'kc-grab'; g.setAttribute('aria-label', LABEL[snap]);
-    g.addEventListener('click', function () { if (mobile()) setSnap(SNAPS[(SNAPS.indexOf(snap) + 1) % 3]); });
+    g.addEventListener('click', function () { if (mobile()) setSnap(SNAPS[(SNAPS.indexOf(snap) + 1) % SNAPS.length]); });
     card.insertBefore(g, card.firstChild);
   }
   // Dropdowns in the card (the Language list): in the locked card a list hanging under its button would be
@@ -47,22 +48,27 @@
     p.insertBefore(top, p.firstChild);
   }, true);
   // app.js replaces the card's content for each country: put the bar back; a card that closes opens at peek next time
-  var wasOpen = card.classList.contains('open');
+  var wasOpen = card.classList.contains('open'), lastFor = card.dataset.for, enterT = 0;
   new MutationObserver(function () {
     var open = card.classList.contains('open');
+    if (open && mobile()) { addGrab(); var gb = card.querySelector('.kc-grab'); if (gb) gb.setAttribute('aria-label', LABEL[snap]); } // app.js replaces the card's content for each country: put the bar back
+    if (mobile() && open && card.dataset.for !== lastFor) { // another country: the flag pops in and the facts slide up one after another (mobile.css, .kc-enter)
+      lastFor = card.dataset.for; card.classList.remove('kc-enter'); void card.offsetWidth; card.classList.add('kc-enter');
+      clearTimeout(enterT); enterT = setTimeout(function () { card.classList.remove('kc-enter'); }, 900);
+    }
     if (open && !wasOpen) setSnap('peek', true);
     if (open !== wasOpen) lift();
     wasOpen = open;
   }).observe(card, {childList: true, attributes: true, attributeFilter: ['class']});
-  setSnap('peek', true);
+  setSnap('peek', true); if (mobile()) addGrab();
 
   var d = null, eat = false;
   // the three heights, as in mobile/mobile.css (computed, not measured: toggling classes to measure would animate the sheet)
-  function heightOf(s) { var H = window.innerHeight, nav = document.querySelector('.mnav'), nh = nav ? nav.offsetHeight : 0; return s === 'peek' ? Math.min(330, H * 0.46) : s === 'half' ? H * 0.58 : nav && nh ? H - nh - 60 : H - 100; } // the bottom tab bar (nav.js) takes nh
+  function heightOf(s) { var H = window.innerHeight, nav = document.querySelector('.mnav'), nh = nav ? nav.offsetHeight : 0; return s === 'peek' ? Math.min(262, H * 0.4) : nav && nh ? H - nh - 60 : H - 100; } // the bottom tab bar (nav.js) takes nh
   card.addEventListener('pointerdown', function (e) {
     if (!mobile() || !card.classList.contains('open') || e.button > 0) return;
-    if (!e.target.closest('.kc-h')) return; // locked: only the header takes gestures (sideways = next / previous); the rest scrolls
-    if (e.target.closest('.kc-h button, .kc-h .pill, a, input, select')) return; // Close and the chips keep their taps
+    if (!e.target.closest('.kc-h, .kc-grab')) return; // only the header and the bar take gestures (sideways = next / previous, up and down = the two heights); the rest scrolls
+    if (e.target.closest('.kc-h button, a, input, select')) return; // Close keeps its tap; a drag that starts on a fact tile still swipes (its tap is swallowed after a drag)
     d = {x: e.clientX, y: e.clientY, t: e.timeStamp, h: card.getBoundingClientRect().height, header: !!e.target.closest('.kc-h'), id: e.pointerId, moved: false,
       hs: SNAPS.map(heightOf)};
   });
@@ -72,10 +78,11 @@
     if (!d.moved) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       d.moved = true; d.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
-      if (d.axis === 'y') { d = null; return; } // locked: no resizing
+      if (d.axis === 'y' && side()) { d = null; return; } // a side panel has one size
+      card.classList.add('dragging'); // no transitions while the finger moves the sheet
       try { card.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
     }
-    if (d.axis === 'y') { var nh = Math.max(d.hs[0] * 0.6, Math.min(d.hs[2], d.h - dy)); card.style.height = nh + 'px'; lift(nh); }
+    if (d.axis === 'y') { var nh = Math.max(d.hs[0] * 0.6, Math.min(d.hs[SNAPS.length - 1], d.h - dy)); card.style.height = nh + 'px'; lift(nh); }
   });
   function end(e) {
     if (!d || e.pointerId !== d.id) return;
@@ -89,7 +96,7 @@
     }
     var h = parseFloat(card.style.height) || was.h; card.style.height = '';
     var v = dy / dt, i; // px per ms; negative = upwards
-    if (Math.abs(v) > 0.5) i = Math.max(0, Math.min(2, SNAPS.indexOf(snap) + (v < 0 ? 1 : -1)));
+    if (Math.abs(v) > 0.5) i = Math.max(0, Math.min(SNAPS.length - 1, SNAPS.indexOf(snap) + (v < 0 ? 1 : -1)));
     else { i = 0; was.hs.forEach(function (x, k) { if (Math.abs(x - h) < Math.abs(was.hs[i] - h)) i = k; }); }
     if (i === 0 && h < was.hs[0] * 0.75 && dy > 0) { // pulled well below peek: close, like the ✕
       var x = card.querySelector('[data-a="close"]'); if (x) { setTimeout(function () { x.click(); }, 10); return; } // after the drag's own click is swallowed

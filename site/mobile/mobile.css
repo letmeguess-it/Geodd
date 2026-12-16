@@ -118,3 +118,43 @@ html[data-ui="mobile"][data-orient="landscape"] .cmp-in{border-radius:0;min-heig
 html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
 html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bottom:0}
 @media (prefers-reduced-motion: reduce){html[data-ui="mobile"][data-orient="landscape"] .card{transition:none}}
+
+
+/* ---------- 16 Dec, phone layout step 2: the Key Card ----------
+   Two heights (keycard.js): PEEK = flag, name and the three key facts as tiles, then the clue chips; FULL = the whole card.
+   A bar on top shows it can be pulled. The header is a grid: flag, name and ✕ on the first row, the three facts under them. */
+html[data-ui="mobile"] .card{height:min(262px,40dvh)} /* keycard.js heightOf("peek") must match */
+html[data-ui="mobile"] .kc-grab{display:flex}
+html[data-ui="mobile"] .card .kc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:2px 12px 8px}
+html[data-ui="mobile"] .card .kc-h .kc-id{display:contents}
+html[data-ui="mobile"] .card .kc-h .kc-flag{grid-column:1;grid-row:1;width:44px;height:30px;margin:0}
+html[data-ui="mobile"] .card .kc-h .kc-l1{grid-column:2;grid-row:1;min-width:0}
+html[data-ui="mobile"] .card .kc-h .kc-name{font-size:var(--fs-xl)}
+html[data-ui="mobile"] .card .kc-h .sp{display:none}
+html[data-ui="mobile"] .card .kc-h .ib{grid-column:3;grid-row:1}
+html[data-ui="mobile"] .card .kc-h .kc-l2{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin:0}
+/* the three facts as tiles with a small caption above each */
+html[data-ui="mobile"] .card .kc-l2>.pill,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;width:100%;max-width:none;min-height:50px;margin:0;padding:6px 10px;border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-md);font-weight:700;line-height:1.2;overflow:hidden}
+html[data-ui="mobile"] .card .kc-l2>.pill::before,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::before{grid-column:1/-1;font-size:var(--fs-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+html[data-ui="mobile"] .card .kc-l2>.pill:nth-child(1)::before{content:"Drives"}
+html[data-ui="mobile"] .card .kc-l2>.pill.call::before{content:"Call"}
+html[data-ui="mobile"] .card .kc-l2>.kc-lgp::before,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::before{content:"Language"}
+html[data-ui="mobile"] .card .kc-l2 .kc-lg{display:block;min-width:0}
+html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b{grid-template-columns:minmax(0,1fr) auto auto;list-style:none}
+html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::-webkit-details-marker{display:none}
+html[data-ui="mobile"] .card .kc-l2>details.kc-lg .lg-c{margin-left:2px}
+html[data-ui="mobile"] .card .kc-l2>details.kc-lg .rv{width:12px;height:12px}
+html[data-ui="mobile"] .card .kc-l2 .lg-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:700;color:var(--text)}
+/* peek: the section tabs (Clues / Routes / Compare) wait for the full height; the clue chips are the way in */
+html[data-ui="mobile"]:not([data-orient="landscape"]) .card.snap-peek .kc-tabs{display:none}
+/* motion: the sheet springs up with a small overshoot; a new country's flag pops in and the facts slide up one by one */
+html[data-ui="mobile"] .card{transition:transform .38s cubic-bezier(.2,.9,.25,1.05),opacity .2s ease,height .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes kc-pop{from{transform:scale(.55);opacity:0}to{transform:none;opacity:1}}
+@keyframes kc-rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+html[data-ui="mobile"] .card.kc-enter .kc-flag{animation:kc-pop .34s cubic-bezier(.2,.9,.25,1.2) both}
+html[data-ui="mobile"] .card.kc-enter .kc-l1{animation:kc-rise .3s ease .05s both}
+html[data-ui="mobile"] .card.kc-enter .kc-l2>*{animation:kc-rise .3s ease both}
+html[data-ui="mobile"] .card.kc-enter .kc-l2>*:nth-child(2){animation-delay:.06s}
+html[data-ui="mobile"] .card.kc-enter .kc-l2>*:nth-child(3){animation-delay:.12s}
+html[data-ui="mobile"] .card.dragging{transition:none}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .card.kc-enter .kc-flag,html[data-ui="mobile"] .card.kc-enter .kc-l1,html[data-ui="mobile"] .card.kc-enter .kc-l2>*{animation:none}html[data-ui="mobile"] .card{transition:none}}
