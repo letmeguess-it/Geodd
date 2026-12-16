@@ -215,3 +215,45 @@ html[data-ui="mobile"][data-orient="landscape"] .cmp-hd{padding:4px 12px}
 html[data-ui="mobile"][data-orient="landscape"] .cmp-ph{aspect-ratio:auto;height:120px}
 html[data-ui="mobile"] .pk-cap,html[data-ui="mobile"] .kc-bio,html[data-ui="mobile"] .kc-dom,html[data-ui="mobile"] .pk-hd span,html[data-ui="mobile"] .pk-hd a{font-size:var(--fs-md)}
 html[data-ui="mobile"] .pk-cr,html[data-ui="mobile"] .bio-k{font-size:var(--fs-xs)}
+
+
+/* ---------- 16 Dec, phone layout step 4: the Globe ----------
+   The map fills the whole screen. The search line floats over it as a rounded pill with the filter button beside it (no bar,
+   no divider line); the map buttons are one column of round buttons down the right edge, above the Key Card; the zoom slider
+   goes (pinching zooms; + and - stay); the credits (i) sit bottom left. Only on the Globe, and not over the start screen. */
+html[data-ui="mobile"] .body{position:relative}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side{position:absolute;z-index:50;top:max(8px, env(safe-area-inset-top, 0px));left:10px;right:56px;padding:0;gap:0;border:0;background:transparent;pointer-events:none;animation:gl-drop .32s cubic-bezier(.2,.8,.2,1) both}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side>*{pointer-events:auto}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side .sbar{flex:1 1 100%}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .sin{height:38px;border-radius:999px;border-color:var(--line-2);box-shadow:var(--shadow);padding-left:38px}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .sico{left:14px;top:19px}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .sacts{top:19px;right:8px}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .sres{margin-top:6px;padding:5px 12px;border-radius:var(--r-lg);background:var(--pop);border:1px solid var(--line-2);box-shadow:var(--shadow)}
+html[data-ui="mobile"] .stage.on-globe:not(.landing){position:absolute;inset:0}
+html[data-ui="mobile"] .stage.on-globe:not(.landing) .gfilt{top:max(8px, env(safe-area-inset-top, 0px));left:auto;right:10px;animation:gl-drop .32s .05s cubic-bezier(.2,.8,.2,1) both}
+html[data-ui="mobile"] .stage.on-globe:not(.landing) .gfilt-b{width:38px;height:38px;border-radius:50%}
+html[data-ui="mobile"] .gfilt-m{left:auto;right:0}
+/* the map buttons: one column at the right, riding above the Key Card */
+html[data-ui="mobile"] .gctl{left:auto;right:10px;flex-direction:column-reverse;align-items:center;gap:8px}
+html[data-ui="mobile"] .gctl>.ib:not(.lyr),html[data-ui="mobile"] #g-lay{position:static;width:38px;height:38px;border-radius:50%;box-shadow:var(--shadow)}
+html[data-ui="mobile"] .gctl .gzs{display:none}
+html[data-ui="mobile"] #g-lay{order:9}
+html[data-ui="mobile"] .lyrs{left:auto;right:calc(100% + 8px);bottom:0}
+html[data-ui="mobile"] .gctl>.ib:not(.lyr){animation:gl-rise .34s cubic-bezier(.2,.8,.2,1) both}
+html[data-ui="mobile"] .gctl>.ib:nth-child(2){animation-delay:.04s}html[data-ui="mobile"] .gctl>.ib:nth-child(3){animation-delay:.08s}html[data-ui="mobile"] .gctl>.ib:nth-child(n+4){animation-delay:.12s}
+/* the credits (i): bottom left, level with the lowest map button */
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{left:10px;right:60px;bottom:max(12px, calc(var(--sheet-h, 0px) + 12px));display:flex;justify-content:flex-start}
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right .maplibregl-ctrl{float:none;margin:0}
+/* the hint: a little pill that fades after a few seconds (map.js / app.js already hide it) */
+html[data-ui="mobile"] .gmsg{bottom:max(64px, calc(var(--sheet-h, 0px) + 64px));width:max-content;max-width:calc(100% - 130px);white-space:normal;text-align:center;font-size:var(--fs-xs);line-height:1.3;border-radius:var(--r-lg)}
+@keyframes gl-drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes gl-rise{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .side,html[data-ui="mobile"] .gfilt,html[data-ui="mobile"] .gctl>.ib:not(.lyr){animation:none!important}}
+/* sideways: the same, to the right of the rail; when the Key Card panel is open they all move left of it */
+html[data-ui="mobile"][data-orient="landscape"] .body:has(.stage.on-globe:not(.landing)) .side{left:8px}
+html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{left:8px;right:70px;bottom:12px}
+html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .body:has(.stage.on-globe:not(.landing)) .side{right:calc(360px + 70px)}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .stage.on-globe:not(.landing) .gfilt{right:calc(360px + 26px)}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .gctl{right:calc(360px + 26px)}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right{right:calc(360px + 70px)}
