@@ -29,3 +29,17 @@ Once an idea is developed, tested and live on `main`, it is removed from this fi
 - **Plan:** mock-ups in `/mnt/project-files/phone-layout/` (v2). Build order: 1 foundation (5 tabs, landscape rail and
   side panel), 2 Key Card (peek, full, side panel, animations), 3 Compare redesign, 4 Globe (floating search and
   controls), 5 Study, Look-alikes and Practice. Animations are built with each screen and respect "reduce motion".
+
+## start-screen: bring back the welcome / "what to do next" screen (fixed)
+- **Status:** parked (2026-12-17); removed from the live site (task `remove-landing`) because it has bugs
+- **Owner's words:** "Remove the landing tab that welcomes and suggests activities to do and park that as an idea in the repo.
+  It has bugs and we will fix and push it later."
+- **What it was:** the first screen on a fresh visit (`#land`, built by `paintLanding()` in `desktop/app.js`): "Learn to tell
+  every country apart", counts of countries, look-alike pairs and Plonk It guides, and four ways in: Decode a sign (search),
+  Follow the study path, Practise with real photos, Explore the globe (plus Random country, Random look-alike pair, All look-alikes).
+- **Where the code is:** still in `desktop/app.js` (`paintLanding`, `leaveLanding`, the `#land` click handler) and its CSS in
+  `index.html` (`.land*`). It is switched off by two lines that set `S.landing = false` (in `applyURL()` and in the Home-link
+  handler); setting them back to the old values (`u.landing && !u.sel && !u.cmp && !u.q` and `true`) turns it on again.
+- **Known problem:** the owner reports bugs; none are listed yet. To do: collect them, then fix before turning it back on.
+- **Phone notes:** the new phone Globe (floating search circle, filter button) was built with the start screen switched off.
+  When it returns, check that it does not hide the search circle, and that its "Start typing" button opens the search.

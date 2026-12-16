@@ -1,0 +1,11 @@
+Developer: developer
+Task: remove-landing
+Time: 2026-12-16T19:02:59+00:00
+Status: in-development
+
+Summary:
+Start screen switched off (two S.landing lines), idea parked in IDEAS.md
+
+Files in the task (2):
+  site/desktop/app.js
+  site/index.html
