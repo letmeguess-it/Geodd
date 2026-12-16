@@ -8,8 +8,8 @@
 (function () {
   'use strict';
   // app.js's own names, handed over as window.APP before the first view is mounted (app.js keeps its names private)
-  let PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows;
-  const bind = () => { ({PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows} = window.APP); };
+  let PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows, photoLink;
+  const bind = () => { ({PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows, photoLink} = window.APP); };
   const KEY = 'geo.play.v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = (m) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { /* storage off: this visit only */ } };
@@ -35,8 +35,9 @@
     const r = pick(fresh.length ? fresh : all);
     return {c, cat: r[1], id: c.code + ':' + r[0], tid: r[0], img: r[2].split('|')[0], text: r[3], sec: r[4] || '', url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
   }
-  // an answer's photo: a link to its tip; data-c and data-tid let hover (mouse) or a long press (touch) show it with its note (app.js)
-  const photoHTML = (p, w, code) => `<div class="pl-ph"${code && p.tid ? ` data-c="${esc(code)}" data-tid="${esc(p.tid)}"` : ''}><img src="${esc(PK_IMG(p.img, w || 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></div><p class="pl-phcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</p>`;
+  // an answer's photo: a link to its tip (single click or tap) with the hover / long-press tooltip like every other photo (app.js);
+  // on touch screens the link address is kept off the element so a long press shows the tooltip, not a link menu. No credit line here.
+  const photoHTML = (p, w, code) => `<a class="pl-ph"${code && p.tid ? ` data-c="${esc(code)}" data-tid="${esc(p.tid)}"` : ''} ${photoLink(p.url)} aria-label="Open this photo's tip on Plonk It (new tab)"><img src="${esc(PK_IMG(p.img, w || 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></a>`;
   // a question's photo (15 Dec): no link to its tip, which would give the answer away; credited in small type underneath instead.
   // The answer panel keeps photoHTML's links. A long press (or held click) still shows it large (app.js).
   const qPhotoHTML = (p) => `<div class="pl-ph pl-qph"><img src="${esc(PK_IMG(p.img, 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></div><p class="pl-phcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</p>`;
@@ -76,7 +77,7 @@
     const mine = q.photo || (Pc ? (await photoOf(c, [cat], null)) || (await photoOf(c, ANY_FB, null)) : null);
     const theirs = g ? (pkBest(g, cat) ? Object.assign({cat}, pkBest(g, cat)) : null) : null;
     if (ph) { ph.innerHTML = cell(c, mine, CLUE[(mine && mine.cat) || cat] || 'clue') + (g ? cell(g, theirs, CLUE[cat] || 'clue') : ''); imgErr(ph); }
-    const cg = box.querySelector('.pl-cmpg'); if (cg && cmpWith) { cg.innerHTML = cmpRows(c, cmpWith, false).html; cg.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true})); }
+    const cg = box.querySelector('.pl-cmpg'); if (cg && cmpWith) { cg.innerHTML = cmpRows(c, cmpWith).html; cg.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true})); }
   }
 
   /* ---------- PRACTICE ---------- */
