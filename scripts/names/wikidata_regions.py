@@ -27,7 +27,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-UA = 'WorldMetaExplorer-build/1.0 (https://github.com/letmeguess-it/Geoguessr; build script, run by hand)'
+UA = 'Geodd-build/1.0 (https://github.com/letmeguess-it/Geodd; build script, run by hand)'
 PF = {'ł': 'l', 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ß': 'ss'}
 
 
