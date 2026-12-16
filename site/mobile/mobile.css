@@ -93,3 +93,28 @@ html[data-ui="mobile"] .pk-sts{display:inline}
 html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{bottom:calc(max(12px, calc(var(--sheet-h, 0px) + 12px)) + 40px);transition:bottom .24s cubic-bezier(.2,.8,.2,1)}
 html[data-ui="mobile"].sheet-full .maplibregl-ctrl-bottom-right{visibility:hidden}
 html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{left:58px} /* Dec 16: an open credits line wraps instead of covering the layers button */
+
+
+/* ---------- 16 Dec: a phone turned sideways (layout.js sets html[data-orient="landscape"] on the mobile layout) ----------
+   The bottom tab bar becomes a slim rail on the left, so the whole height goes to the content; the Key Card is a panel on
+   the right instead of a sheet over the map (keycard.js stops setting sheet heights; app.js and map.js frame the country
+   beside it); Compare takes the screen to the right of the rail. */
+html[data-ui="mobile"][data-orient="landscape"]{--nav-h:0px;--rail-w:calc(76px + env(safe-area-inset-left, 0px))}
+html[data-ui="mobile"][data-orient="landscape"] .app{height:100dvh;padding-left:var(--rail-w)}
+html[data-ui="mobile"][data-orient="landscape"] .mnav{top:0;right:auto;bottom:0;left:0;width:var(--rail-w);height:auto;flex-direction:column;justify-content:center;gap:2px;padding:env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);overflow-y:auto;border-top:0;border-right:1px solid var(--line);box-shadow:none}
+html[data-ui="mobile"][data-orient="landscape"] .mn{flex:none;width:100%;padding:5px 0;font-size:var(--fs-xs)}
+html[data-ui="mobile"][data-orient="landscape"] .mn svg,html[data-ui="mobile"][data-orient="landscape"] .mm svg{width:26px;height:26px;padding:3px}
+html[data-ui="mobile"][data-orient="landscape"] .mn[aria-current="page"]::before,html[data-ui="mobile"][data-orient="landscape"] .mn-more.on::before{top:22%;bottom:22%;left:0;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
+html[data-ui="mobile"][data-orient="landscape"] .mnav-more:not([hidden]){right:auto;left:calc(var(--rail-w) + 8px);bottom:8px}
+html[data-ui="mobile"][data-orient="landscape"] .side{padding:4px 10px 4px} /* the search line, a little slimmer */
+/* the Key Card: a panel on the right, sliding in sideways */
+html[data-ui="mobile"][data-orient="landscape"] .card,html[data-ui="mobile"][data-orient="landscape"] .card.snap-half,html[data-ui="mobile"][data-orient="landscape"] .card.snap-full{top:8px;bottom:8px;left:auto;right:calc(8px + env(safe-area-inset-right, 0px));width:min(360px,46vw);height:auto;max-height:none;border-radius:16px;z-index:55;transform:translateX(115%);transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .18s ease} /* above the search line (z 50), below the rail (60) */
+html[data-ui="mobile"][data-orient="landscape"] .card.open{transform:none}
+html[data-ui="mobile"][data-orient="landscape"] .kc-grab{display:none}
+/* Compare: to the right of the rail, full height */
+html[data-ui="mobile"][data-orient="landscape"] .cmpv{left:var(--rail-w);height:100dvh;top:0}
+html[data-ui="mobile"][data-orient="landscape"] .cmp-in{border-radius:0;min-height:100%}
+/* the map's own buttons and credits: nothing rides above a sheet any more */
+html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
+html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bottom:0}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"][data-orient="landscape"] .card{transition:none}}
