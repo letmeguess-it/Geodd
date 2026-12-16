@@ -1,0 +1,152 @@
+{
+  "_about": "Every raw dataset the build scripts download, so a backup can be made of each (scripts/backup/backup_sources.py). Keep in step with the scripts: every URL in a script under scripts/ must start with a source's base or url here, or with a key of not_backed_up.",
+  "sources": [
+    {
+      "id": "natural-earth",
+      "name": "Natural Earth 1:10m vectors",
+      "licence": "Public domain",
+      "credit": "Made with Natural Earth. https://www.naturalearthdata.com/",
+      "used_by": [
+        "scripts/borders/fetch_sources.sh",
+        "scripts/landscape/build_rivers.py",
+        "scripts/routes/README.md"
+      ],
+      "base": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/",
+      "files": [
+        "ne_10m_admin_0_countries.geojson",
+        "ne_10m_admin_0_map_units.geojson",
+        "ne_10m_admin_1_states_provinces.geojson",
+        "ne_10m_rivers_lake_centerlines.geojson"
+      ]
+    },
+    {
+      "id": "geoboundaries",
+      "name": "geoBoundaries gbOpen (Runfola et al. 2020), simplified files with their metadata",
+      "licence": "Per country file, from its own metadata (boundaryLicense, with the licence's link in licenseSource); only open licences are backed up, see licence_allow and licence_deny",
+      "credit": "Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. https://www.geoboundaries.org/",
+      "used_by": [
+        "scripts/borders/fetch_sources.sh",
+        "scripts/borders/districts_0_fetch.sh",
+        "scripts/borders/boundary_licences.py"
+      ],
+      "kind": "geoboundaries",
+      "base": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/main/releaseData/gbOpen/",
+      "levels_all": [
+        "ADM1",
+        "ADM2"
+      ],
+      "adm3": [
+        "BEL",
+        "DEU",
+        "GRC",
+        "ITA",
+        "MLI",
+        "PAN"
+      ],
+      "exclude": {
+        "OMN/ADM2": "licence is a direct permission to geoBoundaries, not an open licence"
+      },
+      "licence_allow": [
+        "public domain",
+        "cc0",
+        "pddl",
+        "creative commons attribution",
+        "cc by",
+        "open database license",
+        "open government",
+        "etalab",
+        "data license germany",
+        "singapore open data"
+      ],
+      "licence_deny": [
+        "noncommercial",
+        "non-commercial",
+        "noderiv",
+        "no derivatives",
+        "by-nc",
+        "by-nd",
+        "direct permission"
+      ]
+    },
+    {
+      "id": "libphonenumber",
+      "name": "libphonenumber metadata and English geocoding files",
+      "licence": "Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)",
+      "credit": "Google libphonenumber, https://github.com/google/libphonenumber",
+      "used_by": [
+        "scripts/borders/districts_0_fetch.sh"
+      ],
+      "kind": "libphonenumber",
+      "base": "https://raw.githubusercontent.com/google/libphonenumber/master/resources/",
+      "extra": {
+        "LICENSE": "https://raw.githubusercontent.com/google/libphonenumber/master/LICENSE"
+      }
+    },
+    {
+      "id": "nasa-blue-marble",
+      "name": "NASA Blue Marble: Next Generation, December 2004, 5,400 x 2,700 (bmng.jpg in the basemap-data package)",
+      "licence": "Public domain (NASA)",
+      "credit": "NASA Earth Observatory, Blue Marble: Next Generation",
+      "used_by": [
+        "scripts/imagery/build_tiles.py"
+      ],
+      "kind": "pypi",
+      "package": "basemap-data",
+      "member": "mpl_toolkits/basemap_data/bmng.jpg",
+      "files": [
+        "bmng.jpg"
+      ]
+    },
+    {
+      "id": "nasa-black-marble",
+      "name": "NASA Black Marble 2016, colour, 3 km",
+      "licence": "Public domain (NASA)",
+      "credit": "NASA Earth Observatory, Black Marble 2016",
+      "used_by": [
+        "scripts/imagery/build_tiles.py"
+      ],
+      "base": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/",
+      "files": [
+        "BlackMarble_2016_3km.jpg"
+      ]
+    },
+    {
+      "id": "noaa-etopo1",
+      "name": "NOAA ETOPO1 ice surface, every 4 arc-minutes, from ERDDAP",
+      "licence": "Public domain (US Government)",
+      "credit": "Amante, C. and B. W. Eakins (2009), ETOPO1 1 Arc-Minute Global Relief Model, NOAA Technical Memorandum NESDIS NGDC-24, doi:10.7289/V5C8276M",
+      "used_by": [
+        "scripts/imagery/build_relief.py"
+      ],
+      "urls": {
+        "etopo180_4min.nc": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-90.0)%3A4%3A(90.0)%5D%5B(-180.0)%3A4%3A(180.0)%5D"
+      }
+    },
+    {
+      "id": "resolve-ecoregions",
+      "name": "RESOLVE Ecoregions 2017 (Dinerstein et al. 2017)",
+      "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+      "credit": "Dinerstein, E. et al. (2017) An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. BioScience 67(6). https://ecoregions.appspot.com/",
+      "used_by": [
+        "scripts/landscape/build_biomes.py"
+      ],
+      "base": "https://storage.googleapis.com/teow2016/",
+      "files": [
+        "Ecoregions2017.zip"
+      ]
+    }
+  ],
+  "not_backed_up": {
+    "https://www.plonkit.net/": "Plonk It guides: the text we use is already kept in site/shared/data/plonkit/ (CC BY-NC-SA 4.0). The photos are never copied (they contain Google Street View imagery).",
+    "https://query.wikidata.org/sparql": "Wikidata answers (CC0) are already kept in the repository's tables; the query is in scripts/names/wikidata_regions.py.",
+    "https://www.wikidata.org/wiki/": "Links to Wikidata items, not downloads.",
+    "https://www.geoboundaries.org/": "Home page link; the files come from the geoboundaries source above.",
+    "https://ecoregions.appspot.com/": "Home page link; the file comes from resolve-ecoregions above.",
+    "https://www.geocoach.me/": "Reference reading for scripts/meta (facts written in our own words); nothing is downloaded.",
+    "https://geometas.com/": "Reference reading for scripts/meta; nothing is downloaded.",
+    "https://www.geometas.com": "Reference reading for scripts/meta; nothing is downloaded.",
+    "https://github.com/Crrrrrrr/geoguessr-statistics": "Reference reading (round statistics) for scripts/meta; nothing is downloaded.",
+    "https://github.com/letmeguess-it/Geoguessr": "This project (named in a request header).",
+    "http://www.w3.org/": "XML/SVG namespace name, not a download."
+  }
+}
