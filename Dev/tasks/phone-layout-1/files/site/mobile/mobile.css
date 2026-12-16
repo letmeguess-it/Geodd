@@ -1,0 +1,120 @@
+/* Mobile layout only: every rule is scoped to html[data-ui="mobile"] (set by shared/engine/layout.js).
+   The Key Card sheet snaps to three heights: peek (name, flag and the first row of clues; the map stays visible),
+   half, and full. A grab bar on top cycles them; dragging the bar or the header moves the sheet; swiping the header
+   sideways opens the next or previous country. See mobile/keycard.js. */
+html[data-ui="mobile"] .card{max-height:none;height:min(330px,46dvh); /* keycard.js heightOf("peek") must match */transition:transform .22s ease,opacity .18s ease,height .24s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"] .card.snap-half{height:58dvh}
+html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - 100px)} /* the tab row and search line stay visible above it */
+html[data-ui="mobile"] .card.dragging{transition:none}
+html[data-ui="mobile"] .card .kc-b,html[data-ui="mobile"] .card .kc-r,html[data-ui="mobile"] .card .kc-x{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} /* locked card: the part under the header scrolls */
+html[data-ui="mobile"] .card .kc-h{touch-action:none}
+.kc-grab{display:none}
+html[data-ui="mobile"] .kc-grab{display:none;align-items:center;justify-content:center;flex:none;width:100%;height:20px;margin:0;padding:0;border:0;background:var(--surface);cursor:grab;touch-action:none;border-radius:16px 16px 0 0}
+html[data-ui="mobile"] .kc-grab::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line-2)}
+html[data-ui="mobile"] .kc-grab:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .card{transition:none}}
+
+/* the map's zoom buttons and hints ride just above the Key Card sheet (keycard.js sets --sheet-h); hidden at full height */
+html[data-ui="mobile"] .gctl{bottom:max(12px, calc(var(--sheet-h, 0px) + 12px));transition:bottom .24s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"] .gmsg{bottom:max(100px, calc(var(--sheet-h, 0px) + 100px))} /* above the credits row */
+html[data-ui="mobile"].sheet-full .gctl,html[data-ui="mobile"].sheet-full .gmsg{visibility:hidden}
+/* the coloured icon tiles of the views (index.html), a little smaller in the mobile tab row */
+html[data-ui="mobile"] .tab svg{width:22px;height:22px;padding:3px;border-radius:var(--r-sm)}
+
+/* bottom tab bar (mobile/nav.js): Globe, Study, Look-alikes, More; the top keeps only the search line */
+.mnav,.mnav-more{display:none}
+html[data-ui="mobile"]{--nav-h:calc(58px + env(safe-area-inset-bottom, 0px))}
+html[data-ui="mobile"] .app{height:calc(100dvh - var(--nav-h))}
+html[data-ui="mobile"] #mslide{display:none}
+html[data-ui="mobile"] .side{padding-top:8px}
+html[data-ui="mobile"] .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:var(--nav-h);padding:0 4px env(safe-area-inset-bottom, 0px);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgb(0 0 0 / .06)}
+html[data-ui="mobile"] .mn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:0;background:none;padding:4px 0;color:var(--text-2);font:inherit;font-size:var(--fs-sm);font-weight:500;cursor:pointer;position:relative}
+html[data-ui="mobile"] .mn svg,html[data-ui="mobile"] .mm svg{width:28px;height:28px;padding:4px;box-sizing:border-box;border-radius:var(--r-md);color:var(--ic, var(--text-2));background:color-mix(in srgb,var(--ic, var(--text-2)) 14%,transparent)}
+html[data-ui="mobile"] .mn[aria-current="page"],html[data-ui="mobile"] .mn-more.on{color:var(--text);font-weight:600}
+html[data-ui="mobile"] .mn[aria-current="page"] svg,html[data-ui="mobile"] .mn-more.on svg{background:var(--ic, var(--text-2));color:#fff} /* the open tab stands out: a solid tile, not a slightly darker tint */
+html[data-ui="mobile"] .mn[aria-current="page"]::before,html[data-ui="mobile"] .mn-more.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--ic, var(--s1))}
+html[data-ui="mobile"] .mn:focus-visible,html[data-ui="mobile"] .mm:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r-md)}
+html[data-ui="mobile"] .mnav-more:not([hidden]){display:flex;flex-direction:column;gap:2px;position:fixed;right:8px;bottom:calc(var(--nav-h) + 8px);z-index:61;min-width:220px;padding:6px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+html[data-ui="mobile"] .mm{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:var(--r-md);background:none;color:var(--text);font:inherit;font-size:var(--fs-md);text-align:left;text-decoration:none;cursor:pointer}
+html[data-ui="mobile"] .mm[aria-current="page"]{background:var(--surface-2);font-weight:600}
+html[data-ui="mobile"] .mm small{margin-left:auto;color:var(--muted);font-size:var(--fs-sm)}
+html[data-ui="mobile"] .mm-note{margin:0 8px 6px 46px;font-size:var(--fs-sm);color:var(--text-2)}
+/* view colours, as on the side panel's tabs (index.html) */
+.mn[data-v="globe"],.mm[data-v="globe"]{--ic:#2a78d6}.mn[data-v="study"]{--ic:#d4860b}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#d4537e}.mn[data-v="practice"]{--ic:#e0533d}.mm[data-v="study"]{--ic:#d4860b}
+@media (prefers-color-scheme: dark){.mn[data-v="globe"]{--ic:#5aa2ff}.mn[data-v="study"]{--ic:#f2b33d}.mn[data-v="look-alikes"],.mm[data-v="look-alikes"]{--ic:#f07aa5}.mn[data-v="practice"]{--ic:#ff7a63}.mm[data-v="study"]{--ic:#f2b33d}}
+/* the Key Card sheet stands on the tab bar */
+html[data-ui="mobile"] .card{bottom:var(--nav-h)}
+html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - var(--nav-h) - 60px)} /* the search line stays visible above it *//* Key Card clue tiles in one row you swipe sideways (keycard.js): plate, language, poles, bollards, road lines, with dots */
+
+
+
+ /* its drawings are in the row now */
+
+
+/* open dropdowns (Language, Visible text clues) cover the card's content under the header, instead of hanging off the bottom
+   of the locked card (keycard.js adds the title row with Done); the panel is placed against the card, not the scrolling part */
+html[data-ui="mobile"] .card .kc-b{position:static}
+html[data-ui="mobile"] .card .dd-p{position:absolute;top:58px;left:6px;right:6px;bottom:6px;max-height:none!important;margin:0;z-index:8}
+html[data-ui="mobile"] .dd-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:600;font-size:var(--fs-sm)}
+html[data-ui="mobile"] .dd-done{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:inherit;font-weight:600;font-size:var(--fs-sm);padding:4px 12px;border-radius:999px;cursor:pointer}
+html[data-ui="mobile"] .dd-done:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dd-top{display:none}
+
+/* 15 Dec: the Key Card header on phones: flag, name with the driving side, calling code and language pills, ✕ (Compare is a
+   tab now). The header is not positioned and has no blur here, so an open dropdown (the Language list) is placed against the
+   card itself, covering it, as in the card's body */
+html[data-ui="mobile"] .card .kc-h{align-items:flex-start;position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface);padding:8px 10px 6px}
+html[data-ui="mobile"] .card .kc-h .kc-flag{width:36px;height:24px;margin-top:2px}
+html[data-ui="mobile"] .card .kc-h .kc-lg .dd-p{top:6px}
+
+/* Plonk It on phones: the sub-tabs small, in one row that slides sideways; the photos in one row that slides sideways too,
+   so the card stays short; the state strip on one line */
+html[data-ui="mobile"] .pk-cs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:4px;padding-bottom:5px}
+html[data-ui="mobile"] .pk-cs::-webkit-scrollbar{display:none}
+html[data-ui="mobile"] .pk-c{height:24px;padding:0 7px;gap:4px;font-size:var(--fs-sm);letter-spacing:.07em;border-radius:var(--r-md)}
+html[data-ui="mobile"] .pk-n{font-size:var(--fs-sm)}
+html[data-ui="mobile"] .kc-pk{gap:6px;margin:6px 0 8px}
+html[data-ui="mobile"] .pk-hd b{font-size:var(--fs-sm)}
+html[data-ui="mobile"] .pk-sum{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* one line: each photo's note has the details */
+html[data-ui="mobile"] .pk-g{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:2px}
+html[data-ui="mobile"] .pk-g::-webkit-scrollbar{display:none}
+html[data-ui="mobile"] .pk-ph{flex:0 0 40%;scroll-snap-align:start}
+html[data-ui="mobile"] .card .kc-tabs{margin-top:6px}
+html[data-ui="mobile"] .pk-col{gap:4px}
+html[data-ui="mobile"] .pk-st{padding:5px 8px;gap:6px;font-size:var(--fs-sm);white-space:nowrap}
+html[data-ui="mobile"] .pk-st>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-ui="mobile"] .pk-all{height:24px;padding:0 8px;font-size:var(--fs-sm)}
+.pk-sts{display:none}
+html[data-ui="mobile"] .pk-stl{display:none}
+html[data-ui="mobile"] .pk-sts{display:inline}
+
+/* 15 Dec: the map's credits (ⓘ) at the right, one row above the zoom buttons, riding above the Key Card with them, so the
+   expanded credit line never covers the + and Back buttons nor the card */
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{bottom:calc(max(12px, calc(var(--sheet-h, 0px) + 12px)) + 40px);transition:bottom .24s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"].sheet-full .maplibregl-ctrl-bottom-right{visibility:hidden}
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{left:58px} /* Dec 16: an open credits line wraps instead of covering the layers button */
+
+
+/* ---------- 16 Dec: a phone turned sideways (layout.js sets html[data-orient="landscape"] on the mobile layout) ----------
+   The bottom tab bar becomes a slim rail on the left, so the whole height goes to the content; the Key Card is a panel on
+   the right instead of a sheet over the map (keycard.js stops setting sheet heights; app.js and map.js frame the country
+   beside it); Compare takes the screen to the right of the rail. */
+html[data-ui="mobile"][data-orient="landscape"]{--nav-h:0px;--rail-w:calc(76px + env(safe-area-inset-left, 0px))}
+html[data-ui="mobile"][data-orient="landscape"] .app{height:100dvh;padding-left:var(--rail-w)}
+html[data-ui="mobile"][data-orient="landscape"] .mnav{top:0;right:auto;bottom:0;left:0;width:var(--rail-w);height:auto;flex-direction:column;justify-content:center;gap:2px;padding:env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);overflow-y:auto;border-top:0;border-right:1px solid var(--line);box-shadow:none}
+html[data-ui="mobile"][data-orient="landscape"] .mn{flex:none;width:100%;padding:5px 0;font-size:var(--fs-xs)}
+html[data-ui="mobile"][data-orient="landscape"] .mn svg,html[data-ui="mobile"][data-orient="landscape"] .mm svg{width:26px;height:26px;padding:3px}
+html[data-ui="mobile"][data-orient="landscape"] .mn[aria-current="page"]::before,html[data-ui="mobile"][data-orient="landscape"] .mn-more.on::before{top:22%;bottom:22%;left:0;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
+html[data-ui="mobile"][data-orient="landscape"] .mnav-more:not([hidden]){right:auto;left:calc(var(--rail-w) + 8px);bottom:8px}
+html[data-ui="mobile"][data-orient="landscape"] .side{padding:4px 10px 4px} /* the search line, a little slimmer */
+/* the Key Card: a panel on the right, sliding in sideways */
+html[data-ui="mobile"][data-orient="landscape"] .card,html[data-ui="mobile"][data-orient="landscape"] .card.snap-half,html[data-ui="mobile"][data-orient="landscape"] .card.snap-full{top:8px;bottom:8px;left:auto;right:calc(8px + env(safe-area-inset-right, 0px));width:min(360px,46vw);height:auto;max-height:none;border-radius:16px;z-index:55;transform:translateX(115%);transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .18s ease} /* above the search line (z 50), below the rail (60) */
+html[data-ui="mobile"][data-orient="landscape"] .card.open{transform:none}
+html[data-ui="mobile"][data-orient="landscape"] .kc-grab{display:none}
+/* Compare: to the right of the rail, full height */
+html[data-ui="mobile"][data-orient="landscape"] .cmpv{left:var(--rail-w);height:100dvh;top:0}
+html[data-ui="mobile"][data-orient="landscape"] .cmp-in{border-radius:0;min-height:100%}
+/* the map's own buttons and credits: nothing rides above a sheet any more */
+html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
+html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bottom:0}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"][data-orient="landscape"] .card{transition:none}}

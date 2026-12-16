@@ -1,0 +1,16 @@
+Developer: developer
+Task: phone-layout-1
+Time: 2026-12-16T16:11:10+00:00
+Status: in-development
+
+Summary:
+Layout: phones on their side (height <= 500px) now stay in the mobile layout with data-orient=landscape (layout.js, geo-orient event); slim left rail replaces the bottom bar; Key Card is a 360px side panel; app.js and map.js frame the country beside it; keycard.js stops sheet heights. Nav: Study is its own tab (5 tabs). Stamps bumped.
+
+Files in the task (7):
+  site/desktop/app.js
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css
+  site/mobile/nav.js
+  site/shared/engine/layout.js
+  site/shared/engine/map.js

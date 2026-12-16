@@ -20,3 +20,12 @@ Once an idea is developed, tested and live on `main`, it is removed from this fi
   go through the generator, not by hand.
 - **Open questions:** Which view should be instant (Study? Globe)? Is "lazy-load whole files" (simplest, likely
   most of the gain) enough, or also split `geo_lite.js` per region? Add a page-weight budget test?
+
+## phone-layout: a new, less cramped layout for phones (portrait and landscape)
+- **Status:** started (2026-12-16), in 6 steps; step 1 is task `phone-layout-1`
+- **Owner's words:** "Current layout on a mobile screen looks very clumsy and too cramped. Can you suggest an entirely new layout
+  for the mobile screen..." and, on mock-up v2, "I like the overall direction. If a mobile is turned into landscape mode, the
+  layout should be designed for that scenario as well", "Bring 'Study' into its own tab", "Hopefully, you'll add animated UX".
+- **Plan:** mock-ups in `/mnt/project-files/phone-layout/` (v2). Build order: 1 foundation (5 tabs, landscape rail and
+  side panel), 2 Key Card (peek, full, side panel, animations), 3 Compare redesign, 4 Globe (floating search and
+  controls), 5 Study, Look-alikes and Practice. Animations are built with each screen and respect "reduce motion".
