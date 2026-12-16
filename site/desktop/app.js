@@ -446,7 +446,7 @@ function applyURL() { // put the page in the state the address bar describes (fi
     if (searchSet && (u.q || '') !== ($('#sq').value || '').trim()) searchSet(u.q);
     if (u.sel !== S.sel) { S.sel = u.sel; if (u.sel) openCountryData(); renderCard(); }
     S.cmp = u.cmp; renderCompare();
-    S.landing = u.landing && !u.sel && !u.cmp && !u.q;
+    S.landing = false; // 17 Dec: the start screen (welcome and suggested activities) is parked; the Globe opens straight away (see Dev/IDEAS.md, start-screen)
     if (S.landing && VIEW && VIEW.home) VIEW.home();
     refresh();
     if (/^#(table|games)(?=$|[/?])/.test(location.hash)) history.replaceState(history.state, '', stateHash() || '#globe'); // the Table view was removed on 15 Dec, the Games tab parked on 14 Dec: the address bar shows where the link landed
@@ -2101,7 +2101,7 @@ function goHome() {
     if (S.q && searchSet) searchSet('');
     if (S.view !== 'globe') { S.view = 'globe'; mountView(); } else { renderCard(); if (VIEW && VIEW.home) VIEW.home(); }
     renderCompare();
-    S.landing = true;
+    S.landing = false; // start screen parked (17 Dec)
     refresh();
   } finally { urlMute--; }
   syncURL(true);
