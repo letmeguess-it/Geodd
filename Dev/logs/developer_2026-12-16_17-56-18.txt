@@ -1,0 +1,12 @@
+Developer: developer
+Task: phone-layout-5
+Time: 2026-12-16T17:56:18+00:00
+Status: tests-passed
+
+Summary:
+Key Card facts: plain labels, no divider column, inset hairline between Drives and Call
+
+Files in the task (3):
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css
