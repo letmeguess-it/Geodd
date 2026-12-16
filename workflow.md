@@ -74,7 +74,39 @@ This repeats until a full run passes. Statuses: `in-development` → `ready-for-
 - Nobody but the owner merges into `main`. Never push to `main`; never change `.github/workflows/pages.yml` casually.
 - After the owner merges, run `python3 -I Dev/devtool.py sync` so `dev-test` matches `main` again (Rule 0).
 
+## Rule 10: start of every session
+Unless the owner's first message starts with `/session <branch>`, the first reply asks which branch to work on: list the
+repo's branches (`main`, `dev-test`, `backup/...`), recommend `dev-test`, and wait for the answer. `main` and `backup/*`
+are read-only (look, explain, audit); every change goes through `dev-test`.
+
+## Rule 11: command words
+When the owner's message starts with `/<word>`, read `.claude/commands/<word>.md` and follow it. The mode lasts until
+another command word is used or the owner says stop; a message with no command word is a normal request. Command words
+never override this ruleset. The 21 words: /question, /idea, /go, /plan-only, /dev, /test, /fix, /bug, /data, /db,
+/project-status, /preview, /good-to-go, /sync, /park, /audit, /explain, /research, /report, /undo, /session.
+
+## Rule 12: efficiency
+1. Read only the files the task needs; don't rescan the repo or reread unchanged files. Check the docs (this file,
+   READMEs) before rediscovering conventions.
+2. Make the smallest reliable change. No rewrites, refactors or duplicate code the task doesn't need.
+3. Test targeted first, then the full regression only when the change could affect it. Don't rerun tests that passed
+   unless later changes could affect them. Use the existing `Test/` runner.
+4. Keep command output and replies short: quote only the relevant errors, point to log paths instead of pasting logs,
+   and don't re-explain the architecture.
+5. Suggest a fresh session for a large or unrelated task (a long session re-reads all its history on every message).
+6. Efficiency never justifies skipping essential tests, ignoring failures or risking the live site.
+
+## Rule 13: report at the end of every development or testing task
+One concise report with: task completed; main changes; files affected; tests run, with passed and failed counts; bugs
+fixed; development log path; testing log path (if any); git commit hash; PR URL (if created); outstanding issues or
+limitations. Label every item as done, unverified, or waiting for the owner's approval.
+
+## Rule 14: talking to the owner
+The owner is new to Claude Code: explain things in plain, beginner-friendly terms. If an instruction elsewhere conflicts
+with this ruleset, this ruleset wins; ask the owner if unsure.
+
 ## Where things are
 - `Dev/README.md`: the Dev folder in detail. `Test/README.md`: the Test folder and the shared tests.
 - `.claude/skills/developer`, `tester`, `promote`: the step-by-step skills that follow these rules.
 - `Dev/DATASET_PLAN.md`: how the dataset is kept and grown.
+- `.claude/commands/<word>.md`: what each command word does (Rule 11).
