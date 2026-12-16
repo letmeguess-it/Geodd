@@ -53,5 +53,16 @@
   });
   document.addEventListener('pointerdown', function (e) { if (!more.hidden && !more.contains(e.target) && !moreBtn.contains(e.target)) setMore(false); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !more.hidden) { setMore(false); moreBtn.focus(); } });
+  // On the Globe (upright phone), the tab bar slides away while the map is being dragged or pinched, and comes back a moment
+  // after the finger lifts, so the map gets the whole screen. CSS: html.nav-away (mobile.css). Not on the other tabs, not sideways.
+  var away = false, backT = 0, d0 = null, root = document.documentElement;
+  function onGlobe() { var s = document.getElementById('stage'); return !!s && s.classList.contains('on-globe') && !s.classList.contains('landing') && root.getAttribute('data-ui') === 'mobile' && !root.hasAttribute('data-orient'); }
+  function setAway(on) { if (on === away) return; away = on; root.classList.toggle('nav-away', on); if (on) setMore(false); }
+  document.addEventListener('pointerdown', function (e) { var w = document.getElementById('gwrap'); d0 = w && w.contains(e.target) ? {x: e.clientX, y: e.clientY} : null; clearTimeout(backT); }, true);
+  document.addEventListener('pointermove', function (e) { if (d0 && !away && onGlobe() && Math.abs(e.clientX - d0.x) + Math.abs(e.clientY - d0.y) > 12) setAway(true); }, true);
+  function back() { d0 = null; clearTimeout(backT); backT = setTimeout(function () { setAway(false); }, 900); }
+  document.addEventListener('pointerup', back, true); document.addEventListener('pointercancel', back, true);
+  new MutationObserver(function () { if (away && !onGlobe()) setAway(false); }).observe(document.getElementById('stage') || document.body, {attributes: true, attributeFilter: ['class']});
+  document.addEventListener('geo-orient', function () { if (away && !onGlobe()) setAway(false); });
   if (window.LAYOUT) window.LAYOUT.phone.addEventListener('change', function () { setMore(false); });
 })();
