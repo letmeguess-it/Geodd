@@ -1,0 +1,12 @@
+Developer: developer
+Task: design-polish
+Time: 2026-12-16T15:30:26+00:00
+Status: in-development
+
+Summary:
+Frontend: added design tokens (type scale, radii, ok/bad colours) and mapped 180 font sizes, 75 radii and 12 colours to them in index.html and mobile.css; link-preview meta tags + og.png; solid active tab on phones; map credits kept clear of the layers button on phones; practice answers get a check/cross mark. Glass solidity left at the owner's 60%.
+
+Files in the task (3):
+  site/index.html
+  site/mobile/mobile.css
+  site/og.png
