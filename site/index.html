@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.plonkit.net; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/engine/layout.js?v=2026-12-16a"></script><!-- picks desktop or mobile before the first paint -->
-<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-16i"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
+<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-16o"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
 <title>Geodd</title>
 <meta name="description" content="Learn to tell every country apart in GeoGuessr: driving side, plates, scripts, poles, bollards, road lines and the look-alike pairs that cost the most points, on one globe.">
 <!-- link previews (WhatsApp, Discord, X, iMessage): the card shown when someone shares the site -->
@@ -848,6 +848,27 @@ html[data-ui="mobile"] .pl-q{padding:12px}
 html[data-ui="mobile"] .pl-opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}
 html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .wb .pl-o .fl{display:inline-block;width:20px;height:13px;vertical-align:-2px;margin-right:4px}
+/* ---------- 16 Dec, desktop top pane (owner): the title on the left, the grouped tabs, 3D, sign-in and About on the right.
+   Search and filter leave the bar and float at the top left of the Globe: a round search button that stretches into a bar on hover
+   or focus, and a round filter button beside it. Search is only for the Globe; other views have none. ---------- */
+html[data-ui="desktop"] .side>.ttl{position:static;transform:none;order:-3;margin:0 auto 0 0;flex:0 0 auto;min-width:0;overflow:visible;justify-content:flex-start}
+html[data-ui="desktop"] .side>.ttl .home{padding:4px 8px 4px 2px}
+html[data-ui="desktop"] .side>.ttl .hn{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
+html[data-ui="desktop"] .body:has(.stage:not(.on-globe)) .sbar{display:none}
+html[data-ui="desktop"] .sbar{position:absolute;z-index:55;top:calc(100% + 12px);left:12px;flex:none;width:40px;max-width:none;min-width:0;margin:0;transition:width .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="desktop"] .sbar:is(:hover,:focus-within),html[data-ui="desktop"] .sbar:has(.sin:not(:placeholder-shown)){width:min(380px,calc(100vw - 640px))}
+html[data-ui="desktop"] .sbar .sin{height:40px;border-radius:999px;background:var(--pop);box-shadow:var(--shadow);padding-left:40px}
+html[data-ui="desktop"] .sbar .sico{left:14px;top:20px;color:var(--text-2)}
+html[data-ui="desktop"] .sbar .sacts{top:20px;right:8px}
+html[data-ui="desktop"] .sbar:not(:hover):not(:focus-within):not(:has(.sin:not(:placeholder-shown))) .sin{padding:0;color:transparent;caret-color:transparent;cursor:pointer}
+html[data-ui="desktop"] .sbar:not(:hover):not(:focus-within):not(:has(.sin:not(:placeholder-shown))) .sin::placeholder{color:transparent}
+html[data-ui="desktop"] .sbar:not(:hover):not(:focus-within):not(:has(.sin:not(:placeholder-shown))) .sacts{display:none}
+html[data-ui="desktop"] .sbar .sug{left:0;right:auto;top:calc(100% + 8px);width:min(520px,calc(100vw - 24px))}
+html[data-ui="desktop"] .stage.on-globe .gfilt{top:12px;left:60px;transition:left .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="desktop"] .body:has(.sbar:is(:hover,:focus-within),.sbar .sin:not(:placeholder-shown)) .stage.on-globe .gfilt{left:calc(12px + min(380px, 100vw - 640px) + 8px)}
+html[data-ui="desktop"] .stage.on-globe .gfilt-b{width:40px;height:40px;border-radius:50%}
+html[data-ui="desktop"] .gfilt-m{left:0}
+@media (prefers-reduced-motion: reduce){html[data-ui="desktop"] .sbar,html[data-ui="desktop"] .stage.on-globe .gfilt{transition:none}}
 </style>
 </head>
 <body>
@@ -905,8 +926,8 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-16a"></script>
 <script defer src="desktop/play.js?v=2026-12-16c"></script><!-- Practice: before app.js, which mounts it -->
-<script defer src="desktop/app.js?v=2026-12-16e"></script>
-<script defer src="mobile/keycard.js?v=2026-12-16c"></script>
-<script defer src="mobile/nav.js?v=2026-12-16a"></script>
+<script defer src="desktop/app.js?v=2026-12-16g"></script>
+<script defer src="mobile/keycard.js?v=2026-12-16d"></script>
+<script defer src="mobile/nav.js?v=2026-12-16b"></script>
 </body>
 </html>
