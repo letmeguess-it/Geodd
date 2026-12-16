@@ -195,6 +195,8 @@ const matches = (c) => !S.drive || sideOf(c) === S.drive;
 const level = (c) => (!matches(c) ? 0 : !S.hl ? 2 : S.hl.has(c.n) ? 2 : (S.hw && S.hw.has(c.n)) ? 1 : 0); // 2 full, 1 half, 0 dimmed
 const CARD_W = 537; // card width (521 px since 14 Dec, 40% wider) plus its margin
 const isMobile = () => (window.LAYOUT ? window.LAYOUT.mobile : window.matchMedia('(max-width:760px)').matches); // the layout picked by shared/engine/layout.js
+const TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); // a touch screen (phones, tablets): photo links carry NO href, so a long press can never offer "open in new tab / copy link"; a short tap opens them by hand (16 Dec)
+const photoLink = (u) => (TOUCH ? `data-href="${esc(u)}" role="link" tabindex="0"` : `href="${esc(u)}" target="_blank" rel="noopener noreferrer"`);
 const sideCard = () => !!(window.LAYOUT && window.LAYOUT.landscape); // a phone on its side: the Key Card is a panel on the right, so the map frames beside it (16 Dec)
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1013,7 +1015,7 @@ function mountTwins(host) {
     if (!ready) return `<span class="tw-ph wait">${head}<span class="tw-pi"></span></span>`;
     const b = pkBest(c, cat);
     if (!b) return `<span class="tw-ph none">${head}<span class="tw-pi"><span>${(window.PLONKIT_INDEX || {})[c.code] ? 'No Plonk It photo for this clue' : 'No Plonk It guide yet'}</span></span></span>`;
-    return `<a class="tw-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.short)}: ${esc(b.note)} (Plonk It, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="" loading="lazy" decoding="async"></span></a>`;
+    return `<a class="tw-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" ${photoLink(b.url)} aria-label="${esc(c.short)}: ${esc(b.note)} (Plonk It, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="" loading="lazy" decoding="async"></span></a>`;
   };
   const flagBox = (c) => `<span class="fl" style="width:22px;height:15px">${c.flag}</span>`;
   function build() {
@@ -1591,7 +1593,7 @@ function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-lin
     const imgs = r[2].split('|'), paras = r[3].split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
     return `<div class="tph"><img src="${esc(PK_IMG(imgs[0], 600))}" alt=""></div><div class="tt">${esc(r[4] || label)} · ${i + 1} of ${rows.length}</div>${paras}${imgs.length > 1 ? `<div class="tp tmore">+${imgs.length - 1} more photo${imgs.length > 2 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · click to open on Plonk It</div>`;
   };
-  const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt=""${i < PK_FIRST ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
+  const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" ${photoLink(url(r))} data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt=""${i < PK_FIRST ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
   const s = cur === 'key' ? '' : pkSummary(c, cur);
   return `${strip}<div class="pk-cs" role="tablist" aria-label="Clues with Plonk It photos">${tabs}</div>
     <div class="pk-col" id="pkp" role="tabpanel" aria-labelledby="pkt-${cur}"><div class="pk-hd"><b>${esc(label)}</b><span>${rows.length} photo${rows.length === 1 ? '' : 's'}</span><a href="${esc(url(rows[0]))}" target="_blank" rel="noopener noreferrer">On Plonk It ↗</a></div>
@@ -1797,7 +1799,7 @@ function renderCard() {
    new tab" menu and letting go opens nothing; the short tap or click is opened by hand. Ctrl-, Cmd-, Shift- and middle-clicks and
    the keyboard keep the plain link. Hover tooltips on a desktop are unchanged. */
 (() => {
-  const SEL = 'a.pk-ph, a.cmp-ph, a.tw-ph, a.pl-ph, .pl-ph.pl-qph', HOLD = 400; // .pl-qph: a Practice question's photo, no link (15 Dec)
+  const SEL = 'a.pk-ph, .cmp-ph, a.tw-ph, .pl-ph', HOLD = 400; // Practice photos (.pl-ph, .cmp-ph in a wrong answer) have no link at all (16 Dec)
   let timer = 0, at = null, cur = null, held = false;
   const html = (a) => {
     if (a.dataset.ti && TIPS[a.dataset.ti]) return TIPS[a.dataset.ti].replace(/click to open[^<]*/g, 'let go to close');
@@ -1809,13 +1811,13 @@ function renderCard() {
     return `<div class="tph"><img src="${esc(im.getAttribute('src').replace('/resize/450/', '/resize/600/'))}" alt=""></div><div class="tcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</div>`;
   };
   const unlink = (a) => { if (a.hasAttribute('href')) { a.dataset.href = a.getAttribute('href'); a.removeAttribute('href'); } };
-  const relink = (a) => { if (a && a.dataset.href && !a.hasAttribute('href')) a.setAttribute('href', a.dataset.href); };
+  const relink = (a) => { if (!TOUCH && a && a.dataset.href && !a.hasAttribute('href')) a.setAttribute('href', a.dataset.href); }; // on a touch screen the href stays off for good (photoLink)
   const close = () => { if (tip.dataset.for === 'hold') hideTip(); };
   const end = (keepFlag) => { clearTimeout(timer); timer = 0; at = null; close(); const a = cur; if (!keepFlag) { held = false; cur = null; } setTimeout(() => relink(a), 400); };
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest || (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return;
     const a = e.target.closest(SEL); if (!a) return;
-    if (e.pointerType === 'mouse' && a.matches('a.cmp-ph, a.pl-ph[data-tid]')) return; // Compare and Practice answers with a mouse: hover shows the photo (below), a click is a plain link; touch keeps the long press, landscape phones included
+    if (e.pointerType === 'mouse' && a.matches('.cmp-ph, .pl-ph[data-tid]')) return; // Compare and Practice answers with a mouse: hover shows the photo (below), a click is a plain link; touch keeps the long press, landscape phones included
     cur = a; held = false; at = [e.clientX, e.clientY]; unlink(a); clearTimeout(timer);
     timer = setTimeout(() => { timer = 0; const h = html(a); if (!h) return; held = true; (a.dataset.tside ? showTipSide : showTipBeside)(a, h); tip.dataset.for = 'hold'; if (navigator.vibrate) navigator.vibrate(12); }, HOLD);
   }, {passive: true, capture: true});
@@ -1824,18 +1826,24 @@ function renderCard() {
   document.addEventListener('pointercancel', () => { if (cur) { held = true; end(true); } }, {passive: true, capture: true});
   document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest(SEL) && cur) e.preventDefault(); }, true);
   document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest(SEL); if (!a || a !== cur) return;
+    const a = e.target.closest && e.target.closest(SEL); if (!a) return;
+    if (a !== cur) { if (a.dataset.href && !a.hasAttribute('href') && !e.defaultPrevented) { e.preventDefault(); window.open(a.dataset.href, '_blank', 'noopener'); } return; } // a click with no press before it (a mouse on a tablet)
     e.preventDefault(); e.stopPropagation();
     if (!held && a.dataset.href) window.open(a.dataset.href, '_blank', 'noopener'); // a short tap: open it
     held = false; cur = null; relink(a);
   }, true);
 })();
 
+document.addEventListener('keydown', (e) => { // a photo link with no href (touch screens): Enter or Space opens it
+  const a = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[role="link"][data-href]'); if (!a) return;
+  e.preventDefault(); window.open(a.dataset.href, '_blank', 'noopener');
+});
+
 /* Compare photos with a mouse (15 Dec): hover (or keyboard focus) shows the photo large with its whole note, as on the Key Card,
    in the Compare view, and in a wrong Practice answer (its two photos and its comparison). Touch screens keep the long press
    above, so a phone in landscape (desktop layout) works as before. */
 (() => {
-  const SEL = 'a.cmp-ph, a.pl-ph[data-tid]';
+  const SEL = '.cmp-ph, .pl-ph[data-tid]';
   const show = (a) => { const c = a.dataset.c && BYC.get(a.dataset.c), h = !c ? '' : a.dataset.tid ? pkTipId(c, a.dataset.tid, 'click') : a.dataset.cat ? pkTip(c, a.dataset.cat, 'click') : ''; if (!h) return; showTipBeside(a, h); tip.dataset.for = 'cmp'; };
   const hide = () => { if (tip.dataset.for === 'cmp') hideTip(); };
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !e.target.closest) return; const a = e.target.closest(SEL); if (a && !a.contains(e.relatedTarget)) show(a); });
@@ -1846,7 +1854,8 @@ function renderCard() {
 })();
 
 /* ---------- COMPARE: two countries side by side, the rows where they differ are the tells ---------- */
-let CMP_DIFF = false; // "Differences only"
+let CMP_SHOWN = false; // true once the comparison has been drawn: only the first drawing plays the rows' slide-in (phones)
+let CMP_DIFF = isMobile(); // "Differences only": on at first on a phone (16 Dec), where the long list of rows is the problem
 const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
 const CMP_ROWS = [
   {k: 'Driving side', key: (c) => sideOf(c), art: (c) => `<span class="cmp-car">${carSvg(c.side === 'L')}</span>`, lab: (c) => (c.side === 'L' ? 'Left' : 'Right')}, // the small car drawing stays (15 Dec)
@@ -1880,10 +1889,11 @@ function pkTipOf(c, b, verb) { // a Plonk It photo shown large with its whole no
   const paras = b.text.split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
   return `<div class="tph"><img src="${esc(PK_IMG(b.img, 600))}" alt=""></div><div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}${b.sec ? ' · ' + esc(b.sec) : ''}</div>${paras}${b.more ? `<div class="tp tmore">+${b.more} more photo${b.more > 1 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · ${verb || 'click'} to open on Plonk It</div>`;
 }
-function cmpPhoto(c, cat) {
+function cmpPhoto(c, cat, links = true) {
   const b = pkBest(c, cat); if (!b) return '';
   const {note, url} = b;
-  return `<a class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.short)}: ${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
+  if (!links) return `<div class="cmp-phw"><div class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" aria-label="${esc(c.short)}: ${esc(note)}"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async" draggable="false"></div><p class="pl-phcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</p></div>`; // Practice: no link, a credit line under the photo
+  return `<a class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" ${photoLink(url)} aria-label="${esc(c.short)}: ${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
 }
 function cmpPartner(n) { // a sensible second country: its first look-alike, else a neighbour on the same continent
   const c = BY.get(n), tw = twinsOf(c);
@@ -1899,11 +1909,11 @@ function openCompare(a, b) {
   const x = $('#cmp-x'); if (x) x.focus({preventScroll: true});
 }
 function closeCompare() { if (!S.cmp) return; S.cmp = null; hideTip(); syncURL(true); renderCompare(); }
-function cmpRows(a, b) { // the comparison's rows for two countries (the Compare view, and a wrong answer in Practice)
+function cmpRows(a, b, links = true) { // the comparison's rows for two countries (the Compare view, and a wrong answer in Practice)
   let nDiff = 0, nRows = 0;
   const rows = CMP_ROWS.map((r) => {
     const cell = (c) => {
-      const ph = r.pk ? cmpPhoto(c, r.pk) : '', art = ph || (r.art ? r.art(c) : ''), lab = r.lab ? r.lab(c) : '', txt = r.txt ? r.txt(c) : '';
+      const ph = r.pk ? cmpPhoto(c, r.pk, links) : '', art = ph || (r.art ? r.art(c) : ''), lab = r.lab ? r.lab(c) : '', txt = r.txt ? r.txt(c) : '';
       if (r.html) { const h = r.html(c); return h ? `<div class="cmp-cell cmp-bio">${h}</div>` : `<div class="cmp-cell na">${BIO.ready() ? 'Not documented' : 'Loading…'}</div>`; }
       if (!art && !lab && !txt) return `<div class="cmp-cell na">Not documented</div>`;
       return `<div class="cmp-cell">${art ? `<div class="cmp-art">${art}</div>` : ''}${lab ? `<b>${esc(lab)}</b>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}</div>`;
@@ -1922,7 +1932,8 @@ function cmpRows(a, b) { // the comparison's rows for two countries (the Compare
 function renderCompare() {
   const el = $('#cmp'), on = !!S.cmp;
   el.hidden = !on; $('#stage').classList.toggle('comparing', on);
-  if (!on) { el.innerHTML = ''; return; }
+  if (!on) { el.innerHTML = ''; CMP_SHOWN = false; return; }
+  const fresh = !CMP_SHOWN; CMP_SHOWN = true;
   if (!BIO.ready()) BIO.load().then(() => { if (S.cmp) renderCompare(); }); // the Biomes row fills in once its data is here
   const [a, b] = S.cmp.map((n) => BY.get(n));
   [a, b].forEach((c) => { if ((window.PLONKIT_INDEX || {})[c.code] && !(window.PLONKIT || {})[c.code]) pkLoad(c.code, (P) => { if (P && S.cmp && S.cmp.includes(c.n)) renderCompare(); }); }); // their Plonk It photos, then again
@@ -1930,12 +1941,15 @@ function renderCompare() {
   const opts = (sel) => Object.keys(REGIONS).concat('Other').map((r) => { const cs = C.filter((c) => regionOf(c) === r); return cs.length ? `<optgroup label="${r}">${cs.map((c) => `<option value="${esc(c.n)}"${c === sel ? ' selected' : ''}>${esc(c.short)}</option>`).join('')}</optgroup>` : ''; }).join('');
   const head = (c, i) => `<div class="cmp-col"><span class="kc-flag">${c.flag}</span><select class="cmp-sel" data-i="${i}" aria-label="${i ? 'Second' : 'First'} country">${opts(c)}</select><button class="btn cmp-open" data-n="${esc(c.n)}">Key Card</button></div>`;
   const {html: rows, nDiff, nRows} = cmpRows(a, b);
-  el.innerHTML = `<div class="cmp-in" role="dialog" aria-modal="false" aria-labelledby="cmp-h">
+  const nSame = (rows.match(/class="cmp-row[^"]*\bsame\b/g) || []).length; // rows folded away while "Differences only" is on (the phone's Differs / All switch and fold line)
+  el.innerHTML = `<div class="cmp-in${fresh ? ' cmp-enter' : ''}" role="dialog" aria-modal="false" aria-labelledby="cmp-h">
     <div class="cmp-top"><h2 id="cmp-h">Compare</h2>
       <button class="chip cmp-diff" aria-pressed="${CMP_DIFF}" title="Hide the rows where both countries are the same">Differences only</button>
+      <div class="cmp-seg" role="group" aria-label="Rows to show"><button type="button" data-d="1" aria-pressed="${CMP_DIFF}">Differs · ${nDiff}</button><button type="button" data-d="0" aria-pressed="${!CMP_DIFF}">All · ${nRows}</button></div>
       <span class="sp"></span><button class="ib" id="cmp-sw" aria-label="Swap the two countries" title="Swap">⇄</button><button class="ib" id="cmp-x" aria-label="Close the comparison" title="Close (Esc)">✕</button></div>
     ${pair ? `<div class="cmp-pair"><span class="kind">Look-alike · ${esc(KIND_LABEL[pair.k] || pair.k)}</span>${esc(pair.t)}</div>` : ''}
     <div class="cmp-grid${CMP_DIFF ? ' only-diff' : ''}"><div class="cmp-row cmp-hd"><div class="cmp-k cmp-sum">${nDiff} of ${nRows} rows differ</div>${head(a, 0)}${head(b, 1)}</div>${rows}</div>
+    ${nSame ? `<button type="button" class="cmp-fold"${CMP_DIFF ? '' : ' hidden'}>${nSame} ${nSame === 1 ? 'row is' : 'rows are'} the same · show ${nSame === 1 ? 'it' : 'them'}</button>` : ''}
     <p class="cmp-note">“Same” and “Differs” compare the sheet's groups (plate colours, pole and bollard families, line colours); look at the photos for the finer details. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net, not copied; each opens its guide.</p></div>`;
   el.querySelectorAll('.cmp-sel').forEach((sl) => { sl.onchange = () => { const v = S.cmp.slice(); v[+sl.dataset.i] = sl.value; if (v[0] === v[1]) v[1 - sl.dataset.i] = cmpPartner(sl.value); S.cmp = v; syncURL(true); renderCompare(); el.querySelectorAll('.cmp-sel')[+sl.dataset.i].focus(); }; });
   el.querySelectorAll('.cmp-open').forEach((bt) => { bt.onclick = () => { const n = bt.dataset.n; S.cmp = null; renderCompare(); select(n); }; });
@@ -1943,6 +1957,8 @@ function renderCompare() {
   $('#cmp-x', el).onclick = closeCompare;
   el.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true})); // a photo that cannot load
   $('.cmp-diff', el).onclick = () => { CMP_DIFF = !CMP_DIFF; renderCompare(); $('.cmp-diff').focus(); };
+  el.querySelectorAll('.cmp-seg button').forEach((bt) => { bt.onclick = () => { CMP_DIFF = bt.dataset.d === '1'; renderCompare(); $(`.cmp-seg button[data-d="${bt.dataset.d}"]`).focus(); }; });
+  const fold = $('.cmp-fold', el); if (fold) fold.onclick = () => { CMP_DIFF = false; renderCompare(); $('.cmp-seg button[data-d="0"]').focus(); };
   el.querySelectorAll('.cmp-cell p').forEach((p) => { p.onclick = () => p.classList.toggle('open'); }); // phones show three lines of each note: a tap shows the rest
 }
 
