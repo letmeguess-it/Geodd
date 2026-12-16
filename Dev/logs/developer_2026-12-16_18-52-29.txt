@@ -1,0 +1,11 @@
+Developer: developer
+Task: phone-search-zoom
+Time: 2026-12-16T18:52:29+00:00
+Status: in-development
+
+Summary:
+Phone form fields 16px so iPhone Safari does not zoom on focus
+
+Files in the task (2):
+  site/index.html
+  site/mobile/mobile.css
