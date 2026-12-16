@@ -37,3 +37,11 @@ Ideas from the owner, recorded for discussion. A parked idea is not started unti
 - **Cons/risks:** a stricter page-security rule or test may need adjusting whenever a new outside service is added.
 - **Owner decision (2026-12-15):** "Keep linking, add fallback": photos stay hot-linked from plonkit.net; when it is
   unreachable the card shows the caption and a "photo unavailable" note. Photos are never copied into the repo.
+
+## odd-engine — parked (2026-12-16)
+- **What:** a set of 20 named agents, commands re-mapped to them, and a Coordinator ("Odd Conductor") that picks the
+  cheapest model that can do each job.
+- **Where it stopped:** written plan only (no code, no task folder). Plan is in the Claude Doc "Odd Engine plan":
+  https://claude.ai/artifact/MZssukFYJSBhnoBHbyDn1m
+- **Next when resumed:** `/go odd-engine` starts Phase 1 (Conductor, ROUTING.md, 8 core agents, a config test).
+- **Open point:** whether this app can switch the main thread's model by itself is unverified; test in Phase 1.
