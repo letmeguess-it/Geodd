@@ -1,0 +1,12 @@
+Developer: developer
+Task: phone-layout-2
+Time: 2026-12-16T16:20:30+00:00
+Status: in-development
+
+Summary:
+Key Card on phones: header grid with three fact tiles (Drives, Call, Language), two heights (peek 262px / full) with the bar on top and up/down swipes (keycard.js re-enabled the snap machinery with peek and full only, adds the bar on each render), section tabs only at full height, spring/flag/tile animations with reduced-motion off switch, side panel in landscape ignores vertical swipes.
+
+Files in the task (3):
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css
