@@ -202,7 +202,7 @@ let VIEW = null; // mounted view {update, destroy?}
 
 /* ---------- header ---------- */
 const ic = (d) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const REPO_URL = 'https://github.com/letmeguess-it/Geoguessr';
+const REPO_URL = 'https://github.com/letmeguess-it/Geodd';
 const TAB_ICON = { // small line icons for the sidebar
   code: ic('<path d="M7 6 3 10l4 4M13 6l4 4-4 4"/>'),
   globe: ic('<circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.3" ry="7.5"/><path d="M2.8 7.5h14.4M2.8 12.5h14.4"/>'),
@@ -1993,7 +1993,7 @@ function paintLanding() {
       <button class="btn" data-l="pair">Random look-alike pair ⇄</button>
       <button class="btn" data-l="look-alikes">All look-alikes</button>
     </div>
-    <p class="land-foot">Progress stays in this browser. The title “World Meta Explorer” at the top brings you back here.</p>
+    <p class="land-foot">Progress stays in this browser. The title “Geodd” at the top brings you back here.</p>
   </div>`;
 }
 $('#land').addEventListener('click', (e) => {

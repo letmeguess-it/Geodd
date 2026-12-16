@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/engine/layout.js?v=2026-12-13a"></script><!-- picks desktop or mobile before the first paint -->
 <link rel="stylesheet" href="mobile/mobile.css?v=2026-12-15g"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
-<title>World Meta Explorer</title>
-<link rel="canonical" href="https://letmeguess-it.github.io/Geoguessr/"><!-- the main address; the Cloudflare mirror (docs/MIRROR.md) points search engines here -->
+<title>Geodd</title>
+<link rel="canonical" href="https://letmeguess-it.github.io/Geodd/"><!-- the main address; the Cloudflare mirror (docs/MIRROR.md) points search engines here -->
 <link rel="stylesheet" href="shared/vendor/maplibre-gl.css?v=6.21.0">
 <link rel="modulepreload" href="shared/vendor/maplibre-gl.mjs?v=6.21.0"><!-- MapLibre starts downloading at once, not after maplibre-boot.js -->
 <link rel="preconnect" href="https://www.plonkit.net"><link rel="dns-prefetch" href="https://www.plonkit.net"><!-- the Key Card's photos: the connection is open before the first card -->
@@ -853,7 +853,7 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
     <div class="about" id="about" hidden></div>
   </aside>
   <main class="stage" id="stage">
-    <h1 class="ttl" id="ttl"><a class="home" id="home" href="#globe" title="Home" aria-label="World Meta Explorer: home"><span class="hn">World Meta Explorer</span></a></h1>
+    <h1 class="ttl" id="ttl"><a class="home" id="home" href="#globe" title="Home" aria-label="Geodd: home"><span class="hn">Geodd</span></a></h1>
     <div class="gfilt" id="gfilt"><button class="gfilt-b" id="gfilt-b" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gfilt-m" aria-pressed="false" title="Filter countries by driving side"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg><i hidden></i><span class="fsr">Filter</span></button>
       <div class="gfilt-m" id="gfilt-m" role="menu" aria-label="Show countries that drive on" hidden></div></div>
     <div id="view"></div>
@@ -885,8 +885,8 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-15a"></script>
-<script defer src="desktop/play.js?v=2026-12-15p"></script><!-- Practice: before app.js, which mounts it -->
-<script defer src="desktop/app.js?v=2026-12-15w"></script>
+<script defer src="desktop/play.js?v=2026-12-16a"></script><!-- Practice: before app.js, which mounts it -->
+<script defer src="desktop/app.js?v=2026-12-16a"></script>
 <script defer src="mobile/keycard.js?v=2026-12-15b"></script>
 <script defer src="mobile/nav.js?v=2026-12-15b"></script>
 </body>

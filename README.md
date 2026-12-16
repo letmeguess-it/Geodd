@@ -1,8 +1,8 @@
-# World Meta Explorer
+# Geodd
 
 An interactive globe for learning GeoGuessr metas across all 143 countries with official coverage.
 
-Live site: [letmeguess-it.github.io/Geoguessr](https://letmeguess-it.github.io/Geoguessr/) (published from `main`).
+Live site: [letmeguess-it.github.io/Geodd](https://letmeguess-it.github.io/Geodd/) (published from `main`).
 
 > Unofficial fan project, not affiliated with GeoGuessr. Much of the data was drafted with AI and then curated, so double-check anything important.
 

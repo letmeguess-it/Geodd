@@ -146,7 +146,7 @@
     "https://geometas.com/": "Reference reading for scripts/meta; nothing is downloaded.",
     "https://www.geometas.com": "Reference reading for scripts/meta; nothing is downloaded.",
     "https://github.com/Crrrrrrr/geoguessr-statistics": "Reference reading (round statistics) for scripts/meta; nothing is downloaded.",
-    "https://github.com/letmeguess-it/Geoguessr": "This project (named in a request header).",
+    "https://github.com/letmeguess-it/Geodd": "This project (named in a request header).",
     "http://www.w3.org/": "XML/SVG namespace name, not a download."
   }
 }

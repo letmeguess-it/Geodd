@@ -1,4 +1,4 @@
-# Builds routes.js for the World Meta Explorer Key Card "Routes" tab.
+# Builds routes.js for the Geodd Key Card "Routes" tab.
 # Input: route_spec.py (Europe), route_spec_asia.py (Asia and Oceania), route_spec_americas.py (the Americas) and route_spec_africa.py (Africa),
 #        hand-written schematic routes,
 #        + Natural Earth 10m country outlines (public domain).

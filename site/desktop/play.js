@@ -1,4 +1,4 @@
-/* World Meta Explorer: Practice (15 Dec 2026). Every question is a guess, and every picture is a real Plonk It photo
+/* Geodd: Practice (15 Dec 2026). Every question is a guess, and every picture is a real Plonk It photo
    (shown from plonkit.net, never copied; CC BY-NC-SA 4.0, credited on each screen). Loaded before app.js; the view is
    window.mountPractice, mounted by app.js. Everything else here is private and uses what app.js hands over as window.APP
    (C, TW, esc, twinsOf, pkLoad, PK_IMG, cmpRows, ...), bound when the view mounts.
