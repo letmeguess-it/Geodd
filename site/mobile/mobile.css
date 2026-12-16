@@ -71,11 +71,12 @@ html[data-ui="mobile"] .card .kc-h .kc-lg .dd-p{top:6px}
    so the card stays short; the state strip on one line */
 html[data-ui="mobile"] .pk-cs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:4px;padding-bottom:5px}
 html[data-ui="mobile"] .pk-cs::-webkit-scrollbar{display:none}
-html[data-ui="mobile"] .pk-c{height:24px;padding:0 7px;gap:4px;font-size:var(--fs-sm);letter-spacing:.07em;border-radius:var(--r-md)}
-html[data-ui="mobile"] .pk-n{font-size:var(--fs-sm)}
+/* Key Card type on phones: three sizes only. Title 19.6px; text 13px (--fs-md); small labels 11.2px (--fs-xs) */
+html[data-ui="mobile"] .pk-c{height:24px;padding:0 8px;gap:4px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;border-radius:var(--r-md)}
+html[data-ui="mobile"] .pk-n{font-size:var(--fs-xs)}
 html[data-ui="mobile"] .kc-pk{gap:6px;margin:6px 0 8px}
-html[data-ui="mobile"] .pk-hd b{font-size:var(--fs-sm)}
-html[data-ui="mobile"] .pk-sum{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* one line: each photo's note has the details */
+html[data-ui="mobile"] .pk-hd b{font-size:var(--fs-md)}
+html[data-ui="mobile"] .pk-sum{font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* one line: each photo's note has the details */
 html[data-ui="mobile"] .pk-g{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:2px}
 html[data-ui="mobile"] .pk-g::-webkit-scrollbar{display:none}
 html[data-ui="mobile"] .pk-ph{flex:0 0 40%;scroll-snap-align:start}
@@ -123,7 +124,7 @@ html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bo
 /* ---------- 16 Dec, phone layout step 2: the Key Card ----------
    Two heights (keycard.js): PEEK = flag, name and the three key facts as tiles, then the clue chips; FULL = the whole card.
    A bar on top shows it can be pulled. The header is a grid: flag, name and ✕ on the first row, the three facts under them. */
-html[data-ui="mobile"] .card{height:min(262px,40dvh)} /* keycard.js heightOf("peek") must match */
+html[data-ui="mobile"] .card{height:min(232px,36dvh)} /* keycard.js heightOf("peek") must match */
 html[data-ui="mobile"] .kc-grab{display:flex}
 html[data-ui="mobile"] .card .kc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:2px 12px 8px}
 html[data-ui="mobile"] .card .kc-h .kc-id{display:contents}
@@ -132,19 +133,6 @@ html[data-ui="mobile"] .card .kc-h .kc-l1{grid-column:2;grid-row:1;min-width:0}
 html[data-ui="mobile"] .card .kc-h .kc-name{font-size:var(--fs-xl)}
 html[data-ui="mobile"] .card .kc-h .sp{display:none}
 html[data-ui="mobile"] .card .kc-h .ib{grid-column:3;grid-row:1}
-html[data-ui="mobile"] .card .kc-h .kc-l2{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin:0}
-/* the three facts as tiles with a small caption above each */
-html[data-ui="mobile"] .card .kc-l2>.pill,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;width:100%;max-width:none;min-height:50px;margin:0;padding:6px 10px;border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-md);font-weight:700;line-height:1.2;overflow:hidden}
-html[data-ui="mobile"] .card .kc-l2>.pill::before,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::before{grid-column:1/-1;font-size:var(--fs-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-html[data-ui="mobile"] .card .kc-l2>.pill:nth-child(1)::before{content:"Drives"}
-html[data-ui="mobile"] .card .kc-l2>.pill.call::before{content:"Call"}
-html[data-ui="mobile"] .card .kc-l2>.kc-lgp::before,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::before{content:"Language"}
-html[data-ui="mobile"] .card .kc-l2 .kc-lg{display:block;min-width:0}
-html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b{grid-template-columns:minmax(0,1fr) auto auto;list-style:none}
-html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::-webkit-details-marker{display:none}
-html[data-ui="mobile"] .card .kc-l2>details.kc-lg .lg-c{margin-left:2px}
-html[data-ui="mobile"] .card .kc-l2>details.kc-lg .rv{width:12px;height:12px}
-html[data-ui="mobile"] .card .kc-l2 .lg-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:700;color:var(--text)}
 /* peek: the section tabs (Clues / Routes / Compare) wait for the full height; the clue chips are the way in */
 html[data-ui="mobile"]:not([data-orient="landscape"]) .card.snap-peek .kc-tabs{display:none}
 /* motion: the sheet springs up with a small overshoot; a new country's flag pops in and the facts slide up one by one */
@@ -158,3 +146,72 @@ html[data-ui="mobile"] .card.kc-enter .kc-l2>*:nth-child(2){animation-delay:.06s
 html[data-ui="mobile"] .card.kc-enter .kc-l2>*:nth-child(3){animation-delay:.12s}
 html[data-ui="mobile"] .card.dragging{transition:none}
 @media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .card.kc-enter .kc-flag,html[data-ui="mobile"] .card.kc-enter .kc-l1,html[data-ui="mobile"] .card.kc-enter .kc-l2>*{animation:none}html[data-ui="mobile"] .card{transition:none}}
+
+
+/* ---------- 16 Dec, step 3: the Key Card facts as one slim row (owner: the tiles had grown too big and sat unevenly) ----------
+   Drives and Call share ONE tile, split by a thin divider; Language is the tile beside it. Every cell is one line, 30px high
+   (as the old pills were): a small caption, then the value. */
+html[data-ui="mobile"] .card .kc-h .kc-l2{grid-column:1/-1;grid-row:2;display:flex;align-items:stretch;gap:8px;margin:0;min-width:0}
+html[data-ui="mobile"] .card .kc-l2>.pill,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b{display:flex;align-items:center;gap:5px;height:30px;min-height:0;margin:0;padding:0 10px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-md);font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;width:auto;max-width:none;list-style:none}
+html[data-ui="mobile"] .card .kc-l2>.pill::before,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::before{flex:none;font-size:var(--fs-xs);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+html[data-ui="mobile"] .card .kc-l2>.pill:nth-child(1)::before{content:"Drives"}
+html[data-ui="mobile"] .card .kc-l2>.pill.call::before{content:"Call"}
+html[data-ui="mobile"] .card .kc-l2>.kc-lgp::before,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::before{content:none} /* no caption: the language's own name says what it is, and it needs the room */
+/* Drives | Call: one tile, one divider */
+html[data-ui="mobile"] .card .kc-l2>.pill:nth-child(1){border-radius:var(--r-md) 0 0 var(--r-md);border-right:0;padding-right:12px}
+html[data-ui="mobile"] .card .kc-l2>.pill.call{border-radius:0 var(--r-md) var(--r-md) 0;margin-left:-8px;padding-left:12px;border-left:1px solid var(--line-2)}
+html[data-ui="mobile"] .card .kc-l2>.pill:nth-child(1) svg{width:18px;height:11px}
+html[data-ui="mobile"] .card .kc-l2 .kc-lg{display:block;flex:1 1 0;min-width:0}
+html[data-ui="mobile"] .card .kc-l2>.kc-lgp{flex:1 1 0;min-width:0}
+html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::-webkit-details-marker{display:none}
+html[data-ui="mobile"] .card .kc-l2 .lg-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:700;color:var(--text)}
+html[data-ui="mobile"] .card .kc-l2>details.kc-lg .lg-c{margin-left:auto;flex:none}
+html[data-ui="mobile"] .card .kc-l2>details.kc-lg .rv{flex:none;width:12px;height:12px}
+
+
+/* ---------- 16 Dec, step 3: Compare on phones ----------
+   Full screen above the tab bar; the title row with a "Differs · n | All · m" switch and the two country names stay pinned
+   while the rows scroll; it opens on the differences, the rows that are the same fold into one line; the look-alike note is
+   two lines (tap for all of it); photos are smaller; the rows slide in one after another the first time. */
+.cmp-seg,.cmp-fold{display:none}
+html[data-ui="mobile"]{--cmp-top-h:94px}
+html[data-ui="mobile"] .cmpv{top:0;bottom:var(--nav-h);height:auto;z-index:55;background:var(--surface)}
+html[data-ui="mobile"] .cmp-in{max-width:none;border:0;border-radius:0;box-shadow:none;padding:0 0 18px;min-height:0}
+html[data-ui="mobile"] .cmp-top{position:sticky;top:0;z-index:4;flex-wrap:wrap;align-items:center;gap:8px;height:var(--cmp-top-h);padding:8px 12px 6px;background:var(--surface)}
+html[data-ui="mobile"] .cmp-top .sp{flex:1}
+html[data-ui="mobile"] .cmp-top .cmp-diff{display:none}
+html[data-ui="mobile"] .cmp-top h2{font-size:var(--fs-xl)}
+html[data-ui="mobile"] .cmp-top .ib{width:36px;height:36px;padding:0}
+html[data-ui="mobile"] .cmp-seg{order:5;flex:1 0 100%;display:flex;gap:3px;padding:3px;border-radius:var(--r-lg);background:var(--surface-2)}
+html[data-ui="mobile"] .cmp-seg button{flex:1;height:30px;border:0;border-radius:var(--r-md);background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-md);cursor:pointer}
+html[data-ui="mobile"] .cmp-seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgb(0 0 0 / .15)}
+html[data-ui="mobile"] .cmp-seg button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+html[data-ui="mobile"] .cmp-pair{margin:6px 12px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;cursor:pointer}
+html[data-ui="mobile"] .cmp-pair.open{display:block}
+html[data-ui="mobile"] .cmp-grid{margin-top:0}
+html[data-ui="mobile"] .cmp-hd{top:var(--cmp-top-h);z-index:3;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line-2);align-items:center}
+html[data-ui="mobile"] .cmp-col{flex-wrap:nowrap;gap:6px}
+html[data-ui="mobile"] .cmp-col .kc-flag{display:block;flex:none;width:26px;height:18px;margin:0}
+html[data-ui="mobile"] .cmp-sel{padding:5px 6px;font-size:var(--fs-md)}
+html[data-ui="mobile"] .cmp-row{padding:10px 12px}
+html[data-ui="mobile"] .cmp-ph{max-width:none;aspect-ratio:16/10}
+html[data-ui="mobile"] .cmp-note{margin:10px 12px 0}
+html[data-ui="mobile"] .cmp-fold{display:block;width:calc(100% - 24px);margin:10px 12px 0;padding:10px;border:1px dashed var(--line-2);border-radius:var(--r-md);background:none;color:var(--text-2);font:inherit;font-size:var(--fs-md);cursor:pointer}
+html[data-ui="mobile"] .cmp-fold[hidden]{display:none}
+html[data-ui="mobile"] .cmp-fold:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@keyframes cmp-rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+html[data-ui="mobile"] .cmp-enter .cmp-row:not(.cmp-hd){animation:cmp-rise .32s cubic-bezier(.2,.8,.2,1) both}
+html[data-ui="mobile"] .cmp-enter .cmp-row:nth-child(3){animation-delay:.04s}
+html[data-ui="mobile"] .cmp-enter .cmp-row:nth-child(4){animation-delay:.08s}
+html[data-ui="mobile"] .cmp-enter .cmp-row:nth-child(5){animation-delay:.12s}
+html[data-ui="mobile"] .cmp-enter .cmp-row:nth-child(6){animation-delay:.16s}
+html[data-ui="mobile"] .cmp-enter .cmp-row:nth-child(n+7){animation-delay:.2s}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .cmp-enter .cmp-row{animation:none}}
+/* sideways: the switch sits in the title row, so only 52px stay pinned, and the photos stay short */
+html[data-ui="mobile"][data-orient="landscape"]{--cmp-top-h:52px}
+html[data-ui="mobile"][data-orient="landscape"] .cmp-top{flex-wrap:nowrap}
+html[data-ui="mobile"][data-orient="landscape"] .cmp-seg{order:0;flex:0 0 260px}
+html[data-ui="mobile"][data-orient="landscape"] .cmp-hd{padding:4px 12px}
+html[data-ui="mobile"][data-orient="landscape"] .cmp-ph{aspect-ratio:auto;height:120px}
+html[data-ui="mobile"] .pk-cap,html[data-ui="mobile"] .kc-bio,html[data-ui="mobile"] .kc-dom,html[data-ui="mobile"] .pk-hd span,html[data-ui="mobile"] .pk-hd a{font-size:var(--fs-md)}
+html[data-ui="mobile"] .pk-cr,html[data-ui="mobile"] .bio-k{font-size:var(--fs-xs)}
