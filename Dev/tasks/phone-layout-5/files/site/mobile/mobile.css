@@ -222,7 +222,7 @@ html[data-ui="mobile"] .pk-cr,html[data-ui="mobile"] .bio-k{font-size:var(--fs-x
    no divider line); the map buttons are one column of round buttons down the right edge, above the Key Card; the zoom slider
    goes (pinching zooms; + and - stay); the credits (i) sit bottom left. Only on the Globe, and not over the start screen. */
 html[data-ui="mobile"] .body{position:relative}
-html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side{position:absolute;z-index:50;top:max(8px, env(safe-area-inset-top, 0px));left:10px;right:56px;padding:0;gap:0;border:0;background:transparent;pointer-events:none;animation:gl-drop .32s cubic-bezier(.2,.8,.2,1) both}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side{position:absolute;z-index:50;top:max(8px, env(safe-area-inset-top, 0px));left:auto;right:var(--sr,56px);width:38px;padding:0;gap:0;border:0;background:transparent;pointer-events:none;animation:gl-drop .32s cubic-bezier(.2,.8,.2,1) both}
 html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side>*{pointer-events:auto}
 html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side .sbar{flex:1 1 100%}
 html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .sin{height:38px;border-radius:999px;border-color:var(--line-2);box-shadow:var(--shadow);padding-left:38px}
@@ -250,13 +250,11 @@ html[data-ui="mobile"] .gmsg{bottom:max(64px, calc(var(--sheet-h, 0px) + 64px));
 @keyframes gl-rise{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .side,html[data-ui="mobile"] .gfilt,html[data-ui="mobile"] .gctl>.ib:not(.lyr){animation:none!important}}
 /* sideways: the same, to the right of the rail; when the Key Card panel is open they all move left of it */
-html[data-ui="mobile"][data-orient="landscape"] .body:has(.stage.on-globe:not(.landing)) .side{left:8px}
 html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{left:8px;right:70px;bottom:12px}
 html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
-html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .body:has(.stage.on-globe:not(.landing)) .side{right:calc(360px + 70px)}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .body:has(.stage.on-globe:not(.landing)) .side{--sr:432px}
 html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .stage.on-globe:not(.landing) .gfilt{right:calc(360px + 26px)}
 html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .gctl{right:calc(360px + 26px)}
-html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right{right:calc(360px + 70px)}
 
 /* ---------- 16 Dec, step 5: Key Card facts, matched heights ----------
    Drives | Call stay one tile (caption, then the value, side by side), now 44px high. Language fills the same height as a
@@ -348,3 +346,25 @@ html[data-ui="mobile"] .gctl,html[data-ui="mobile"] .gmsg,html[data-ui="mobile"]
 html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
 html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bottom:12px}
 @media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .mnav,html[data-ui="mobile"] .card,html[data-ui="mobile"] .gctl,html[data-ui="mobile"] .gmsg,html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{transition:none}}
+
+
+/* ---------- 16 Dec, step 5: search only on the Globe, as a small circle ----------
+   Owner: search is only for the globe and the map. On the other tabs the top bar is gone (more room). On the Globe the search is a
+   round magnifier button beside the filter button; a tap opens it into a full pill (keyboard up), and it shrinks back when it
+   loses focus and is empty. The map credits (i) move to the top right, under the two buttons. */
+html[data-ui="mobile"] .body:has(.stage:not(.on-globe)) .side{display:none}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side{transition:width .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side:is(:focus-within,:has(.sin:not(:placeholder-shown))){width:calc(100% - var(--sr, 56px) - 10px)}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side:not(:focus-within):not(:has(.sin:not(:placeholder-shown))) :is(.sacts,.sres){display:none}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side:not(:focus-within):not(:has(.sin:not(:placeholder-shown))) .sin{padding:0;color:transparent;caret-color:transparent;cursor:pointer;width:38px}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side:not(:focus-within):not(:has(.sin:not(:placeholder-shown))) .sin::placeholder{color:transparent}
+html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side:not(:focus-within):not(:has(.sin:not(:placeholder-shown))) .sico{left:11.5px;color:var(--text-2)}
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{top:calc(max(8px, env(safe-area-inset-top, 0px)) + 46px);bottom:auto;left:auto;right:10px;justify-content:flex-end}
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right .maplibregl-ctrl{float:none}
+html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bottom:auto;left:auto;right:10px}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right{right:calc(360px + 26px)}
+html[data-ui="mobile"].sheet-full .maplibregl-ctrl-bottom-right{visibility:hidden}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side{transition:none}}
+/* a long press on a Key Card tab or clue chip shows its tooltip: no text-selection or callout menu there */
+html[data-ui="mobile"] .card .pk-c,html[data-ui="mobile"] .card .kc-tab,html[data-ui="mobile"] .card .pill,html[data-ui="mobile"] .card .kc-dom{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .body:has(.stage:not(.on-globe)) .stage{padding-top:max(10px, env(safe-area-inset-top, 0px))} /* the search line is gone on these tabs: a little air above the page */

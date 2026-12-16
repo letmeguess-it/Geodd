@@ -1,0 +1,14 @@
+Developer: developer
+Task: phone-layout-5
+Time: 2026-12-16T18:18:21+00:00
+Status: tests-passed
+
+Summary:
+Search only on Globe as a circle beside filter, credits to top right, top bar gone on other tabs; tooltips on every Key Card meta incl. tabs and clue chips with long press
+
+Files in the task (5):
+  site/desktop/app.js
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css
+  site/mobile/nav.js

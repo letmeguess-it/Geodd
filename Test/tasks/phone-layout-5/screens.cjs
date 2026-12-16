@@ -30,6 +30,24 @@ const mock = (c) => c.route(/plonkit\.net|openfreemap|komoot|amazonaws/, (r) => 
       if (!lg.ok || lg.nameTop < 14) errors.push(`${name} ${code}: the language name is not below its caption inside the cell ${JSON.stringify(lg)}`);
       if (!lg.big) errors.push(`${name} ${code}: the Language cell runs out of the card`);
     }
+    // ---- Search only on the Globe: a small circle that opens into a bar when tapped; credits at the top right
+    await p.goto(base + '#globe'); await p.waitForTimeout(2200);
+    try { await p.click('.land-x', {timeout: 1500}); } catch (e) { /* no start screen */ }
+    await p.waitForTimeout(1000);
+    const R = (sel) => p.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, w: r.width, h: r.height}; }, sel);
+    const sd = await R('.side'), fb = await R('#gfilt-b');
+    if (!sd || sd.w > 44 || sd.h > 44) errors.push(`${name} search: not a small circle at rest ${JSON.stringify(sd)}`);
+    if (sd && fb && !(sd.r <= fb.l + 1 && fb.l - sd.r < 16)) errors.push(`${name} search: the circle is not right before the filter button`);
+    await p.tap('.sin'); await p.waitForTimeout(600);
+    const sd2 = await R('.side'); if (!sd2 || sd2.w < 200) errors.push(`${name} search: a tap did not open the search bar ${JSON.stringify(sd2)}`);
+    await p.fill('.sin', ''); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.tap('#gwrap', {position: {x: 60, y: 200}}).catch(() => {}); await p.waitForTimeout(600);
+    const sd3 = await R('.side'); if (!sd3 || sd3.w > 44) errors.push(`${name} search: the bar did not shrink back to a circle`);
+    const cr2 = await R('.maplibregl-ctrl-bottom-right .maplibregl-ctrl'); const gm = await R('#gwrap');
+    if (cr2 && cr2.t - gm.t > 90) errors.push(`${name} credits: not at the top of the map (${Math.round(cr2.t - gm.t)}px down)`);
+    for (const v of ['study', 'look-alikes', 'practice']) {
+      await p.goto(base + '#' + v); await p.waitForTimeout(1600);
+      if (await p.evaluate(() => { const e = document.querySelector('.side'); return !!e && getComputedStyle(e).display !== 'none'; })) errors.push(`${name} ${v}: the search bar still shows on this tab`);
+    }
     // ---- Globe: the tab bar slides away while the map is dragged (upright only), and comes back
     await p.goto(base + '#globe'); await p.waitForTimeout(2200);
     try { await p.click('.land-x', {timeout: 1500}); } catch (e) { /* no start screen */ }
@@ -77,6 +95,34 @@ const mock = (c) => c.route(/plonkit\.net|openfreemap|komoot|amazonaws/, (r) => 
   await q.goto(base + '#study'); await q.waitForTimeout(2000);
   const da = await q.evaluate(() => [...document.querySelectorAll('.sd-arr')].some((e) => e.offsetParent));
   if (!da) errors.push('desktop: Study lost the arrows between stages');
+  // ---- tooltips on every Key Card meta: hover (desktop) and long press on buttons (touch)
+  await q.goto(base + '#globe/JP'); await q.waitForTimeout(2500);
+  for (const sel of ['.kc-flag', '.kc-dom', '.kc-l2>.pill', '.kc-l2>.pill.call', '.kc-tab[data-tab="clues"]', '.kc-tab[data-tab="routes"]', '.kc-tab[data-tab="compare"]', '.pk-c', '.kc-bio']) {
+    const e = await q.$('#card ' + sel); if (!e) { if (sel !== '.pk-c' && sel !== '.kc-bio') errors.push('tooltips: ' + sel + ' not found'); continue; }
+    if (!(await e.getAttribute('data-ti')) && !(await e.evaluate((x) => x.hasAttribute('data-ti')))) errors.push('tooltips: ' + sel + ' has no tooltip');
+    await e.hover(); await q.waitForTimeout(250);
+    if (!(await q.evaluate(() => { const t = document.querySelector('#tip'); return t && !t.hidden; }))) errors.push('tooltips: hovering ' + sel + ' shows nothing');
+    await q.mouse.move(5, 5); await q.waitForTimeout(150);
+  }
+  {
+    const c = await b.newContext({viewport: {width: 390, height: 780}, hasTouch: true, isMobile: true, userAgent: UA}); await mock(c);
+    const p = await c.newPage(); await p.goto(base + '#globe/JP'); await p.waitForTimeout(2500);
+    const chip = await p.$('#card .pk-c'); if (chip) {
+      const bx = await chip.boundingBox(), cdp = await c.newCDPSession(p), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2;
+      const before = await p.evaluate(() => document.querySelector('#card .pk-c[aria-selected="true"]').dataset.pkc);
+      const other = await p.evaluate(() => { const a = [...document.querySelectorAll('#card .pk-c')]; const i = a.findIndex((e) => e.getAttribute('aria-selected') === 'true'); return a[(i + 1) % a.length].dataset.pkc; });
+      const ob = await (await p.$('#card .pk-c[data-pkc="' + other + '"]')).boundingBox();
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: ob.x + ob.width / 2, y: ob.y + ob.height / 2}]}); await p.waitForTimeout(700);
+      const shown = await p.evaluate(() => { const t = document.querySelector('#tip'); return t && !t.hidden; });
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await p.waitForTimeout(400);
+      const after = await p.evaluate(() => document.querySelector('#card .pk-c[aria-selected="true"]').dataset.pkc);
+      if (!shown) errors.push('tooltips (touch): a long press on a clue chip shows no tooltip');
+      if (after !== before) errors.push('tooltips (touch): a long press switched the clue instead of only showing the tooltip');
+      await p.tap('#card .pk-c[data-pkc="' + other + '"]'); await p.waitForTimeout(400);
+      if (await p.evaluate(() => document.querySelector('#card .pk-c[aria-selected="true"]').dataset.pkc) !== other) errors.push('tooltips (touch): a short tap no longer switches the clue');
+    } else errors.push('tooltips (touch): no clue chips on the Japan card');
+    await c.close();
+  }
   await b.close();
   console.log(JSON.stringify({errors}));
 })().catch((e) => { console.log(JSON.stringify({errors: ['crash: ' + e.message]})); });

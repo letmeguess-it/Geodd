@@ -1,6 +1,6 @@
 # Hand-over to testing: phone-layout-5
 
-Time: 2026-12-16T18:07:42+00:00
+Time: 2026-12-16T18:18:22+00:00
 main: ea78be8
 
 ## Expected result
@@ -12,12 +12,15 @@ main: ea78be8
 - Practice: clue chips and filters are one row that slides sideways; intro is two lines; score is compact.
 - Call uses the coloured telephone emoji (☎️).
 - Globe (upright phone): the map fills the screen behind the tab bar; the bar slides away while the map is dragged or pinched and returns a second after the finger lifts; the Key Card, map buttons, credits and hint drop with it. Not on other tabs, not sideways.
+- Search only on the Globe (phones): a round magnifier button before the filter button; a tap opens it into a full bar (keyboard up), it shrinks back when empty and unfocused. The top bar is gone on Study, Look-alikes, Practice and More. Map credits (i) moved to the top right under the two buttons.
+- Key Card tooltips on every meta: flag, domain, Drives, Call, Language, tabs (Clues, Routes, Compare), clue chips, Biomes (hover on desktop; long press on phones for the tab and chip buttons, short tap still works them).
 - The lists rise in once, one after another (off under "reduce motion"). Desktop and tablets unchanged.
 
 ## Tests asked for
 - Key Card facts: Drives over Call in one tile (same left edge/width, dividers aligned), Language beside it, both 44px high, Language wide; caption above its name (Japan, India, Mongolia, upright and sideways).
 - Study stages in one row, no arrows; Look-alikes and Practice filters in one row; desktop Study keeps its arrows.
 - Globe drag hides the tab bar and it returns; stage fills the screen on the Globe only; Call tile has the coloured telephone.
+- Search circle at rest, opens on tap, shrinks back; no search bar on other tabs; credits at the top; tooltips on flag/domain/tabs/chips (hover and touch long press).
 
 ## Files to test (5)
 - `site/desktop/app.js`
@@ -31,3 +34,4 @@ main: ea78be8
 - `Dev/logs/developer_2026-12-16_17-42-19.txt`
 - `Dev/logs/developer_2026-12-16_17-56-18.txt`
 - `Dev/logs/developer_2026-12-16_18-07-41.txt`
+- `Dev/logs/developer_2026-12-16_18-18-21.txt`
