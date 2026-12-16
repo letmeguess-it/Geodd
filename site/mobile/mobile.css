@@ -368,3 +368,11 @@ html[data-ui="mobile"].sheet-full .maplibregl-ctrl-bottom-right{visibility:hidde
 /* a long press on a Key Card tab or clue chip shows its tooltip: no text-selection or callout menu there */
 html[data-ui="mobile"] .card .pk-c,html[data-ui="mobile"] .card .kc-tab,html[data-ui="mobile"] .card .pill,html[data-ui="mobile"] .card .kc-dom{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html[data-ui="mobile"]:not([data-orient="landscape"]) .body:has(.stage:not(.on-globe)) .stage{padding-top:max(10px, env(safe-area-inset-top, 0px))} /* the search line is gone on these tabs: a little air above the page */
+
+
+/* ---------- 17 Dec: no page zoom when a field is tapped ----------
+   iPhone Safari zooms the whole page in when a text field or dropdown smaller than 16px gets focus, and often stays zoomed
+   afterwards (owner: tapping the search circle zoomed the page and it would not zoom back out). Fields on phones are
+   16px, so that never happens. Checkboxes and sliders have no text, so they keep their size. */
+html[data-ui="mobile"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+html[data-ui="mobile"] select,html[data-ui="mobile"] textarea{font-size:16px}
