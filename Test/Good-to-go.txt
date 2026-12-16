@@ -150,3 +150,14 @@ main at approval: 36b76db
 Files going to main:
   site/index.html
   site/mobile/mobile.css
+========================================================================
+Task: remove-landing
+Time: 2026-12-16T19:04:49+00:00
+Confirmed by: Ajeeth
+Confirmation message:
+  Remove the landing tab that welcomes and suggests activities to do and park that as an idea in the repo. It has bugs and we will fix and push it later. After removing it, request a PR
+Passing test report: Test/reports/remove-landing_2026-12-16_19-03-01.md
+main at approval: 4bfcada
+Files going to main:
+  site/desktop/app.js
+  site/index.html
