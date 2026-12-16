@@ -21,8 +21,11 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 - Study: the three stages (Beginner, Amateur, Pro) sit side by side as small cards, no arrows; progress is one line.
 - Look-alikes: region chips are one row that slides sideways; empty photo slots are shorter; photo slots a little wider-shaped; credit line smaller.
 - Practice: clue chips and filters are one row that slides sideways; intro is two lines; score is compact.
+- Call uses the coloured telephone emoji (☎️).
+- Globe (upright phone): the map fills the screen behind the tab bar; the bar slides away while the map is dragged or pinched and returns a second after the finger lifts; the Key Card, map buttons, credits and hint drop with it. Not on other tabs, not sideways.
 - The lists rise in once, one after another (off under "reduce motion"). Desktop and tablets unchanged.
 
 ## Task-specific tests the Tester should add
 - Key Card facts: Drives over Call in one tile (same left edge/width, dividers aligned), Language beside it, both 44px high, Language wide; caption above its name (Japan, India, Mongolia, upright and sideways).
 - Study stages in one row, no arrows; Look-alikes and Practice filters in one row; desktop Study keeps its arrows.
+- Globe drag hides the tab bar and it returns; stage fills the screen on the Globe only; Call tile has the coloured telephone.

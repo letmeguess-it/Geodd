@@ -328,3 +328,23 @@ html[data-ui="mobile"] .card .kc-l2>.pill.call{border-top:0;background:linear-gr
 html[data-ui="mobile"] .card .kc-l2>.kc-lgp,html[data-ui="mobile"] .card .kc-l2>details.kc-lg{grid-column:2;grid-row:1/3;height:44px}
 html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b,html[data-ui="mobile"] .card .kc-l2>.kc-lgp{height:44px}
 html[data-ui="mobile"] .card .kc-l2>.kc-lgp::before,html[data-ui="mobile"] .card .kc-l2>details.kc-lg>summary.lg-b::before{text-transform:none;letter-spacing:0;font-size:var(--fs-sm);font-weight:500} /* the same plain label style on all three */
+
+
+/* ---------- 16 Dec, step 5: the tab bar slides away while the globe is dragged ----------
+   Upright phone, Globe only: the map fills the screen behind the tab bar (the bar floats over its bottom edge). While a finger
+   drags or pinches the map (mobile/nav.js adds html.nav-away) the bar slides down; the Key Card sheet, the map buttons, the
+   credits and the hint drop with it (--nav-now is the bar's height, or 0). Back about a second after the finger lifts. */
+html[data-ui="mobile"]{--nav-now:var(--nav-h)}
+html[data-ui="mobile"].nav-away{--nav-now:0px}
+html[data-ui="mobile"][data-orient="landscape"]{--nav-now:0px}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .app:has(.stage.on-globe:not(.landing)){height:100dvh}
+html[data-ui="mobile"] .mnav{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"].nav-away .mnav{transform:translateY(105%)}
+html[data-ui="mobile"] .card{bottom:var(--nav-now);transition:transform .22s ease,opacity .18s ease,height .24s cubic-bezier(.2,.8,.2,1),bottom .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"] .gctl{bottom:calc(max(12px, calc(var(--sheet-h, 0px) + 12px)) + var(--nav-now))}
+html[data-ui="mobile"] .gmsg{bottom:calc(max(64px, calc(var(--sheet-h, 0px) + 64px)) + var(--nav-now))}
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{bottom:calc(max(12px, calc(var(--sheet-h, 0px) + 12px)) + var(--nav-now))}
+html[data-ui="mobile"] .gctl,html[data-ui="mobile"] .gmsg,html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{transition:bottom .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
+html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bottom:12px}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .mnav,html[data-ui="mobile"] .card,html[data-ui="mobile"] .gctl,html[data-ui="mobile"] .gmsg,html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{transition:none}}

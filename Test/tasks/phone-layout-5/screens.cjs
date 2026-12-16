@@ -23,11 +23,35 @@ const mock = (c) => c.route(/plonkit\.net|openfreemap|komoot|amazonaws/, (r) => 
       if (name === 'phone upright' && lgc.r - lgc.l < 150) errors.push(`${name} ${code}: Language is only ${Math.round(lgc.r - lgc.l)}px wide`);
       const dv = await p.evaluate(() => { const a = document.querySelector('#card .kc-l2>.pill:nth-child(1)'), c = document.querySelector('#card .kc-l2>.pill.call'); const w = (e) => { const x = getComputedStyle(e, '::before'); return Math.round(parseFloat(x.width)); }; return [w(a), w(c)]; });
       if (dv[0] !== dv[1]) errors.push(`${name} ${code}: the dividers of Drives and Call do not line up ${JSON.stringify(dv)}`);
+      const ph = await p.evaluate(() => document.querySelector('#card .kc-l2>.pill.call').textContent);
+      if (!ph.includes('\u260E\uFE0F')) errors.push(`${name} ${code}: the Call tile does not use the coloured telephone`);
       const lg = await p.evaluate(() => { const l = document.querySelector('#card .kc-l2>.kc-lgp, #card .kc-l2>details>summary'); const n = l.querySelector('.lg-n'); const cap = getComputedStyle(l, '::before'); const lr = l.getBoundingClientRect(), nr = n.getBoundingClientRect(); return {cap: cap.content, nameTop: nr.top - lr.top, ok: nr.bottom <= lr.bottom + 0.5 && nr.top >= lr.top - 0.5, big: lr.right <= document.querySelector('#card').getBoundingClientRect().right}; });
       if (!/Language/.test(lg.cap)) errors.push(`${name} ${code}: the Language cell has no caption (${lg.cap})`);
       if (!lg.ok || lg.nameTop < 14) errors.push(`${name} ${code}: the language name is not below its caption inside the cell ${JSON.stringify(lg)}`);
       if (!lg.big) errors.push(`${name} ${code}: the Language cell runs out of the card`);
     }
+    // ---- Globe: the tab bar slides away while the map is dragged (upright only), and comes back
+    await p.goto(base + '#globe'); await p.waitForTimeout(2200);
+    try { await p.click('.land-x', {timeout: 1500}); } catch (e) { /* no start screen */ }
+    await p.waitForTimeout(1200);
+    const navTop = () => p.evaluate(() => Math.round(document.querySelector('.mnav').getBoundingClientRect().top));
+    const cdp = await c.newCDPSession(p);
+    const cx = Math.round(w / 2), cy = Math.round(h / 2);
+    await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: cx, y: cy}]});
+    for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: cx + i * 8, y: cy + i * 4}]}); await p.waitForTimeout(40); }
+    await p.waitForTimeout(500);
+    const away = await p.evaluate(() => document.documentElement.classList.contains('nav-away')), t1 = await navTop();
+    if (name === 'phone upright') {
+      if (!away || t1 < h - 1) errors.push(`${name}: the tab bar did not slide away while the globe was dragged (nav-away ${away}, top ${t1})`);
+      const sh = await p.evaluate(() => Math.round(document.querySelector('#stage').getBoundingClientRect().height));
+      if (sh < h - 2) errors.push(`${name}: the Globe does not fill the screen behind the tab bar (${sh}px of ${h})`);
+    } else if (away) errors.push(`${name}: the side rail must not hide`);
+    await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await p.waitForTimeout(1800);
+    if (await p.evaluate(() => document.documentElement.classList.contains('nav-away'))) errors.push(`${name}: the tab bar did not come back after the drag`);
+    // other tabs: the bar stays, the page ends above it
+    await p.goto(base + '#look-alikes'); await p.waitForTimeout(1800);
+    const sh2 = await p.evaluate(() => Math.round(document.querySelector('#stage').getBoundingClientRect().bottom));
+    if (name === 'phone upright' && sh2 >= h - 2) errors.push(`${name}: Look-alikes runs under the tab bar`);
     // ---- Study: three stages side by side
     await p.goto(base + '#study'); await p.waitForTimeout(2200);
     const st = await p.evaluate(() => [...document.querySelectorAll('.sd-stage')].map((e) => { const r = e.getBoundingClientRect(); return {t: Math.round(r.top), l: r.left, r: r.right}; }));
