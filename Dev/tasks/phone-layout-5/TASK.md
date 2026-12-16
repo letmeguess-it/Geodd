@@ -25,6 +25,7 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 - Globe (upright phone): the map fills the screen behind the tab bar; the bar slides away while the map is dragged or pinched and returns a second after the finger lifts; the Key Card, map buttons, credits and hint drop with it. Not on other tabs, not sideways.
 - Search only on the Globe (phones): a round magnifier button before the filter button; a tap opens it into a full bar (keyboard up), it shrinks back when empty and unfocused. The top bar is gone on Study, Look-alikes, Practice and More. Map credits (i) moved to the top right under the two buttons.
 - Key Card tooltips on every meta: flag, domain, Drives, Call, Language, tabs (Clues, Routes, Compare), clue chips, Biomes (hover on desktop; long press on phones for the tab and chip buttons, short tap still works them).
+- Desktop top pane: "Geodd" at the left; the grouped tabs, 3D, sign-in and About at the right. Search and filter leave the bar and float at the top left of the Globe: a round search button that stretches into a bar on hover or focus (the filter button slides along), then a round filter button. No search on the other views.
 - The lists rise in once, one after another (off under "reduce motion"). Desktop and tablets unchanged.
 
 ## Task-specific tests the Tester should add
@@ -32,3 +33,4 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 - Study stages in one row, no arrows; Look-alikes and Practice filters in one row; desktop Study keeps its arrows.
 - Globe drag hides the tab bar and it returns; stage fills the screen on the Globe only; Call tile has the coloured telephone.
 - Search circle at rest, opens on tap, shrinks back; no search bar on other tabs; credits at the top; tooltips on flag/domain/tabs/chips (hover and touch long press).
+- Desktop: title left, tabs right, search circle (stretches on hover) and filter float at the top left of the globe, no search on other views.

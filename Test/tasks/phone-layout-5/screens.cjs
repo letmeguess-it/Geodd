@@ -95,14 +95,36 @@ const mock = (c) => c.route(/plonkit\.net|openfreemap|komoot|amazonaws/, (r) => 
   await q.goto(base + '#study'); await q.waitForTimeout(2000);
   const da = await q.evaluate(() => [...document.querySelectorAll('.sd-arr')].some((e) => e.offsetParent));
   if (!da) errors.push('desktop: Study lost the arrows between stages');
+  // ---- desktop top pane: title left, tabs right; search circle + filter float on the Globe; no search on other views
+  await q.goto(base + '#globe'); await q.waitForTimeout(2500);
+  try { await q.click('.land-x', {timeout: 1500}); } catch (e) { /* no start screen */ }
+  await q.mouse.move(700, 500); await q.waitForTimeout(700);
+  const DR = (sel) => q.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, w: r.width, h: r.height}; }, sel);
+  const ti = await DR('#ttl .hn'), tb = await DR('#tabs'), sb = await DR('#sbar'), gf = await DR('#gfilt-b'), sdb = await DR('.side');
+  if (!ti || ti.l > 40) errors.push(`desktop: the title is not at the left of the top pane ${JSON.stringify(ti)}`);
+  if (!tb || tb.r < 1300 - 330) errors.push(`desktop: the tabs are not at the right of the top pane ${JSON.stringify(tb)}`);
+  if (!sb || sb.t < sdb.h || sb.l > 30) errors.push(`desktop: the search is not at the top left of the globe canvas ${JSON.stringify(sb)}`);
+  if (sb && sb.w > 46) errors.push(`desktop: the search is not a small circle at rest (${sb.w}px)`);
+  if (sb && gf && !(gf.l >= sb.r && gf.l - sb.r < 24 && Math.abs(gf.t - sb.t) < 4)) errors.push(`desktop: the filter is not right beside the search circle ${JSON.stringify([sb, gf])}`);
+  if (gf && (gf.w < 36 || gf.w > 44)) errors.push(`desktop: the filter is not a round button (${gf.w}px)`);
+  await q.hover('#sbar'); await q.waitForTimeout(600);
+  const sb2 = await DR('#sbar'), gf2 = await DR('#gfilt-b');
+  if (!sb2 || sb2.w < 300) errors.push(`desktop: the search did not stretch on hover (${sb2 && sb2.w}px)`);
+  if (sb2 && gf2 && gf2.l < sb2.r) errors.push('desktop: the filter button sits under the stretched search');
+  await q.mouse.move(700, 500); await q.waitForTimeout(600);
+  const sb3 = await DR('#sbar'); if (!sb3 || sb3.w > 46) errors.push('desktop: the search did not shrink back to a circle');
+  for (const v of ['study', 'look-alikes', 'practice']) {
+    await q.goto(base + '#' + v); await q.waitForTimeout(1500);
+    if (await q.evaluate(() => { const e = document.querySelector('#sbar'); return !!e && getComputedStyle(e).display !== 'none'; })) errors.push(`desktop ${v}: the search still shows on this view`);
+  }
   // ---- tooltips on every Key Card meta: hover (desktop) and long press on buttons (touch)
-  await q.goto(base + '#globe/JP'); await q.waitForTimeout(2500);
+  await q.goto(base + '#globe/JP'); await q.waitForTimeout(3000); await q.mouse.move(1000, 600, {steps: 8}); await q.waitForTimeout(500);
   for (const sel of ['.kc-flag', '.kc-dom', '.kc-l2>.pill', '.kc-l2>.pill.call', '.kc-tab[data-tab="clues"]', '.kc-tab[data-tab="routes"]', '.kc-tab[data-tab="compare"]', '.pk-c', '.kc-bio']) {
     const e = await q.$('#card ' + sel); if (!e) { if (sel !== '.pk-c' && sel !== '.kc-bio') errors.push('tooltips: ' + sel + ' not found'); continue; }
     if (!(await e.getAttribute('data-ti')) && !(await e.evaluate((x) => x.hasAttribute('data-ti')))) errors.push('tooltips: ' + sel + ' has no tooltip');
-    await e.hover(); await q.waitForTimeout(250);
+    await e.hover(); await q.waitForTimeout(450);
     if (!(await q.evaluate(() => { const t = document.querySelector('#tip'); return t && !t.hidden; }))) errors.push('tooltips: hovering ' + sel + ' shows nothing');
-    await q.mouse.move(5, 5); await q.waitForTimeout(150);
+    await q.mouse.move(1000, 600, {steps: 4}); await q.waitForTimeout(250);
   }
   {
     const c = await b.newContext({viewport: {width: 390, height: 780}, hasTouch: true, isMobile: true, userAgent: UA}); await mock(c);

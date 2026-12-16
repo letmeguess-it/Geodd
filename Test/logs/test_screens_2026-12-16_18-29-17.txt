@@ -1,0 +1,8 @@
+Test: test_screens
+Test file: Test/tasks/phone-layout-5/test_screens.py
+Task: phone-layout-5
+Time: 2026-12-16_18-29-17
+Result: FAILED
+
+Problems (1):
+- tooltips: hovering .kc-flag shows nothing

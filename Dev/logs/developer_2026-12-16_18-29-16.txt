@@ -1,0 +1,14 @@
+Developer: developer
+Task: phone-layout-5
+Time: 2026-12-16T18:29:16+00:00
+Status: tests-passed
+
+Summary:
+Desktop top pane: title left, tabs right; search circle + filter float on the globe canvas; no search on other views
+
+Files in the task (5):
+  site/desktop/app.js
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css
+  site/mobile/nav.js
