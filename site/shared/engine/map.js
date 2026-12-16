@@ -454,6 +454,7 @@
     }
     const wantPad = () => {
       if (!S.sel) return {top: 0, bottom: 0, left: 0, right: 0};
+      if (isMobile() && window.LAYOUT && window.LAYOUT.landscape) return {top: 0, bottom: 0, left: 0, right: $('#card').offsetWidth + 16}; // phone on its side: card panel on the right
       if (isMobile()) return {top: 0, bottom: Math.round(Math.min($('#card').offsetHeight, innerHeight * 0.55)), left: 0, right: 0};
       if (immersive && immersive()) { const f = freeSpace(); return {top: 0, bottom: 0, left: f.l, right: f.r}; } // the map runs under the glass panels: frame between them
       return {top: 0, bottom: 0, left: 0, right: Math.round(2 * Math.min(CARD_W / 2, Math.max(0, wrap.clientWidth / 2 - R0 * 0.7)))};

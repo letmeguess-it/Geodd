@@ -12,11 +12,12 @@
   var SNAPS = ['peek', 'half', 'full'], snap = 'peek';
   var LABEL = {peek: 'Show more of the Key Card', half: 'Show the whole Key Card', full: 'Show less of the Key Card'};
   var mobile = function () { return window.LAYOUT.mobile; };
+  var side = function () { return window.LAYOUT.landscape; }; // phone on its side: the card is a panel on the right (mobile.css), no sheet heights
   var tell = function () { setTimeout(function () { document.dispatchEvent(new CustomEvent('geo-card-snap')); }, 260); };
   // the map's zoom buttons and hints sit just above the sheet (mobile.css reads --sheet-h); at full height they hide
   function lift(h) {
     var open = card.classList.contains('open');
-    document.documentElement.style.setProperty('--sheet-h', (open ? Math.round(h == null ? heightOf(snap) : h) : 0) + 'px');
+    document.documentElement.style.setProperty('--sheet-h', (open && !side() ? Math.round(h == null ? heightOf(snap) : h) : 0) + 'px');
     document.documentElement.classList.toggle('sheet-full', open && snap === 'full' && h == null);
   }
   function setSnap(s, quiet) {
@@ -102,4 +103,5 @@
   // leaving the mobile layout (a tablet turned to landscape): drop the sheet heights
   window.LAYOUT.phone.addEventListener('change', function () { card.style.height = ''; lift(); });
   window.addEventListener('resize', function () { lift(); });
+  document.addEventListener('geo-orient', function () { card.style.height = ''; lift(); tell(); }); // turned sideways or upright: new sheet heights, and the map re-frames
 })();

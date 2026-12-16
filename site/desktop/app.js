@@ -195,6 +195,7 @@ const matches = (c) => !S.drive || sideOf(c) === S.drive;
 const level = (c) => (!matches(c) ? 0 : !S.hl ? 2 : S.hl.has(c.n) ? 2 : (S.hw && S.hw.has(c.n)) ? 1 : 0); // 2 full, 1 half, 0 dimmed
 const CARD_W = 537; // card width (521 px since 14 Dec, 40% wider) plus its margin
 const isMobile = () => (window.LAYOUT ? window.LAYOUT.mobile : window.matchMedia('(max-width:760px)').matches); // the layout picked by shared/engine/layout.js
+const sideCard = () => !!(window.LAYOUT && window.LAYOUT.landscape); // a phone on its side: the Key Card is a panel on the right, so the map frames beside it (16 Dec)
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const strip = (c, t) => String(t || '').replace(new RegExp('^' + c.short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*'), '');
@@ -321,7 +322,7 @@ function syncImmersive() { document.querySelector('.body').classList.toggle('imm
 function freeSpace() { // the part of the map not under a panel, in map pixels: {l, r} insets from the left and right
   if (!S.sel) return {l: 0, r: 0};
   if (immersive()) return {l: 12, r: $('#card').offsetWidth + 22}; // the views bar is across the top, so nothing covers the map's left side
-  return {l: 0, r: isMobile() ? 0 : $('#card').offsetWidth + 16};
+  return {l: 0, r: isMobile() && !sideCard() ? 0 : $('#card').offsetWidth + 16};
 }
 window.addEventListener('resize', () => { const was = immersive(); syncImmersive(); if (was !== immersive() && VIEW && VIEW.update) VIEW.update(); });
 function gfiltOpen(on) { // the map filter's menu: opens under its button, the chosen line focused; Esc or a click elsewhere closes it
@@ -823,6 +824,7 @@ function mountCanvasGlobe(host) {
   }
   const wantShift = () => {
     if (!S.sel) return {x: 0, y: 0};
+    if (isMobile() && sideCard()) return {x: Math.round(($('#card').offsetWidth + 16) / 2), y: 0};
     if (isMobile()) return {x: 0, y: Math.round(Math.min($('#card').offsetHeight, innerHeight * 0.55) / 2)};
     if (immersive()) { const f = freeSpace(); return {x: Math.round((f.r - f.l) / 2), y: 0}; } // between the glass sidebar and the Key Card
     return {x: Math.min(CARD_W / 2, Math.max(0, GW / 2 - R0 * 0.7)), y: 0};
@@ -834,7 +836,7 @@ function mountCanvasGlobe(host) {
     let [[w, so], [e, n]] = d.fb; if (e < w) e += 360; // across the date line
     const ctr = [((w + e) / 2 + 540) % 360 - 180, (so + n) / 2];
     let th = 0; [[w, so], [e, n], [w, n], [e, so], [ctr[0], so], [ctr[0], n]].forEach((q) => { th = Math.max(th, d3.geoDistance(ctr, q)); });
-    const f = freeSpace(), room = isMobile() ? Math.min(GW, GH - 2 * wantShift().y) / 2 : immersive() ? Math.min(GW - f.l - f.r, GH) / 2 : Math.min(GW - 2 * wantShift().x, GH) / 2; // pixels from the centre of the free space to its nearest edge
+    const f = freeSpace(), room = isMobile() && sideCard() ? Math.min(GW - 2 * wantShift().x, GH) / 2 : isMobile() ? Math.min(GW, GH - 2 * wantShift().y) / 2 : immersive() ? Math.min(GW - f.l - f.r, GH) / 2 : Math.min(GW - 2 * wantShift().x, GH) / 2; // pixels from the centre of the free space to its nearest edge
     fly(ctr[0], ctr[1], clamp(0.86 * room / (R0 * Math.sin(Math.min(th, 1.45))), 1, KMAX), 750);
   }
   const home = () => fly(-GLOBE_HOME[0], -GLOBE_HOME[1], 1, 750);
