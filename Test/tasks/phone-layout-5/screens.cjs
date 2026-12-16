@@ -14,9 +14,15 @@ const mock = (c) => c.route(/plonkit\.net|openfreemap|komoot|amazonaws/, (r) => 
       await p.goto(base + '#globe/' + code); await p.waitForTimeout(2500);
       const t = await p.evaluate(() => [...document.querySelectorAll('#card .kc-l2>.pill, #card .kc-l2>details>summary')].map((e) => { const r = e.getBoundingClientRect(); return {t: Math.round(r.top), h: Math.round(r.height), l: r.left, r: r.right}; }));
       if (t.length !== 3) { errors.push(`${name} ${code}: expected 3 fact cells, found ${t.length}`); continue; }
-      if (!t.every((x) => x.t === t[0].t && x.h === t[0].h)) errors.push(`${name} ${code}: fact cells differ in height or top ${JSON.stringify(t)}`);
-      if (t[0].h < 40 || t[0].h > 48) errors.push(`${name} ${code}: fact cells are ${t[0].h}px high, expected about 44`);
-      if (Math.abs(t[0].r - t[1].l) > 10) errors.push(`${name} ${code}: Drives and Call are not one joined tile`);
+      // Drives over Call in one tile (same left edge and width, Call right under Drives), Language beside it, both 44px high
+      const [dr, ca, lgc] = t;
+      if (Math.abs(dr.l - ca.l) > 1 || Math.abs(dr.r - ca.r) > 1) errors.push(`${name} ${code}: Drives and Call are not one column ${JSON.stringify([dr, ca])}`);
+      if (Math.abs((dr.t + dr.h) - ca.t) > 2) errors.push(`${name} ${code}: Call is not right under Drives ${JSON.stringify([dr, ca])}`);
+      const tile = ca.t + ca.h - dr.t; if (tile < 40 || tile > 48 || lgc.h < 40 || lgc.h > 48 || Math.abs(tile - lgc.h) > 2 || Math.abs(dr.t - lgc.t) > 2) errors.push(`${name} ${code}: the Drives/Call tile (${tile}px) and the Language tile (${lgc.h}px) are not the same height on one line`);
+      if (lgc.l < dr.r) errors.push(`${name} ${code}: Language is not beside the Drives/Call tile`);
+      if (name === 'phone upright' && lgc.r - lgc.l < 150) errors.push(`${name} ${code}: Language is only ${Math.round(lgc.r - lgc.l)}px wide`);
+      const dv = await p.evaluate(() => { const a = document.querySelector('#card .kc-l2>.pill:nth-child(1)'), c = document.querySelector('#card .kc-l2>.pill.call'); const w = (e) => { const x = getComputedStyle(e, '::before'); return Math.round(parseFloat(x.width)); }; return [w(a), w(c)]; });
+      if (dv[0] !== dv[1]) errors.push(`${name} ${code}: the dividers of Drives and Call do not line up ${JSON.stringify(dv)}`);
       const lg = await p.evaluate(() => { const l = document.querySelector('#card .kc-l2>.kc-lgp, #card .kc-l2>details>summary'); const n = l.querySelector('.lg-n'); const cap = getComputedStyle(l, '::before'); const lr = l.getBoundingClientRect(), nr = n.getBoundingClientRect(); return {cap: cap.content, nameTop: nr.top - lr.top, ok: nr.bottom <= lr.bottom + 0.5 && nr.top >= lr.top - 0.5, big: lr.right <= document.querySelector('#card').getBoundingClientRect().right}; });
       if (!/Language/.test(lg.cap)) errors.push(`${name} ${code}: the Language cell has no caption (${lg.cap})`);
       if (!lg.ok || lg.nameTop < 14) errors.push(`${name} ${code}: the language name is not below its caption inside the cell ${JSON.stringify(lg)}`);

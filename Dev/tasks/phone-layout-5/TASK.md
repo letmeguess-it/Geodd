@@ -15,13 +15,14 @@ Mark a layer "n/a" if the task does not touch it.
 Working copies live in `files/`, at their repository path (files/site/desktop/app.js = site/desktop/app.js).
 
 ## Expected result (what the owner should see)
-- Key Card facts (phones): "Drives | Call" stay one joined tile (caption, then value), now 44px high. Language is a tile of the same
-  height with its caption ("Language") above and its name below (dropdown count and arrow on the right). The peek is 14px taller to fit.
+- Key Card facts (phones), per the owner's sketch: ONE tile with Drives on the first line and Call under it, each "caption | value" with
+  the dividers in one column (44px high in all). Language is a tile beside it, the same height, with "Language" above its name and the
+  count and arrow on the right; it takes all the width that is left. The peek is 14px taller to fit.
 - Study: the three stages (Beginner, Amateur, Pro) sit side by side as small cards, no arrows; progress is one line.
 - Look-alikes: region chips are one row that slides sideways; empty photo slots are shorter; photo slots a little wider-shaped; credit line smaller.
 - Practice: clue chips and filters are one row that slides sideways; intro is two lines; score is compact.
 - The lists rise in once, one after another (off under "reduce motion"). Desktop and tablets unchanged.
 
 ## Task-specific tests the Tester should add
-- Key Card facts: three cells, equal height about 44px, Drives and Call joined, Language caption above its name inside the cell (Japan, India, Mongolia, upright and sideways).
+- Key Card facts: Drives over Call in one tile (same left edge/width, dividers aligned), Language beside it, both 44px high, Language wide; caption above its name (Japan, India, Mongolia, upright and sideways).
 - Study stages in one row, no arrows; Look-alikes and Practice filters in one row; desktop Study keeps its arrows.
