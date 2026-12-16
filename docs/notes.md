@@ -3,7 +3,7 @@
 Detail moved out of the README to keep it short. The README has the overview.
 
 ## Features in detail
-- **Start screen:** three ways in (Decode a sign, the study path, Look-alikes), each with your saved progress, plus a random country or a random look-alike pair. Click the title "World Meta Explorer" at the top to come back to it from anywhere.
+- **Start screen:** three ways in (Decode a sign, the study path, Look-alikes), each with your saved progress, plus a random country or a random look-alike pair. Click the title "Geodd" at the top to come back to it from anywhere.
 - **Globe:** a real map (MapLibre with OpenStreetMap data from OpenFreeMap) in the colours of GeoGuessr's result map: a globe when zoomed out, a flat street map with roads, towns and buildings when zoomed in. The Right / Left filter greys out the other countries; land not on the sheet is grey. Without WebGL the older drawn globe loads instead. Open a country and zoom in to see its region borders (states, provinces) and hover them for names and codes.
 - **Key Card:** click a country for its driving side, calling code and language in the header, and the photos and notes from its Plonk It guide, one sub-tab per clue (countries without a guide show the sheet's words for each clue and the words to look for instead).
 - **Real photos:** the Key Card's Clues tab: the country's Plonk It photos and notes, one sub-tab per clue, narrowed to the state picked on the map (the Photos tab of links was removed on 14 Dec).
@@ -56,7 +56,7 @@ Detail moved out of the README to keep it short. The README has the overview.
 - **GitHub link** in the sidebar (under Table) opens this repository in a new tab. The globe now opens facing Europe and Asia together instead of looking down on Europe.
 - **Fuller Key Card:** the card now runs the full height of the map, and lists every street word, route code, letter, region and sign word instead of the first few plus a "+N" count. Click any of them to search it on the globe. Click the open sea or anywhere off the globe to close the card.
 - **Filter and GeoGuessr link:** the Right / Left chips now sit in a highlighted Filter box (with Clear) at the bottom of the sidebar, above a link to the official GeoGuessr site (new tab) and About & help.
-- **Start screen:** the site opens on three ways in (Decode a sign, the study path, Practice) with your saved progress, plus a random country or look-alike pair. The title "World Meta Explorer" brings you back to it from anywhere.
+- **Start screen:** the site opens on three ways in (Decode a sign, the study path, Practice) with your saved progress, plus a random country or look-alike pair. The title "Geodd" brings you back to it from anywhere.
 - **Compare:** two countries side by side, with every row (plate, language, poles, bollards, road lines, signs, street words, letters, houses, camera) marked Same or Differs, and a "Differences only" switch. Open it with ⇄ on a Key Card, Compare on a look-alike pair, after a wrong Practice answer, or by Shift-clicking a second country.
 - **Links and Back:** the address bar now holds the view, the open country, the comparison, the search and the driving-side filter (for example `#globe/jp?vs=jp,kr&side=l`), so any state can be shared, and the browser's Back and Forward buttons step through views, countries and comparisons.
 - The "Select a country & zoom in" note on the globe is gone.

@@ -17,7 +17,7 @@ import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, te
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 PART = 1900 * 1024 * 1024  # GitHub Release files must be under 2 GiB
-UA = {'User-Agent': 'world-meta-explorer-source-backup'}
+UA = {'User-Agent': 'geodd-source-backup'}
 
 
 def load_sources():
@@ -147,7 +147,7 @@ def write_licences(out, manifest):
     by = {s['id']: s for s in load_sources()}
     lines = ['# Licences and credits', '', 'These files are copies of the original datasets, unchanged. Each keeps its own licence;',
              'MANIFEST.json gives the licence, credit and original URL of every single file. They are not covered by the',
-             "World Meta Explorer repository's own licences.", '']
+             "Geodd repository's own licences.", '']
     for sid in sorted({m['source'] for m in manifest}):
         s, files = by[sid], [m for m in manifest if m['source'] == sid]
         lines += ['## %s (`%s/`)' % (s['name'], sid), '', '- Credit: ' + s['credit'], '- Licence: ' + s['licence']]
