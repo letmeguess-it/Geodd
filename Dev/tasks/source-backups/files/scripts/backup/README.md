@@ -12,6 +12,7 @@ release named `sources-<date>` appears under **Releases**, holding:
 | `<source>.tar.gz` (or `.tar.gz.part00`, `.part01`… when over 1.9 GB) | the raw files of one source, as downloaded |
 | `MANIFEST.json` | every file: source, original URL, size, SHA-256, licence and credit |
 | `SHA256SUMS` | checksums, to prove a file is unchanged |
+| `LICENCES.md` | every source's licence and credit, in plain words (the files are unchanged copies) |
 | `SKIPPED.txt` | files left out and why (a geoBoundaries file whose licence is not open, or a failed download) |
 
 Making one every few months, or before a big data rebuild, is enough. Old releases can be deleted to save clutter.
@@ -22,7 +23,9 @@ be downloaded.
 ## What is backed up, and what is not
 The list is `sources.json`. Every file keeps its own licence: we only re-share files whose licence allows it.
 - **geoBoundaries:** each file's own licence (from its metadata) must be on the open list in `sources.json`
-  (`licence_allow`); others go to `SKIPPED.txt`. Oman's districts are always left out (direct permission, not an open licence).
+  (`licence_allow`) and must not be non-commercial, no-derivatives or by permission (`licence_deny`); others go to
+  `SKIPPED.txt`. Share-alike files (CC BY-SA, ODbL) keep their licence, named per file in `MANIFEST.json`.
+- **libphonenumber** (Apache 2.0): its licence text is included, as that licence requires. Oman's districts are always left out (direct permission, not an open licence).
 - **Not backed up:** Plonk It (the text we use is already in `site/shared/data/plonkit/`; the photos are never copied
   because they contain Google Street View imagery) and Wikidata answers (already in our tables).
 

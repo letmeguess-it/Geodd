@@ -7,8 +7,8 @@ source website disappears.
   python3 scripts/backup/backup_sources.py OUT --pack       # also pack OUT/packed/<id>.tar.gz (split below 1.9 GB)
   python3 scripts/backup/backup_sources.py OUT --plan       # list what would be downloaded, download nothing
 
-Writes OUT/MANIFEST.json (every file: source, url, size, sha256, licence), OUT/SHA256SUMS and OUT/SKIPPED.txt (files left
-out, with the reason: a geoBoundaries file whose licence is not open, or a download that failed). Run by hand or by the
+Writes OUT/MANIFEST.json (every file: source, url, size, sha256, licence), OUT/LICENCES.md (licence and credit per source),
+OUT/SHA256SUMS and OUT/SKIPPED.txt (files left out, with the reason: a geoBoundaries file whose licence is not open, or a download that failed). Run by hand or by the
 "Back up source data" workflow (.github/workflows/backup-sources.yml), which attaches the packed files to a GitHub Release.
 Standard library only; runs from any directory. Restoring: scripts/backup/README.md.
 """
@@ -36,9 +36,10 @@ def calling_codes():
     return sorted({re.sub(r'\D', '', x['call'].split()[0]) for x in D['countries'] if x.get('call')})
 
 
-def licence_ok(text, allow):
+def licence_ok(text, allow, deny=()):
+    """Re-share a file only if its licence is a known open one, and never a non-commercial, no-derivatives or by-permission one."""
     t = (text or '').lower()
-    return bool(t) and any(a in t for a in allow)
+    return bool(t) and any(a in t for a in allow) and not any(d in t for d in deny)
 
 
 def fetch(url, tries=4):
@@ -70,7 +71,7 @@ def plan(src):
     if kind == 'libphonenumber':
         out = [('PhoneNumberMetadata.xml', src['base'] + 'PhoneNumberMetadata.xml', None, None)]
         out += [('geocoding/en/%s.txt' % c, '%sgeocoding/en/%s.txt' % (src['base'], c), None, None) for c in calling_codes()]
-        return out
+        return out + [(name, url, None, None) for name, url in src.get('extra', {}).items()]  # Apache 2.0: its licence text travels with the files
     if kind == 'pypi':
         return [(src['files'][0], 'pypi:' + src['package'], None, None)]
     if 'urls' in src:
@@ -110,7 +111,7 @@ def run(out, only, dry):
                     continue  # no file at this level
                 meta = json.loads(raw)
                 lic = (meta.get('boundaryLicense') or '').strip()
-                if not licence_ok(lic, src['licence_allow']):
+                if not licence_ok(lic, src['licence_allow'], src.get('licence_deny', ())):
                     skipped.append('%s %s: licence "%s" is not on the open list; check it before adding' % (src['id'], key, lic)); continue
                 path = os.path.join(out, src['id'], rel.replace('_simplified.geojson', '-metaData.json'))
                 os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -134,10 +135,34 @@ def run(out, only, dry):
         json.dump({'made': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'files': manifest}, f, indent=1, ensure_ascii=False)
     with open(os.path.join(out, 'SHA256SUMS'), 'w') as f:
         f.writelines('%s  %s\n' % (m['sha256'], m['path']) for m in manifest)
+    write_licences(out, manifest)
     with open(os.path.join(out, 'SKIPPED.txt'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(skipped) + ('\n' if skipped else ''))
     print('%d files, %.1f MB; %d skipped (SKIPPED.txt)' % (len(manifest), sum(m['size'] for m in manifest) / 1e6, len(skipped)))
     return len(manifest)
+
+
+def write_licences(out, manifest):
+    """LICENCES.md: every source's licence and credit, and each licence with its file count. Files are re-shared unchanged."""
+    by = {s['id']: s for s in load_sources()}
+    lines = ['# Licences and credits', '', 'These files are copies of the original datasets, unchanged. Each keeps its own licence;',
+             'MANIFEST.json gives the licence, credit and original URL of every single file. They are not covered by the',
+             "World Meta Explorer repository's own licences.", '']
+    for sid in sorted({m['source'] for m in manifest}):
+        s, files = by[sid], [m for m in manifest if m['source'] == sid]
+        lines += ['## %s (`%s/`)' % (s['name'], sid), '', '- Credit: ' + s['credit'], '- Licence: ' + s['licence']]
+        counts = {}
+        for m in files:
+            counts[m['licence']] = counts.get(m['licence'], 0) + 1
+        if len(counts) > 1:
+            lines += ['  - %s: %d file(s)' % (k, n) for k, n in sorted(counts.items())]
+        if sid == 'geoboundaries':
+            lines.append('- Each country file sits next to its own geoBoundaries metadata (`*-metaData.json`), which names its licence and original source. Share-alike files (CC BY-SA, ODbL) must stay under the same licence when shared further.')
+        if sid == 'libphonenumber':
+            lines.append('- The Apache License 2.0 text is included as `libphonenumber/LICENSE`.')
+        lines.append('')
+    with open(os.path.join(out, 'LICENCES.md'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lines))
 
 
 def entry(out, path, src, url, lic):
@@ -163,7 +188,7 @@ def pack(out):
                         break
                     open('%s.part%02d' % (buf, i), 'wb').write(chunk); i += 1
             os.remove(buf)
-    for f in ('MANIFEST.json', 'SHA256SUMS', 'SKIPPED.txt'):
+    for f in ('MANIFEST.json', 'SHA256SUMS', 'SKIPPED.txt', 'LICENCES.md'):
         shutil.copyfile(os.path.join(out, f), os.path.join(dst, f))
     print('packed:', ', '.join(sorted(os.listdir(dst))))
 

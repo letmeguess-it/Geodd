@@ -22,7 +22,7 @@
     {
       "id": "geoboundaries",
       "name": "geoBoundaries gbOpen (Runfola et al. 2020), simplified files with their metadata",
-      "licence": "Per country file, from its own metadata (boundaryLicense); only open licences are backed up, see licence_allow",
+      "licence": "Per country file, from its own metadata (boundaryLicense, with the licence's link in licenseSource); only open licences are backed up, see licence_allow and licence_deny",
       "credit": "Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. https://www.geoboundaries.org/",
       "used_by": [
         "scripts/borders/fetch_sources.sh",
@@ -57,18 +57,30 @@
         "etalab",
         "data license germany",
         "singapore open data"
+      ],
+      "licence_deny": [
+        "noncommercial",
+        "non-commercial",
+        "noderiv",
+        "no derivatives",
+        "by-nc",
+        "by-nd",
+        "direct permission"
       ]
     },
     {
       "id": "libphonenumber",
       "name": "libphonenumber metadata and English geocoding files",
-      "licence": "Apache License 2.0",
+      "licence": "Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)",
       "credit": "Google libphonenumber, https://github.com/google/libphonenumber",
       "used_by": [
         "scripts/borders/districts_0_fetch.sh"
       ],
       "kind": "libphonenumber",
-      "base": "https://raw.githubusercontent.com/google/libphonenumber/master/resources/"
+      "base": "https://raw.githubusercontent.com/google/libphonenumber/master/resources/",
+      "extra": {
+        "LICENSE": "https://raw.githubusercontent.com/google/libphonenumber/master/LICENSE"
+      }
     },
     {
       "id": "nasa-blue-marble",
@@ -113,7 +125,7 @@
     {
       "id": "resolve-ecoregions",
       "name": "RESOLVE Ecoregions 2017 (Dinerstein et al. 2017)",
-      "licence": "CC BY 4.0",
+      "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
       "credit": "Dinerstein, E. et al. (2017) An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. BioScience 67(6). https://ecoregions.appspot.com/",
       "used_by": [
         "scripts/landscape/build_biomes.py"

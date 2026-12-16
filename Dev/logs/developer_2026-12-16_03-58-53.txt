@@ -1,0 +1,13 @@
+Developer: developer
+Task: source-backups
+Time: 2026-12-16T03:58:53+00:00
+Status: tests-passed
+
+Summary:
+Licence review before promotion (owner asked): geoBoundaries files must also not be non-commercial, no-derivatives or by permission (licence_deny); libphonenumber's Apache 2.0 LICENSE now travels with its files; new LICENCES.md in every backup lists each source's credit and licence (with licence links for CC BY and Apache), and notes share-alike for CC BY-SA/ODbL files. Tested a real download of libphonenumber and Natural Earth here.
+
+Files in the task (4):
+  .github/workflows/backup-sources.yml
+  scripts/backup/README.md
+  scripts/backup/backup_sources.py
+  scripts/backup/sources.json

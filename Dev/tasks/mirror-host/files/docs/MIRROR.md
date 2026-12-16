@@ -34,3 +34,12 @@ build step. Each page tells search engines that the GitHub Pages address is the 
 ## When the mirror needs changing
 - `wrangler.jsonc` and this page go through the normal dev-test workflow like any other file.
 - To stop the mirror: delete the project in the Cloudflare dashboard. Nothing in the repository depends on it.
+
+## Moving the main site to Cloudflare (only if GitHub Pages goes away for good)
+1. Make sure the mirror is live and up to date (step 6 above).
+2. Through the dev-test workflow, change the canonical link in `site/index.html` to the Cloudflare address, so search
+   engines treat it as the main one.
+3. If you own a domain name, add it to the Worker as a custom domain (project > **Settings** > **Domains & Routes**),
+   so the address never has to change again.
+4. Optional: turn off GitHub Pages (repository **Settings** > **Pages**). The repository on GitHub stays the source either
+   way; if GitHub itself were gone, push the repository to another Git host and connect Cloudflare to it (step 2 above).

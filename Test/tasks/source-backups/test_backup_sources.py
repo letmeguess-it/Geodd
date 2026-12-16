@@ -36,12 +36,26 @@ def run(stage, changed):
     if not gb or not all(meta for _, _, meta, _ in gb): problems.append('geoBoundaries files are planned without their metadata')
     if not any(k == 'BEL/ADM3' for *_, k in gb): problems.append('Belgium ADM3 (districts) is not planned')
     if 'OMN/ADM2' not in by['geoboundaries'].get('exclude', {}): problems.append("Oman's districts are not excluded")
-    allow = by['geoboundaries']['licence_allow']
+    allow, deny = by['geoboundaries']['licence_allow'], by['geoboundaries'].get('licence_deny', [])
     for lic, want in [('Open Data Commons Open Database License 1.0', True), ('Creative Commons Attribution 4.0 International (CC BY 4.0)', True),
                       ('Public Domain', True), ('Other - Direct Permission', False), ('', False),
-                      ('Federal Office of Topography swisstopo License', False), ('National Institute of Statistics (INE) Data License', False)]:
-        if m.licence_ok(lic, allow) != want: problems.append('licence filter: "%s" should be %s' % (lic, 'kept' if want else 'skipped'))
-    if not any(r == 'PhoneNumberMetadata.xml' for r, *_ in m.plan(by['libphonenumber'])): problems.append('libphonenumber metadata not planned')
+                      ('Federal Office of Topography swisstopo License', False), ('National Institute of Statistics (INE) Data License', False),
+                      ('Creative Commons Attribution-NonCommercial 4.0', False), ('Creative Commons Attribution-NoDerivatives 4.0', False),
+                      ('CC BY-NC-SA 4.0', False), ('Creative Commons Attribution-ShareAlike 3.0 Unported', True)]:
+        if m.licence_ok(lic, allow, deny) != want: problems.append('licence filter: "%s" should be %s' % (lic, 'kept' if want else 'skipped'))
+    lp = [r for r, *_ in m.plan(by['libphonenumber'])]
+    if 'PhoneNumberMetadata.xml' not in lp: problems.append('libphonenumber metadata not planned')
+    if 'LICENSE' not in lp: problems.append('libphonenumber (Apache 2.0) must carry its LICENSE file')
+    # LICENCES.md names every source in the backup with its credit and licence
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        fake = [{'source': s['id'], 'licence': s['licence'], 'path': s['id'] + '/x'} for s in m.load_sources()]
+        fake.append({'source': 'geoboundaries', 'licence': 'Open Data Commons Open Database License 1.0', 'path': 'geoboundaries/y'})
+        m.write_licences(tmp, fake)
+        txt = open(os.path.join(tmp, 'LICENCES.md'), encoding='utf-8').read()
+        for s in m.load_sources():
+            if s['credit'] not in txt or s['licence'] not in txt: problems.append('LICENCES.md misses the credit or licence of ' + s['id'])
+        if 'Share-alike' not in txt: problems.append('LICENCES.md does not explain share-alike for geoBoundaries')
     # the workflow: by hand only, writes only releases, never Pages
     wf = open(os.path.join(stage, '.github', 'workflows', 'backup-sources.yml'), encoding='utf-8').read()
     on = wf.split('\non:', 1)[1].split('\npermissions:', 1)[0]

@@ -29,7 +29,7 @@ jobs:
           {
             echo "Backup of every raw dataset the build scripts download, made $(date -u +%Y-%m-%dT%H:%MZ) from $GITHUB_SHA."
             echo
-            echo "Each file keeps its own licence and credit, listed per file in MANIFEST.json. Files left out (and why) are in SKIPPED.txt."
+            echo "Each file keeps its own licence and credit: LICENCES.md per source, MANIFEST.json per file. Files left out (and why) are in SKIPPED.txt."
             echo "How to restore: scripts/backup/README.md."
           } > "$RUNNER_TEMP/notes.md"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \

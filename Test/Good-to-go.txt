@@ -12,3 +12,28 @@ Files going to main:
   site/desktop/app.js
   site/desktop/play.js
   site/index.html
+========================================================================
+Task: source-backups
+Time: 2026-12-16T04:00:34+00:00
+Confirmed by: Ajeeth
+Confirmation message:
+  /good-to-go for source-backups, make sure we are not violating any licenses.
+Passing test report: Test/reports/source-backups_2026-12-16_03-58-54.md
+main at approval: 8a5f949
+Files going to main:
+  .github/workflows/backup-sources.yml
+  scripts/backup/README.md
+  scripts/backup/backup_sources.py
+  scripts/backup/sources.json
+========================================================================
+Task: mirror-host
+Time: 2026-12-16T04:00:34+00:00
+Confirmed by: Ajeeth
+Confirmation message:
+  /good-to-go for mirror-host, provided the host is a free option and steps are provided to create or migrate a copy over there.
+Passing test report: Test/reports/mirror-host_2026-12-16_03-59-47.md
+main at approval: 8a5f949
+Files going to main:
+  docs/MIRROR.md
+  site/index.html
+  wrangler.jsonc

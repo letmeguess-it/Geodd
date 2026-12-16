@@ -1,0 +1,12 @@
+Developer: developer
+Task: mirror-host
+Time: 2026-12-16T03:59:46+00:00
+Status: tests-passed
+
+Summary:
+docs/MIRROR.md: added how to move the main site to Cloudflare if GitHub Pages goes away (owner asked for steps to create or migrate a copy).
+
+Files in the task (3):
+  docs/MIRROR.md
+  site/index.html
+  wrangler.jsonc
