@@ -21,7 +21,7 @@ Ideas from the owner, recorded for discussion. A parked idea is not started unti
   most of the gain) enough, or also split `geo_lite.js` per region? Add a page-weight budget test?
 
 ## keep-running-offline: survive outages of outside services (points 1 and 2)
-- **Status:** parked (2026-12-15)
+- **Status:** done, live on main (PR #57, 2026-12-15)
 - **Owner's words:** "1 & 2. If any licensing violations are found from 1 & 2, ask me questions straight away and wait
   for my confirmation before proceeding any further."
 - **Restated:** (1) keep everything the site needs inside the repo, with nothing core loaded live from other sites;
