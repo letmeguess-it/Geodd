@@ -1,0 +1,10 @@
+// Disaster plan 4: the mirror copy of the site on Cloudflare (Workers static assets; requests to static files are free).
+// Cloudflare reads this file when it builds from main; GitHub Pages ignores it. It publishes site/ exactly as it is:
+// no build step, no server code. Setup and use: docs/MIRROR.md.
+{
+  "name": "world-meta-explorer",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  }
+}
