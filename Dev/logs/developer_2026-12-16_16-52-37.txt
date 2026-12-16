@@ -1,0 +1,14 @@
+Developer: developer
+Task: phone-layout-3
+Time: 2026-12-16T16:52:37+00:00
+Status: in-development
+
+Summary:
+Key Card type unified (11.2/13/19.6); photos on touch have no href (data-href, JS tap, long-press tip); Practice photos not links + credit lines
+
+Files in the task (5):
+  site/desktop/app.js
+  site/desktop/play.js
+  site/index.html
+  site/mobile/keycard.js
+  site/mobile/mobile.css

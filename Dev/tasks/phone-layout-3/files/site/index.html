@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.plonkit.net; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/engine/layout.js?v=2026-12-16a"></script><!-- picks desktop or mobile before the first paint -->
-<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-16g"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
+<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-16h"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
 <title>Geodd</title>
 <meta name="description" content="Learn to tell every country apart in GeoGuessr: driving side, plates, scripts, poles, bollards, road lines and the look-alike pairs that cost the most points, on one globe.">
 <!-- link previews (WhatsApp, Discord, X, iMessage): the card shown when someone shares the site -->
@@ -452,9 +452,11 @@ html[data-touch] .cx-h{display:none} /* Shift-click: not on a touch screen */
 .cmp-ph:hover img{transform:scale(1.04)}
 .cmp-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* photos open on a tap or click and show large while held (app.js): no text selection or system menu on them */
-:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph),:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+:is(a.pk-ph,.cmp-ph,a.tw-ph,.pl-ph),:is(a.pk-ph,.cmp-ph,a.tw-ph,.pl-ph) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+div.cmp-ph,div.pl-ph,div.cmp-ph img,div.pl-ph img{cursor:default}
+.cmp-phw{min-width:0;width:100%}.cmp-phw .pl-phcr{width:100%;font-size:var(--fs-xs);margin:2px 0 0}
 .pl-qph,.pl-qph img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none} /* a Practice question's photo: no link (no peeking at the answer), still held to see it large */
-@media (hover: none){:is(a.pk-ph,a.cmp-ph,a.tw-ph,a.pl-ph,.pl-qph) img{pointer-events:none;-webkit-user-drag:none}} /* the press lands on the link, not the picture: no "save image" menu */
+@media (hover: none){:is(a.pk-ph,.cmp-ph,a.tw-ph,.pl-ph,.pl-qph) img{pointer-events:none;-webkit-user-drag:none}} /* the press lands on the link, not the picture: no "save image" menu */
 .cmp-ph.bad{display:grid;place-items:center}.cmp-ph.bad img{display:none}.cmp-ph.bad::after{content:"Photo unavailable";font-size:var(--fs-sm);color:var(--muted)}
 .cmp-art:has(.cmp-ph){align-items:stretch}
 .cmp-sample{font-size:var(--fs-base);font-weight:600;overflow-wrap:anywhere}
@@ -902,8 +904,8 @@ html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr
 <script defer src="shared/data/credits.js?v=2026-12-15a"></script>
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-16a"></script>
-<script defer src="desktop/play.js?v=2026-12-16a"></script><!-- Practice: before app.js, which mounts it -->
-<script defer src="desktop/app.js?v=2026-12-16c"></script>
+<script defer src="desktop/play.js?v=2026-12-16b"></script><!-- Practice: before app.js, which mounts it -->
+<script defer src="desktop/app.js?v=2026-12-16d"></script>
 <script defer src="mobile/keycard.js?v=2026-12-16c"></script>
 <script defer src="mobile/nav.js?v=2026-12-16a"></script>
 </body>

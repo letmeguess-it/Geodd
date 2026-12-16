@@ -24,6 +24,9 @@ Step 3 of the phone layout plan, plus a fix the owner asked for on the step 2 Ke
   the first time (not on later redraws); all motion off under "reduce motion".
 - Phone sideways: the switch sits in the title row, only 52px stay pinned, photos 120px high.
 - Desktop and tablets unchanged (old "Differences only" chip, nothing folded).
+- Key Card type (phones): only three sizes: title 19.6px, text 13px, small labels 11.2px (the Plonk It chips and counts were 12px bold capitals, which looked big).
+- Photos (phones/touch): no photo carries a link address, so a long press only shows the enlarged tooltip (no link menu); a short tap opens the Plonk It page. Mouse devices keep links and hover.
+- Practice: no photo is a link (questions, answers, look-alike photos); a small credit line sits under each photo.
 - Not included: tapping a Compare photo to enlarge it (photos still open their Plonk It page, as before).
 
 ## Task-specific tests the Tester should add
@@ -32,3 +35,4 @@ Step 3 of the phone layout plan, plus a fix the owner asked for on the step 2 Ke
 - Compare: full screen; Differs · n / All · m switch starts on Differs; same rows hidden with a fold line; title row and
   names pinned after scrolling; All shows every row and hides the fold line; the fold line brings the rows back.
 - Desktop Compare unchanged.
+- Photos: Key Card and Compare photos have no href on touch, long press shows the tip and opens nothing, tap opens the page; desktop keeps links; Practice has no photo links and has credit lines; Key Card text sizes limited to 11.2/13px.

@@ -71,11 +71,12 @@ html[data-ui="mobile"] .card .kc-h .kc-lg .dd-p{top:6px}
    so the card stays short; the state strip on one line */
 html[data-ui="mobile"] .pk-cs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:4px;padding-bottom:5px}
 html[data-ui="mobile"] .pk-cs::-webkit-scrollbar{display:none}
-html[data-ui="mobile"] .pk-c{height:24px;padding:0 7px;gap:4px;font-size:var(--fs-sm);letter-spacing:.07em;border-radius:var(--r-md)}
-html[data-ui="mobile"] .pk-n{font-size:var(--fs-sm)}
+/* Key Card type on phones: three sizes only. Title 19.6px; text 13px (--fs-md); small labels 11.2px (--fs-xs) */
+html[data-ui="mobile"] .pk-c{height:24px;padding:0 8px;gap:4px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;border-radius:var(--r-md)}
+html[data-ui="mobile"] .pk-n{font-size:var(--fs-xs)}
 html[data-ui="mobile"] .kc-pk{gap:6px;margin:6px 0 8px}
-html[data-ui="mobile"] .pk-hd b{font-size:var(--fs-sm)}
-html[data-ui="mobile"] .pk-sum{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* one line: each photo's note has the details */
+html[data-ui="mobile"] .pk-hd b{font-size:var(--fs-md)}
+html[data-ui="mobile"] .pk-sum{font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* one line: each photo's note has the details */
 html[data-ui="mobile"] .pk-g{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:2px}
 html[data-ui="mobile"] .pk-g::-webkit-scrollbar{display:none}
 html[data-ui="mobile"] .pk-ph{flex:0 0 40%;scroll-snap-align:start}
@@ -212,3 +213,5 @@ html[data-ui="mobile"][data-orient="landscape"] .cmp-top{flex-wrap:nowrap}
 html[data-ui="mobile"][data-orient="landscape"] .cmp-seg{order:0;flex:0 0 260px}
 html[data-ui="mobile"][data-orient="landscape"] .cmp-hd{padding:4px 12px}
 html[data-ui="mobile"][data-orient="landscape"] .cmp-ph{aspect-ratio:auto;height:120px}
+html[data-ui="mobile"] .pk-cap,html[data-ui="mobile"] .kc-bio,html[data-ui="mobile"] .kc-dom,html[data-ui="mobile"] .pk-hd span,html[data-ui="mobile"] .pk-hd a{font-size:var(--fs-md)}
+html[data-ui="mobile"] .pk-cr,html[data-ui="mobile"] .bio-k{font-size:var(--fs-xs)}
