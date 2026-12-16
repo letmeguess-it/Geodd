@@ -1,0 +1,13 @@
+Developer: developer
+Task: phone-layout-4
+Time: 2026-12-16T17:11:37+00:00
+Status: in-development
+
+Summary:
+Globe on phones: floating search pill + filter button, column of round map buttons, no slider, credits bottom left; Practice answer-set photos links again (photoLink), no credit line
+
+Files in the task (4):
+  site/desktop/app.js
+  site/desktop/play.js
+  site/index.html
+  site/mobile/mobile.css

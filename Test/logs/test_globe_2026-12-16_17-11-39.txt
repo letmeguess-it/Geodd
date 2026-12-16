@@ -1,0 +1,8 @@
+Test: test_globe
+Test file: Test/tasks/phone-layout-4/test_globe.py
+Task: phone-layout-4
+Time: 2026-12-16_17-11-39
+Result: FAILED
+
+Problems (1):
+- phone sideways: the credits are not at the bottom left (160px from the left)
