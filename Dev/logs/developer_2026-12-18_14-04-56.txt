@@ -1,0 +1,12 @@
+Developer: developer
+Task: recent-searches
+Time: 2026-12-18T14:04:56+00:00
+Status: in-development
+
+Summary:
+Layer 3: app.js search shows recent picks when the box is empty (Recent label, flags, ✕ per entry, Delete key, Clear row), saves map/country/region/town picks, replays them; About privacy line; index.html loads recent.js before app.js, new ?v= stamps, .sug styles for the new rows. Checked in Chromium at desktop and iPhone 13 sizes.
+
+Files in the task (3):
+  site/desktop/app.js
+  site/index.html
+  site/shared/engine/recent.js

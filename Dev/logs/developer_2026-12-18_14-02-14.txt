@@ -1,0 +1,12 @@
+Developer: developer
+Task: recent-searches
+Time: 2026-12-18T14:02:14+00:00
+Status: in-development
+
+Summary:
+Layer 2: new shared engine file site/shared/engine/recent.js (window.RECENT: list/add/remove/clear, localStorage geo.recent.v1, max 8, newest first, de-duplicated, in-memory fallback when storage is off)
+
+Files in the task (3):
+  site/desktop/app.js
+  site/index.html
+  site/shared/engine/recent.js
