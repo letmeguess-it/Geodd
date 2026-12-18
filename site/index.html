@@ -288,6 +288,11 @@ h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-xl);margin:0;lett
 .sug .m{color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .sug .fls{display:flex;gap:3px;align-items:center;flex:none}
 .sug .fl{width:18px;height:12px}
+/* recent searches (recent.js): shown when the search box is empty; a ✕ removes one, the last row clears them all */
+.sug .ty.ty-rec{color:var(--text-2)}
+.sug .rm{flex:none;border-color:transparent;background:transparent;width:26px;height:26px;margin:-4px -4px -4px 2px;font-size:var(--fs-xs);color:var(--muted)}
+.sug .rm:hover{color:var(--text);background:var(--surface)}
+.sug li.clr{justify-content:center;color:var(--text-2);font-size:var(--fs-xs);border-top:1px solid var(--line);border-radius:0 0 var(--r-md) var(--r-md);margin-top:2px}
 .sug .more{font-size:var(--fs-sm);color:var(--muted)}
 /* look-alikes by continent */
 .twv{position:absolute;inset:0;display:flex;flex-direction:column}
@@ -926,7 +931,8 @@ html[data-ui="desktop"] .gfilt-m{left:0}
 <script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
 <script defer src="shared/engine/map.js?v=2026-12-16a"></script>
 <script defer src="desktop/play.js?v=2026-12-16c"></script><!-- Practice: before app.js, which mounts it -->
-<script defer src="desktop/app.js?v=2026-12-17a"></script>
+<script defer src="shared/engine/recent.js?v=2026-12-18a"></script><!-- recent searches, kept in this browser: before app.js -->
+<script defer src="desktop/app.js?v=2026-12-18a"></script>
 <script defer src="mobile/keycard.js?v=2026-12-16d"></script>
 <script defer src="mobile/nav.js?v=2026-12-16b"></script>
 </body>

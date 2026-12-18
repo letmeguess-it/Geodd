@@ -232,7 +232,7 @@ function buildChrome() {
     <p>Data: your Geoguessr learning sheet (${C.length} countries, snapshot ${esc(D.snapshot)}) and the Beginner, Amateur and Pro cheatsheets. Script and plate groupings are derived from those sheets. Borders: Natural Earth (public domain). Regions and districts: Natural Earth (public domain) and geoBoundaries (Runfola et al. 2020), each country's outlines under their own source licence (CC BY, ODbL, CC BY-SA, national open licences; <a href="${REPO_URL}/blob/main/data/csv/Boundary%20Licences.csv" target="_blank" rel="noopener">list by country</a>), brought up to the current provinces and matched to the sheet's region list. District calling codes: libphonenumber (Apache 2.0). Terrain: Terrain Tiles by Mapzen on AWS Open Data: United States 3DEP and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; and national data from Australia, Austria, Canada, the EU, Mexico, New Zealand, Norway and the UK (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">full credits</a>). Towns: GeoNames (CC BY 4.0). Extra country names in their official languages: Unicode CLDR (Unicode License v3); extra region names: Wikidata (CC0). Region capitals checked against Wikidata (CC0) and <a href="https://simplemaps.com/data/world-cities" target="_blank" rel="noopener noreferrer">SimpleMaps World Cities</a> (CC BY 4.0). Map: © OpenStreetMap contributors, tiles from OpenFreeMap (OpenMapTiles), drawn with MapLibre GL (BSD); place search beyond our town list by Photon (komoot) on OpenStreetMap data; satellite imagery: NASA Blue Marble and Black Marble (public domain). Flags: country-flag-icons (MIT). Photos and notes of the clues: Plonk It contributors (CC BY-NC-SA 4.0), shown from plonkit.net.</p>
     <p id="layer-credits"${window.CREDITS && CREDITS.aboutHTML() ? '' : ' hidden'}>${window.CREDITS ? CREDITS.aboutHTML() : ''}</p>
     ${window.TIER ? `<p><label for="tier-sel"><b>Map imagery</b></label>: <select id="tier-sel" class="tier-sel" aria-describedby="tier-why"></select> <small id="tier-why"></small></p>` : ''}
-    <p><b>Unofficial fan project</b>, not affiliated with or endorsed by GeoGuessr. Much of the data was drafted with AI and then curated, so double-check anything important. Privacy: your progress stays in this browser; what you type in the search goes to Photon (komoot) to find places, the map asks OpenFreeMap (streets) and AWS (terrain) for the area on screen, and the Plonk It photos load from plonkit.net, some a moment before you open a card so they show at once.</p>`
+    <p><b>Unofficial fan project</b>, not affiliated with or endorsed by GeoGuessr. Much of the data was drafted with AI and then curated, so double-check anything important. Privacy: your progress and recent searches stay in this browser; what you type in the search goes to Photon (komoot) to find places, the map asks OpenFreeMap (streets) and AWS (terrain) for the area on screen, and the Plonk It photos load from plonkit.net, some a moment before you open a card so they show at once.</p>`
     + (window.LAYOUT ? `<p><button type="button" class="lay-sw" id="lay-sw">Switch to ${LAYOUT.mobile ? 'desktop' : 'mobile'} view</button>${LAYOUT.chosen ? ` <small>(this device would normally get the ${LAYOUT.auto} view)</small>` : ''}</p>` : '');
   wireTier();
   const sw = $('#lay-sw'); // the layout is picked per device (shared/engine/layout.js); this overrides it, remembered in this browser
@@ -1190,9 +1190,11 @@ function mountSearch() {
     const q = inp.value.trim();
     const PLACE = new Set(['country', 'region', 'town']); // the search finds places; clue words, letters and codes are not suggested
     const onMap = mapSug.q === q ? mapSug.items : mapWait === q ? [{type: 'wait', k: 'Searching the map…', m: '', cs: []}] : [];
-    sug = q ? onMap.concat(CLUES.suggest(inp.value).filter((e) => PLACE.has(e.type))) : []; act = -1; inp.removeAttribute('aria-activedescendant'); // the map's places first
+    const rec = q || !window.RECENT ? [] : RECENT.list().map((e, i) => Object.assign({}, e, {rec: true, ri: i})); // an empty box: the places picked before, kept in this browser (recent.js)
+    sug = q ? onMap.concat(CLUES.suggest(inp.value).filter((e) => PLACE.has(e.type))) : rec.length ? rec.concat([{type: 'clear', k: 'Clear recent searches', m: '', cs: []}]) : []; act = -1; inp.removeAttribute('aria-activedescendant'); // the map's places first
     ul.hidden = !sug.length; cl.hidden = !sug.length; inp.setAttribute('aria-expanded', String(!!sug.length));
-    ul.innerHTML = sug.map((e, i) => { const cs = e.cs.map((x) => BYC.get(x)).filter(Boolean); return `<li role="option" id="so${i}" data-i="${i}" aria-selected="false"><span class="ty${e.type === 'map' || e.type === 'wait' ? ' ty-map' : ''}">${esc(e.type === 'try' ? 'Try' : e.type === 'map' || e.type === 'wait' ? 'Map' : (CLUES.TYPE_LABEL[e.type] || e.type))}</span><b class="k">${esc(e.k)}</b><span class="m">${esc(e.m || '')}</span><span class="fls">${cs.slice(0, 4).map(flag).join('')}${cs.length > 4 ? `<span class="more">+${cs.length - 4}</span>` : ''}</span></li>`; }).join('');
+    ul.innerHTML = sug.map((e, i) => { const cs = e.cs.map((x) => BYC.get(x)).filter(Boolean); if (e.type === 'clear') return `<li role="option" id="so${i}" data-i="${i}" aria-selected="false" class="clr">${esc(e.k)}</li>`;
+      return `<li role="option" id="so${i}" data-i="${i}" aria-selected="false"${e.rec ? ' class="rec"' : ''}><span class="ty${e.rec ? ' ty-rec' : e.type === 'map' || e.type === 'wait' ? ' ty-map' : ''}">${esc(e.rec ? 'Recent' : e.type === 'try' ? 'Try' : e.type === 'map' || e.type === 'wait' ? 'Map' : (CLUES.TYPE_LABEL[e.type] || e.type))}</span><b class="k">${esc(e.k)}</b><span class="m">${esc(e.m || '')}</span><span class="fls">${cs.slice(0, 4).map(flag).join('')}${cs.length > 4 ? `<span class="more">+${cs.length - 4}</span>` : ''}</span>${e.rec ? `<button type="button" class="ib rm" tabindex="-1" data-rm="${e.ri}" aria-label="Remove ${esc(e.k)} from recent searches" title="Remove (Delete key)">✕</button>` : ''}</li>`; }).join('');
   }
   const sugWarm = (e) => { const c = e && e.cs && e.cs.length === 1 ? BYC.get(e.cs[0]) : null; pkHover(c ? c.n : null); }; // a suggestion in one country: its card's photos
   ul.addEventListener('pointerover', (ev) => { const li = ev.target.closest('li[data-i]'); if (li && ev.pointerType === 'mouse') sugWarm(sug[+li.dataset.i]); });
@@ -1243,7 +1245,9 @@ function mountSearch() {
     if (['state', 'county'].includes(e.pt) || ['island', 'archipelago', 'state', 'province', 'region', 'territory'].includes(e.ov)) { const q = GEO.regionAt(c.n, e.ll); if (q) return q.r; }
     return -1;
   }
+  const remember = (e) => { if (window.RECENT && e && ['map', 'country', 'region', 'town'].includes(e.type)) RECENT.add(e); }; // recent searches (recent.js)
   function choosePlace(e) { // a place from the map search: a country or a state is selected; anything else gets a pin, close up
+    remember(e);
     const c0 = e.cs.length ? BYC.get(e.cs[0]) : null;
     if (c0 && (e.pt === 'country' || e.ov === 'country')) { inp.value = ''; S.q = ''; xb.hidden = true; closeSug(); S.hp = null; S.hl = null; res.hidden = true; select(c0.n); return; }
     const ri = c0 && e.pt !== 'house' && e.pt !== 'street' ? regionFor(e, c0) : -1;
@@ -1290,9 +1294,12 @@ function mountSearch() {
     }).catch(() => {});
   }
   function choose(i) {
-    const e = sug[i]; if (!e || e.type === 'wait') return; if (e.type === 'map') { picked = null; choosePlace(e); return; }
+    const e = sug[i]; if (!e || e.type === 'wait') return;
+    if (e.type === 'clear') { if (window.RECENT) RECENT.clear(); closeSug(); return; }
+    if (e.type === 'map') { picked = null; choosePlace(e); return; }
+    remember(e);
     if (e.type === 'country' && e.cs.length && BYC.get(e.cs[0])) { inp.value = ''; S.q = ''; xb.hidden = true; closeSug(); S.hl = S.hp = null; res.hidden = true; select(BYC.get(e.cs[0]).n); return; } // a country: open it
-    inp.value = e.type === 'try' ? e.k : CLUES.complete(inp.value, e); closeSug(); apply();
+    inp.value = e.type === 'try' || e.rec ? e.k : CLUES.complete(inp.value, e); closeSug(); apply(); // a recent search: its name as it was picked
     picked = e.type === 'town' || e.type === 'region' ? {e, text: inp.value, pl: resolvePick(e)} : null;
     if (picked && picked.pl && picked.pl.kind === 'region') { const pl = picked.pl, c = BYC.get(pl.code); showPick(pl, true, true); if (c && S.sel !== c.n) select(c.n); } // a state: selected, its country opened
     else if (picked && picked.pl) showPick(picked.pl, true);
@@ -1329,13 +1336,18 @@ function mountSearch() {
       if (act >= 0) choose(act);
       else if (!cur && mapSug.q === inp.value.trim() && mapSug.items.length) choosePlace(mapSug.items[0]); // nothing on our lists: the first place on the map
       else { closeSug(); if (cur && cur.main.length === 1 && cur.r.mode !== 'script') select(cur.main[0].c.n); }
+    } else if (e.key === 'Delete' && !inp.value && act >= 0 && sug[act] && sug[act].rec) { // a recent search, marked: removed
+      e.preventDefault(); const keep = act; RECENT.remove(sug[act].ri); drawSug(); if (sug.length) mark(Math.min(keep, sug.length - 2));
     } else if (e.key === 'Escape') {
       if (!ul.hidden) { e.stopPropagation(); closeSug(); }
       else if (inp.value) { e.stopPropagation(); setText(''); }
     }
   });
   ul.addEventListener('mousedown', (e) => e.preventDefault()); // keep the caret in the box
-  ul.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) { choose(+li.dataset.i); inp.focus(); } });
+  ul.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-rm]'); if (rm) { e.stopPropagation(); RECENT.remove(+rm.dataset.rm); drawSug(); inp.focus(); return; } // the ✕ on a recent search
+    const li = e.target.closest('li'); if (li) { choose(+li.dataset.i); inp.focus(); }
+  });
   xb.onclick = () => { setText(''); quietFocus = true; inp.focus(); quietFocus = false; }; // cleared: the caret stays, the list does not pop up
   // Close: hides the suggestions but keeps what was typed; clicking the box again brings them back
   cl.addEventListener('mousedown', (e) => e.preventDefault());
