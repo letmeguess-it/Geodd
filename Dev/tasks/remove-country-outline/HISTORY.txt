@@ -1,0 +1,5 @@
+2026-12-20T11:03:59+00:00  in-development
+2026-12-20T11:04:14+00:00  ready-for-test
+2026-12-20T11:04:53+00:00  tests-passed
+2026-12-20T11:12:27+00:00  UI review pass: Outline/glow layers hidden as asked; 14/16 shots identical, globe diffs are screenshot timing (steady state pixel-identical); 0 new detector findings; no rule breaks (Test/ui-reviews/remove-country-outline_2026-12-20_11-12-06.md)
+2026-12-20T11:12:27+00:00  ui-review-passed
