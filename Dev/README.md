@@ -8,9 +8,11 @@ and tested here. `main` (Layer 2) only receives a pull request after the owner c
 owner merges it by hand.
 
 ```
-check main = dev-test 1:1 ─► Dev/tasks/<task>/ ─► HANDOVER.md ─► Tester in Test/ ─► all passed? ─► owner confirms
-                                  ▲                                     │                              │
-                                  └────── fix ◄──── failed (Test/logs) ◄┘        Test/Good-to-go.txt ◄─┘
+check main = dev-test 1:1 ─► Dev/tasks/<task>/ ─► HANDOVER.md ─► Tester in Test/ ─► all passed? ─► UI Reviewer ─► owner confirms
+                                  ▲                                     │                              │                │
+                                  ├────── fix ◄──── failed (Test/logs) ◄┘                              │                │
+                                  └────── fix ◄──── failed (Test/ui-reviews) ◄─────────────────────────┘                │
+                                                                                 Test/Good-to-go.txt ◄──────────────────┘
                                                                                          │
                                                                      PR into main ◄──────┘ (owner merges)
 ```
@@ -39,14 +41,20 @@ When `main` has moved on (after a merge), `python3 -I Dev/devtool.py sync` bring
    (`.github/workflows/dev-tests.yml`), or run it at once with `python3 -I Test/run_tests.py`.
 6. **Failures go back to development.** Each failed test writes `Test/logs/<test name>_<date & time>.txt`.
    Fix the copies, log the fix, mark it `ready` again. Nothing moves on until a full run passes.
-7. **The owner confirms.** After looking at the result (`python3 -I Test/preview.py <task-id>`), the owner's message is
+7. **The UI Reviewer checks the look** (workflow.md Rule 7A). After the tests pass, the `ui-reviewer` agent
+   (command word `/ui-review`) runs `python3 -I Test/ui_review.py <task-id>` (Impeccable's detector and screenshots,
+   task copy against `main`), reviews the changed screens with the Impeccable skill, writes
+   `Test/ui-reviews/<task-id>_<date & time>.md` and records `python3 -I Dev/devtool.py ui-review <task-id> pass|fail "<summary>"`.
+   A failed review goes back to development like a failed test.
+8. **The owner confirms.** After looking at the result (`python3 -I Test/preview.py <task-id>`), the owner's message is
    recorded word for word: `python3 -I Dev/devtool.py approve <task-id> "<owner>" "<their message>"` adds an entry to
-   `Test/Good-to-go.txt`. Only a task whose last run passed can be approved.
-8. **To main:** `python3 -I Dev/devtool.py promote <task-id>` makes branch `promote/<task-id>` from `main` holding only the
+   `Test/Good-to-go.txt`. Only a task whose tests and UI review passed can be approved.
+9. **To main:** `python3 -I Dev/devtool.py promote <task-id>` makes branch `promote/<task-id>` from `main` holding only the
    task's files at their real paths (no `Dev/` or `Test/`), and a pull request is opened from it. The owner merges it.
 
 ## Task statuses
-`in-development` → `ready-for-test` → `tests-failed` (back to development) or `tests-passed` → `approved` → `promoted`.
+`in-development` → `ready-for-test` → `tests-failed` (back to development) or `tests-passed` → `ui-review-failed`
+(back to development) or `ui-review-passed` → `approved` → `promoted`.
 See them all with `python3 -I Dev/devtool.py status`. `Dev/tasks/<task>/HISTORY.txt` keeps every change with its time.
 
 ## What is in Dev/
@@ -54,4 +62,5 @@ See them all with `python3 -I Dev/devtool.py status`. `Dev/tasks/<task>/HISTORY.
 - `Dev/logs/`: one file per completed development step.
 - `Dev/devtool.py`: the commands above.
 - `Dev/DATASET_PLAN.md`: how the dataset is kept and grown.
-- `.claude/skills/`: the Developer, Tester and Promote skills that Claude follows on this branch.
+- `.claude/skills/`: the Developer, Tester and Promote skills that Claude follows on this branch, and the Impeccable
+  design skill. `.claude/agents/ui-reviewer.md`: the UI Reviewer agent.

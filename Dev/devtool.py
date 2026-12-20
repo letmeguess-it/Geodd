@@ -10,13 +10,17 @@ Run from the repository root, on the dev-test branch:
                                                                   keep every file it changed in the task
   python3 -I Dev/devtool.py log <task-id> <dev-name> "<summary>"  write Dev/logs/<dev-name>_<date & time>.txt
   python3 -I Dev/devtool.py ready <task-id>                       write the hand-over file and pass the task to the Tester
+  python3 -I Dev/devtool.py ui-review <task-id> pass|fail|not-needed "<summary>"
+                                                                  record the UI Reviewer's verdict (after the tests pass;
+                                                                  not-needed only when no file under site/ changed)
   python3 -I Dev/devtool.py approve <task-id> "<owner>" "<owner's confirmation message>"
-                                                                  record the go-ahead in Test/Good-to-go.txt (tests must have passed)
+                                                                  record the go-ahead in Test/Good-to-go.txt (tests and UI review must have passed)
   python3 -I Dev/devtool.py promote <task-id>                     copy the task's files into branch promote/<task-id> cut from main
   python3 -I Dev/devtool.py status                                list every task and its status
 
-Statuses, in order: in-development -> ready-for-test -> tests-failed | tests-passed -> approved -> promoted.
-A failed task goes back to in-development when the developer changes it.
+Statuses, in order: in-development -> ready-for-test -> tests-failed | tests-passed
+                   -> ui-review-failed | ui-review-passed -> approved -> promoted.
+A failed task (tests or UI review) goes back to in-development when the developer changes it.
 """
 import datetime, filecmp, os, re, shutil, subprocess, sys
 
@@ -27,7 +31,9 @@ LOGS = os.path.join(DEV, 'logs')
 TEST = os.path.join(ROOT, 'Test')
 STAGING = os.path.join(TEST, 'staging')
 GOOD_TO_GO = os.path.join(TEST, 'Good-to-go.txt')
-STATUSES = ['in-development', 'ready-for-test', 'tests-failed', 'tests-passed', 'approved', 'promoted']
+STATUSES = ['in-development', 'ready-for-test', 'tests-failed', 'tests-passed', 'ui-review-failed', 'ui-review-passed',
+            'approved', 'promoted']
+UI_REVIEWS = os.path.join(TEST, 'ui-reviews')
 # What a test copy holds from the project.
 STAGE_PATHS = ['site', 'data/csv', 'scripts']
 # The workflow's own files: they exist only on dev-test and never go to main. Everything else must match main 1:1.
@@ -330,13 +336,49 @@ def last_report(tid):
     return rs[-1] if rs else None
 
 
-def cmd_approve(tid, who, message):
+def last_ui_review(tid):
+    rs = sorted(f for f in os.listdir(UI_REVIEWS) if f.startswith(safe_name(tid) + '_') and f.endswith('.md')) \
+        if os.path.isdir(UI_REVIEWS) else []
+    return rs[-1] if rs else None
+
+
+def cmd_ui_review(tid, verdict, summary):
+    """Record the UI Reviewer's verdict (workflow.md Rule 7A). The reviewer's own report must already be in
+    Test/ui-reviews/<task>_<time>.md; not-needed writes a short one itself."""
     if get_status(tid) != 'tests-passed':
-        sys.exit('only a task whose tests passed can be approved (now: %s)' % get_status(tid))
+        sys.exit('the UI review comes after the tests pass (status now: %s)' % get_status(tid))
+    if verdict not in ('pass', 'fail', 'not-needed'):
+        sys.exit('verdict must be pass, fail or not-needed')
+    require_sync('the UI review')
+    site_files = [f for f in task_files(tid) if f.startswith('site/')]
+    if verdict == 'not-needed':
+        if site_files:
+            sys.exit('not-needed is only for a task that changes no file under site/ (this one changes %d)' % len(site_files))
+        os.makedirs(UI_REVIEWS, exist_ok=True)
+        name = '%s_%s.md' % (safe_name(tid), stamp())
+        open(os.path.join(UI_REVIEWS, name), 'w', encoding='utf-8').write(
+            '# UI review: %s\n\nTime: %s\nVerdict: **not needed** (no file under site/ changed)\nNote: %s\n' % (tid, now_iso(), summary))
+    else:
+        name = last_ui_review(tid)
+        if not name:
+            sys.exit('no UI review report yet: the UI Reviewer writes Test/ui-reviews/%s_<date & time>.md first' % tid)
+    with open(os.path.join(task_dir(tid), 'HISTORY.txt'), 'a') as f:
+        f.write('%s  UI review %s: %s (Test/ui-reviews/%s)\n' % (now_iso(), verdict, summary, name))
+    set_status(tid, 'ui-review-failed' if verdict == 'fail' else 'ui-review-passed')
+    if verdict == 'fail':
+        print('recorded: UI review failed (Test/ui-reviews/%s); back to the Developer' % name)
+    else:
+        print('recorded: UI review passed (Test/ui-reviews/%s); the owner can now confirm' % name)
+
+
+def cmd_approve(tid, who, message):
+    if get_status(tid) != 'ui-review-passed':
+        sys.exit('only a task whose tests and UI review passed can be approved (now: %s)' % get_status(tid))
     require_sync('approval')
     entry = ['=' * 72, 'Task: ' + tid, 'Time: ' + now_iso(), 'Confirmed by: ' + who,
              'Confirmation message:', '  ' + message.strip().replace('\n', '\n  '),
-             'Passing test report: Test/reports/%s' % last_report(tid), 'main at approval: ' + git('rev-parse', '--short', MAIN),
+             'Passing test report: Test/reports/%s' % last_report(tid),
+             'UI review: Test/ui-reviews/%s' % last_ui_review(tid), 'main at approval: ' + git('rev-parse', '--short', MAIN),
              'Files going to main:'] + ['  ' + f for f in task_files(tid)]
     new = not os.path.exists(GOOD_TO_GO)
     with open(GOOD_TO_GO, 'a', encoding='utf-8') as f:
@@ -394,6 +436,7 @@ def main(a):
     elif c == 'build' and len(r) >= 2: cmd_build(r[0], r[1], r[2:])
     elif c == 'log' and len(r) == 3: cmd_log(*r)
     elif c == 'ready' and len(r) == 1: cmd_ready(*r)
+    elif c == 'ui-review' and len(r) == 3: cmd_ui_review(*r)
     elif c == 'approve' and len(r) == 3: cmd_approve(*r)
     elif c == 'promote' and len(r) == 1: cmd_promote(*r)
     elif c == 'status' and not r: cmd_status()

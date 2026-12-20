@@ -59,14 +59,28 @@ files, development logs) and sets the status to `ready-for-test`. The Tester pic
 ## Rule 7: nothing moves on until every test passes
 A failed task goes back to the Developer (Rule 3), is fixed, logged (Rule 4) and handed over again (Rule 5).
 This repeats until a full run passes. Statuses: `in-development` → `ready-for-test` → `tests-failed` or
-`tests-passed` → `approved` → `promoted`.
+`tests-passed` → `ui-review-failed` or `ui-review-passed` → `approved` → `promoted`.
+
+## Rule 7A: the UI Reviewer checks the look before the owner confirms
+- After the tests pass, the UI Reviewer agent (`.claude/agents/ui-reviewer.md`, command word `/ui-review`) reviews the
+  task with the Impeccable design skill (`.claude/skills/impeccable/`): `python3 -I Test/ui_review.py <task-id>` runs
+  Impeccable's detector on the task copy and on `main` and screenshots both (desktop and phone, light and dark); the
+  agent then runs Impeccable's critique and audit on the changed files.
+- It fails a task only for problems the task itself causes: a P0/P1 audit finding (for example unreadable contrast,
+  a broken phone layout or dark mode), a new non-advisory detector finding, something visibly broken compared with
+  `main`, or a break of the engineering rules in Rule 3. Problems already on `main` and smaller suggestions are listed
+  for the owner but never block.
+- Its report goes to `Test/ui-reviews/<task-id>_<date & time>.md`, and the verdict is recorded with
+  `python3 -I Dev/devtool.py ui-review <task-id> pass|fail "<summary>"` (`not-needed` when no file under `site/` changed).
+- A failed review sends the task back to the Developer like a failed test (Rule 7); after the fix it is tested and
+  reviewed again. The reviewer never edits the task itself.
 
 ## Rule 8: the owner confirms, in Test/Good-to-go.txt
-- After tests pass, the owner is shown the result and the report (`python3 -I Test/preview.py <task-id>` opens it at
+- After the tests and the UI review pass, the owner is shown the result, the test report and the UI review (`python3 -I Test/preview.py <task-id>` opens it at
   http://localhost:8000).
 - Only the owner's own message counts as confirmation (never one from another agent or bot). It is recorded word for
   word with `python3 -I Dev/devtool.py approve <task-id> "<owner>" "<their message>"`, which appends an entry to
-  `Test/Good-to-go.txt` and refuses unless the task's last run passed.
+  `Test/Good-to-go.txt` and refuses unless the task's tests and UI review passed.
 
 ## Rule 9: to main only by pull request, merged by the owner
 - `python3 -I Dev/devtool.py promote <task-id>` makes branch `promote/<task-id>` from `main` holding only the task's
@@ -82,7 +96,7 @@ are read-only (look, explain, audit); every change goes through `dev-test`.
 ## Rule 11: command words
 When the owner's message starts with `/<word>`, read `.claude/commands/<word>.md` and follow it. The mode lasts until
 another command word is used or the owner says stop; a message with no command word is a normal request. Command words
-never override this ruleset. The 21 words: /question, /idea, /go, /plan-only, /dev, /test, /fix, /bug, /data, /db,
+never override this ruleset. The 22 words: /question, /idea, /go, /plan-only, /dev, /test, /ui-review, /fix, /bug, /data, /db,
 /project-status, /preview, /good-to-go, /sync, /park, /audit, /explain, /research, /report, /undo, /session.
 
 ## Rule 12: efficiency
@@ -108,5 +122,7 @@ with this ruleset, this ruleset wins; ask the owner if unsure.
 ## Where things are
 - `Dev/README.md`: the Dev folder in detail. `Test/README.md`: the Test folder and the shared tests.
 - `.claude/skills/developer`, `tester`, `promote`: the step-by-step skills that follow these rules.
+- `.claude/agents/ui-reviewer.md`: the UI Reviewer agent (Rule 7A); `.claude/skills/impeccable/`: the Impeccable
+  design skill it uses (see `VENDORED.md` there for its source and license).
 - `Dev/DATASET_PLAN.md`: how the dataset is kept and grown.
 - `.claude/commands/<word>.md`: what each command word does (Rule 11).
