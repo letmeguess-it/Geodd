@@ -1,0 +1,11 @@
+Developer: claude
+Task: study-desktop-layout
+Time: 2026-12-20T08:16:45+00:00
+Status: ui-review-failed
+
+Summary:
+UI review fixes: removed the side bar on the picked step, dropped the stage/step label above the centre title, done ticks read as (done) by screen readers
+
+Files in the task (2):
+  site/desktop/app.js
+  site/index.html
