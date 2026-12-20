@@ -24,8 +24,9 @@ Read `Test/README.md` first. You are on the `dev-test` branch.
    and sets the task's STATUS.
 4. **On failure:** do not fix the task yourself. Hand back to the Developer with the log file names and a one-line
    summary of each problem. The task stays out of the next phase until a full run passes.
-5. **On pass:** tell the owner the task passed, link the report, and say how to see the result
-   (`python3 -I Test/preview.py <task-id>`, then open http://localhost:8000). Wait for the owner's confirmation;
-   then the Promote skill takes over.
+5. **On pass:** hand the task to the UI Reviewer (agent `ui-reviewer`, workflow.md Rule 7A). When its review
+   passes, tell the owner the task passed, link the test report and the UI review in `Test/ui-reviews/`, and say how
+   to see the result (`python3 -I Test/preview.py <task-id>`, then open http://localhost:8000). Wait for the owner's
+   confirmation; then the Promote skill takes over. A failed UI review goes back to the Developer like a failed test.
 6. A shared test that is wrong (fails on `main` itself: `python3 -I Test/run_tests.py --baseline`) is fixed in
    `Test/tests/` as its own change, with a note in the report, never quietly skipped.

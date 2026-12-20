@@ -8,7 +8,8 @@ This branch is Layer 1 of a two-layer workflow. **`workflow.md` is the ruleset: 
 
 - Before any Dev or Test work, run `python3 -I Dev/devtool.py sync-check`: `main` and `dev-test` must match 1:1
   (apart from `Dev/`, `Test/`, `.claude/`, `CLAUDE.md`, `workflow.md`, `.github/workflows/dev-tests.yml`). If not, `sync` first.
-- New work starts as a task in `Dev/tasks/` (skill: developer), is tested in `Test/` (skill: tester), and reaches
+- New work starts as a task in `Dev/tasks/` (skill: developer), is tested in `Test/` (skill: tester), has its look
+  checked by the UI Reviewer (agent: ui-reviewer, using the Impeccable skill; workflow.md Rule 7A), and reaches
   `main` only as a pull request after the owner's confirmation is recorded in `Test/Good-to-go.txt` (skill: promote).
 - On this branch, edit only files inside `Dev/` and `Test/` and the workflow files. The project files stay identical to `main`.
 - Never push to `main` and never merge a pull request; the owner merges by hand.
@@ -24,5 +25,5 @@ Task, main changes, files, tests run (passed/failed), bugs fixed, Dev/logs and T
 open issues; mark each item done, unverified or waiting for approval.
 
 ## Command words
-`.claude/commands/` holds /question, /idea, /go, /plan-only, /dev, /test, /fix, /bug, /data, /db, /project-status,
+`.claude/commands/` holds /question, /idea, /go, /plan-only, /dev, /test, /ui-review, /fix, /bug, /data, /db, /project-status,
 /preview, /good-to-go, /sync, /park, /audit, /explain, /research, /report, /undo, /session.

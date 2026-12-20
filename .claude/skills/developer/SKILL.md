@@ -33,6 +33,8 @@ Read `Dev/README.md` first. You are on the `dev-test` branch, never on `main`.
 6. **Hand over.** `python3 -I Dev/devtool.py ready <task-id>` (writes `Dev/tasks/<task-id>/HANDOVER.md`), then run the Tester skill (or
    `python3 -I Test/run_tests.py <task-id>`). Commit and push the branch; the Tester workflow also runs on push.
 7. **If tests fail,** read the newest `Test/logs/<test>_<time>.txt`, fix the copies, log the fix, mark ready again.
+   **If the UI review fails** (status `ui-review-failed`), read the newest `Test/ui-reviews/<task>_<time>.md` and do the
+   same.
    Repeat until the report says all passed. Never weaken or delete a shared test to make a task pass.
 8. **Report to the owner** what the task does, how to see it, and the passing report. Do not approve, promote or
    open a pull request until the owner confirms the result.
