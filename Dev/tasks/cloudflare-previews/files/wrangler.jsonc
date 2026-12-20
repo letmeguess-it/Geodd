@@ -1,0 +1,13 @@
+// Disaster plan 4: the mirror copy of the site on Cloudflare (Workers static assets; requests to static files are free).
+// Cloudflare reads this file when it builds from main; GitHub Pages ignores it. It publishes site/ exactly as it is:
+// no build step, no server code. Setup and use: docs/MIRROR.md.
+{
+  "name": "geodd",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  },
+  // Pull requests: Cloudflare builds a preview copy with `npx wrangler preview`, which refuses to run without this
+  // block (it may stay empty; assets and settings above are shared). Without it the "Workers Builds" check on every PR failed.
+  "previews": {}
+}
