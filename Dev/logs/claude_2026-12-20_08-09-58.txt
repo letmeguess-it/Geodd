@@ -1,0 +1,11 @@
+Developer: claude
+Task: study-desktop-layout
+Time: 2026-12-20T08:09:58+00:00
+Status: in-development
+
+Summary:
+Desktop Study tab rebuilt as three panes: fixed title and vertical Beginner/Amateur/Pro steps on the left, picked step in the centre, Key-Card-wide right pane; intro text, why lines and Next-up tag removed on desktop; phone unchanged; app.js stamp 2026-12-20a
+
+Files in the task (2):
+  site/desktop/app.js
+  site/index.html

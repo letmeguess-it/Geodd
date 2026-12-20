@@ -1,0 +1,10 @@
+2026-12-20T08:07:38+00:00  in-development
+2026-12-20T08:09:58+00:00  ready-for-test
+2026-12-20T08:10:38+00:00  tests-passed
+2026-12-20T08:12:00+00:00  tests-passed
+2026-12-20T08:16:19+00:00  UI review fail: Layout matches the brief, but the picked step has a left side-stripe (index.html:374, .sd3-st.on inset box-shadow), an Impeccable warning refused by the craft floor; remove it (Test/ui-reviews/study-desktop-layout_2026-12-20_08-12-21.md)
+2026-12-20T08:16:19+00:00  ui-review-failed
+2026-12-20T08:16:46+00:00  ready-for-test
+2026-12-20T08:17:38+00:00  tests-passed
+2026-12-20T08:20:50+00:00  UI review pass: Re-review: side-tab accent bar removed, step label removed, done ticks read as (done); detector adds 0 findings; no P0/P1 (Test/ui-reviews/study-desktop-layout_2026-12-20_08-17-58.md)
+2026-12-20T08:20:50+00:00  ui-review-passed
