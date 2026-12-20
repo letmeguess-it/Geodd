@@ -1,0 +1,11 @@
+Developer: claude
+Task: remove-country-outline
+Time: 2026-12-20T11:04:13+00:00
+Status: in-development
+
+Summary:
+Hid the selected/hovered country outline layers (o-sel-line, o-sel-halo, o-hover-line) in map.js; map.js stamp 2026-12-20a
+
+Files in the task (2):
+  site/index.html
+  site/shared/engine/map.js
