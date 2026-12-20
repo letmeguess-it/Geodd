@@ -1,0 +1,10 @@
+Developer: developer
+Task: cloudflare-previews
+Time: 2026-12-20T06:57:45+00:00
+Status: in-development
+
+Summary:
+Added an empty previews block to wrangler.jsonc: the PR preview build (npx wrangler preview) failed with 'missing a previews block' (owner pasted the build log, 20 Dec). Nothing else changed.
+
+Files in the task (1):
+  wrangler.jsonc
