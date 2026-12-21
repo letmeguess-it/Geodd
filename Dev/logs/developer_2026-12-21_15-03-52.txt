@@ -1,0 +1,34 @@
+Developer: developer
+Task: split-screens
+Time: 2026-12-21T15:03:52+00:00
+Status: tests-passed
+
+Summary:
+UI review fix: the desktop Study's left-pane counters (0/10 done, 0/4) were 4.3:1 contrast in --muted on the light theme; now --text-2 (study.css, existing token). Tests allow exactly this change.
+
+Files in the task (25):
+  README.md
+  scripts/borders/step4_topo.mjs
+  scripts/refs/README.md
+  scripts/routes/README.md
+  scripts/routes/routes_view.js
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/compare.css
+  site/desktop/compare.js
+  site/desktop/globe-view.js
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/keycard.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/desktop/practice.css
+  site/desktop/search-ui.js
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/start.js
+  site/desktop/study.css
+  site/desktop/study.js
+  site/desktop/topbar.css
+  site/index.html
+  site/shared/engine/map.js

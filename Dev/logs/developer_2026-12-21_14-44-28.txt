@@ -1,0 +1,34 @@
+Developer: developer
+Task: split-screens
+Time: 2026-12-21T14:44:28+00:00
+Status: in-development
+
+Summary:
+Folded in study-desktop-layout (desktop Study in three panes: 28 style rules to study.css, paint3 to study.js) and remove-country-outline (map.js outline layers hidden), at the owner's request: re-made the split on top of study-desktop-layout's whole-file copies with tools/css.cjs and tools/js.py (study selectors .sd3 / #view.study3 added to the Study file), kept main's hand-typed ?v= text (stamps are automatic). Moved both tasks' tests here without their ?v= checks; test_split_files and test_split_page now compare against main plus the folded tasks.
+
+Files in the task (25):
+  README.md
+  scripts/borders/step4_topo.mjs
+  scripts/refs/README.md
+  scripts/routes/README.md
+  scripts/routes/routes_view.js
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/compare.css
+  site/desktop/compare.js
+  site/desktop/globe-view.js
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/keycard.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/desktop/practice.css
+  site/desktop/search-ui.js
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/start.js
+  site/desktop/study.css
+  site/desktop/study.js
+  site/desktop/topbar.css
+  site/index.html
+  site/shared/engine/map.js

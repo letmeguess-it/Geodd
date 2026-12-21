@@ -1,0 +1,11 @@
+Developer: developer
+Task: remove-country-outline
+Time: 2026-12-21T14:44:27+00:00
+Status: ui-review-passed
+
+Summary:
+Parked: folded into split-screens at the owner's request (one PR); do not promote on its own.
+
+Files in the task (2):
+  site/index.html
+  site/shared/engine/map.js

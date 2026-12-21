@@ -1,0 +1,10 @@
+Test: test_split_page
+Test file: Test/tasks/split-screens/test_split_page.py
+Task: split-screens
+Time: 2026-12-21_14-44-36
+Result: FAILED
+
+Problems (3):
+- Study shows no steps after its script loaded
+- a direct link to #study opens an empty screen
+- desktop dark #globe #info: 32 element(s) look different from main, e.g. HTML0/BODY0/DIV0/DIV0/ASIDE0/BUTTON6: -webkit-text-fill-color:rgb(195, 194, 183) -webkit-text-stroke-color:rgb(195, 194, 183) background-color:rgba(0, 0, 0, 0)

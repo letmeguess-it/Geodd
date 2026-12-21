@@ -1,0 +1,11 @@
+Developer: developer
+Task: study-desktop-layout
+Time: 2026-12-21T14:44:26+00:00
+Status: ui-review-passed
+
+Summary:
+Parked: folded into split-screens at the owner's request (one PR); do not promote on its own.
+
+Files in the task (2):
+  site/desktop/app.js
+  site/index.html

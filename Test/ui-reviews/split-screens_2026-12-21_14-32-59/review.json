@@ -1,0 +1,265 @@
+{
+ "task": "split-screens",
+ "time": "2026-12-21_14-32-59",
+ "design_change": false,
+ "files": [
+  "site/desktop/app.js",
+  "site/desktop/boot.js",
+  "site/desktop/compare.css",
+  "site/desktop/compare.js",
+  "site/desktop/globe-view.js",
+  "site/desktop/globe.css",
+  "site/desktop/keycard.css",
+  "site/desktop/keycard.js",
+  "site/desktop/lookalikes.css",
+  "site/desktop/lookalikes.js",
+  "site/desktop/practice.css",
+  "site/desktop/search-ui.js",
+  "site/desktop/shared.css",
+  "site/desktop/start.css",
+  "site/desktop/start.js",
+  "site/desktop/study.css",
+  "site/desktop/study.js",
+  "site/desktop/topbar.css",
+  "site/index.html"
+ ],
+ "screens": [
+  {
+   "shot": "desktop-dark-globe.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "desktop-dark-look-alikes.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "desktop-dark-practice.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "desktop-dark-study.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 4.3:1 (needs 4.5:1) at div.sd-t > span.sd-tag: \"Next up\""
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "desktop-light-globe.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "desktop-light-look-alikes.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 3.9:1 (needs 4.5:1) at button.chip.tw-r > span.n: \"22\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at button.chip.tw-r > span.n: \"11\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at button.chip.tw-r > span.n: \"15\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at button.chip.tw-r > span.n: \"99\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.tw-pr > span.kind: \"Road lines\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.tw-pr > span.kind: \"Script & words\""
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "desktop-light-practice.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 3.9:1 (needs 4.5:1) at div > span: \"right this visit (0 of 0)\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at div > span: \"in a row (best 0)\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at b > small: \"/ 816\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at div.pl-wide > span: \"cards learnt (right three times in a row\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at aside.pl-side > p.pl-cr: \"Photos: Plonk It contributors, CC BY-NC-\""
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "desktop-light-study.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 4.3:1 (needs 4.5:1) at b > span: \"/10\"",
+    "low text contrast 4.3:1 (needs 4.5:1) at div.sd-prog > span: \"steps done\"",
+    "low text contrast 4.3:1 (needs 4.5:1) at span.sd-st > span: \"Read the signs\"",
+    "low text contrast 4.3:1 (needs 4.5:1) at button.sd-stage.on > span.sd-sc: \"0/4\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.sd-st > span: \"Read the roadside\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at button.sd-stage > span.sd-sc: \"0/3\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.sd-st > span: \"Split the hard pairs\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at div.sd-t > span.sd-tag: \"Next up\""
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-dark-globe.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "touch target under 24x24 px: div.pk-down > button.pk-down-x \"Hide this notice\" (15x16)"
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-dark-look-alikes.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "touch target under 24x24 px: div.pk-down > button.pk-down-x \"Hide this notice\" (15x16)"
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-dark-practice.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "touch target under 24x24 px: div.pk-down > button.pk-down-x \"Hide this notice\" (15x16)"
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-dark-study.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 4.3:1 (needs 4.5:1) at div.sd-t > span.sd-tag: \"Next up\"",
+    "touch target under 24x24 px: label.sd-done > input \"Done\" (18x18)"
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-light-globe.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "touch target under 24x24 px: div.pk-down > button.pk-down-x \"Hide this notice\" (15x16)"
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-light-look-alikes.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 3.9:1 (needs 4.5:1) at button.chip.tw-r > span.n: \"22\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at button.chip.tw-r > span.n: \"11\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at button.chip.tw-r > span.n: \"15\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.tw-pr > span.kind: \"Road lines\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.tw-pr > span.kind: \"Script & words\"",
+    "touch target under 24x24 px: div.pk-down > button.pk-down-x \"Hide this notice\" (15x16)"
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-light-practice.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 3.9:1 (needs 4.5:1) at div > span: \"right this visit (0 of 0)\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at div > span: \"in a row (best 0)\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at b > small: \"/ 816\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at div.pl-wide > span: \"cards learnt (right three times in a row\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at aside.pl-side > p.pl-cr: \"Photos: Plonk It contributors, CC BY-NC-\"",
+    "touch target under 24x24 px: div.pk-down > button.pk-down-x \"Hide this notice\" (15x16)"
+   ],
+   "flagged": false,
+   "why": []
+  },
+  {
+   "shot": "phone-light-study.png",
+   "pct": 0,
+   "map_pct": 0,
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
+    "low text contrast 4.3:1 (needs 4.5:1) at b > span: \"/10\"",
+    "low text contrast 4.3:1 (needs 4.5:1) at div.sd-prog > span: \"steps done\"",
+    "low text contrast 4.3:1 (needs 4.5:1) at span.sd-st > span: \"Read the signs\"",
+    "low text contrast 4.3:1 (needs 4.5:1) at button.sd-stage.on > span.sd-sc: \"0/4\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.sd-st > span: \"Read the roadside\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at button.sd-stage > span.sd-sc: \"0/3\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at span.sd-st > span: \"Split the hard pairs\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at div.sd-t > span.sd-tag: \"Next up\"",
+    "touch target under 24x24 px: label.sd-done > input \"Done\" (18x18)"
+   ],
+   "flagged": false,
+   "why": []
+  }
+ ],
+ "detector_added": 1,
+ "problems": []
+}
