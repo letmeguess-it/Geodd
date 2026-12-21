@@ -1,9 +1,11 @@
 name: Deploy site to GitHub Pages
-# Publishes main's site/ folder to GitHub Pages. Runs on changes to site/ or this file on main, or by hand (workflow_dispatch).
+# Publishes main's site/ folder to GitHub Pages. Runs on changes to site/, the stamp script or this file on main, or by hand
+# (workflow_dispatch). Before uploading, scripts/stamp_versions.py gives every file index.html loads an automatic ?v= stamp
+# (in this run's own copy only; the repository is not changed).
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'scripts/stamp_versions.py', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Add the automatic ?v= cache stamps to index.html
+        run: python3 scripts/stamp_versions.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
