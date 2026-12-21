@@ -28,8 +28,12 @@ cd site && python3 -m http.server 8000
 Opened straight from disk (`site/index.html`), the page uses the simpler drawn globe: MapLibre 6 is an ES module, which browsers only load from a server.
 
 ## Folders
-- `site/index.html`: the page (layout, styles, script order).
-- `site/desktop/`: the screens and controls (`app.js`, `welcome.js`), used by both layouts.
+- `site/index.html`: the page (layout and script order).
+- `site/desktop/`: the screens and controls, used by both layouts, one file per screen so changes to different screens don't clash:
+  `app.js` (the core: data, state, top bar, address bar, tooltip), `globe-view.js`, `search-ui.js`, `keycard.js`, `compare.js`,
+  `lookalikes.js` and `study.js` (loaded when their screen first opens), `play.js` (Practice), `start.js`, `boot.js` (starts the page)
+  and `welcome.js`. The styles: `shared.css` (colours, fonts, buttons) plus one stylesheet per screen (`topbar.css`, `globe.css`,
+  `keycard.css`, `compare.css`, `lookalikes.css`, `study.css`, `practice.css`, `start.css`).
 - `site/mobile/`: what only the mobile layout adds (the snapping Key Card sheet). `site/shared/engine/layout.js` picks the layout per device: mouse → desktop; phone or tablet → mobile in portrait, desktop in landscape; About → "Switch to … view" overrides it.
 - `site/shared/data/`: country data, clues, photo links, routes, flags, land colours. Built from `data/csv/` and `scripts/`; do not edit by hand.
 - `site/shared/geo/`: borders, regions, towns and districts. One release set: rebuilt and published together (see `scripts/borders/README.md`).

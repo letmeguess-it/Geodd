@@ -11,7 +11,7 @@ The Key Card's Clues tab shows every tip of a country's Plonk It guide (except h
   caption, guide section, 1 = marked important]`. Captions are plain text (Plonk It's `**bold**` marks and link targets removed).
 - **Licence:** Plonk It content is CC BY-NC-SA 4.0 (footer of every guide). These files keep that licence and are not part of
   our CC BY 4.0 data; every card credits the guide and links each photo to its tip. Credits: `CREDITS.md`.
-- **Photos:** not copied. `app.js` builds `https://www.plonkit.net/images/resize/<450|600>/80/<path>` (the widths Plonk It
+- **Photos:** not copied. `site/desktop/keycard.js` (`PK_IMG`) builds `https://www.plonkit.net/images/resize/<450|600>/80/<path>` (the widths Plonk It
   serves); the CSP allows images from `https://www.plonkit.net`.
 - **Clues:** Plonk It's own tags first (license plates, bollard, pole, roadline, chevron/sign, guardrail, language, coverage,
   architecture, landscape/vegetation), then the image file name, then the text; untagged tips in "Regional…" or "Spotlight"

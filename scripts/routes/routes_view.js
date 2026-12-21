@@ -1,4 +1,4 @@
-// Draws one route schematic. The same function is pasted into site/desktop/app.js; keep the two in step.
+// Draws one route schematic. The same function is pasted into site/desktop/keycard.js; keep the two in step.
 const ROUTE_COL = {rad: '#D85A30', rad2: '#1D9E75', odd: '#534AB7', even: '#D85A30', oth: '#8f8d84'};
 function routeSvg(R, ink) {
   const e = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));

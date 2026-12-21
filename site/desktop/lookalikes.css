@@ -1,0 +1,54 @@
+/* look-alikes */
+.edge{stroke:var(--text-2);stroke-opacity:.38;stroke-width:1.6;fill:none;transition:stroke-opacity .15s}
+.edge.on{stroke:var(--s1);stroke-opacity:1;stroke-width:3.4}
+.edge-hit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
+.nodeg{cursor:pointer;transition:opacity .15s}
+.nodeg.off{opacity:.2}
+.nodeg .ring{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+.nodeg.sel .ring{stroke:var(--focus);stroke-width:3}
+.nodeg text{font-size:10.5px;fill:var(--text);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+/* look-alikes by continent */
+.twv{position:absolute;inset:0;display:flex;flex-direction:column}
+.tw-bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 6px}
+.tw-bar .chip{cursor:pointer;font-size:var(--fs-sm);min-height:32px;padding:4px 11px;gap:6px}
+.tw-bar .chip .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}
+.tw-bar .chip[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+.tw-bar .chip[aria-pressed="true"] .n{color:inherit;opacity:.7}
+.tw-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px)}
+.tw-graph{position:relative;min-height:0}
+.tw-graph svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tw-hint{position:absolute;left:12px;bottom:10px;font-size:var(--fs-sm);color:var(--muted);pointer-events:none}
+.nodeg.pair .ring{stroke:var(--s1);stroke-width:3}
+.tw-list{overflow:auto;border-left:1px solid var(--line);padding:6px 10px 16px;background:var(--surface-2)}
+.tw-row{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:var(--r-md);padding:8px 9px;cursor:pointer;font-size:var(--fs-sm);color:var(--text-2)}
+.tw-row:hover,.tw-row.on{background:var(--surface);border-color:var(--line-2)}
+.tw-row.on{border-color:var(--s1)}
+.tw-pr{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px}
+.tw-pr b{color:var(--text);font-size:var(--fs-sm)}
+.tw-pr .kind{font-size:var(--fs-xs);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:0 7px;margin-left:auto}
+.tw-tx{display:block;line-height:1.45}
+/* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .tw-main{grid-template-columns:minmax(0,1fr)}
+:where(html[data-ui="mobile"]) .tw-graph{display:none}
+:where(html[data-ui="mobile"]) .tw-list{border-left:0;border-top:1px solid var(--line)}
+:where(html[data-ui="mobile"]) .tw-bar{padding:8px 10px 4px}
+.tw-item{position:relative}
+.tw-item{padding-bottom:8px;border-bottom:1px solid var(--line)}
+/* 15 Dec: under each pair, its two Plonk It photos for the clue that splits it, then Compare */
+.tw-phs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 9px 0}
+.tw-ph{display:flex;flex-direction:column;gap:3px;min-width:0;text-decoration:none;color:var(--text-2)}
+.tw-phc{display:flex;align-items:center;gap:5px;font-size:var(--fs-sm);font-weight:600;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-phc .fl{width:18px;height:12px;flex:none}
+.tw-pi{display:grid;place-items:center;aspect-ratio:4/3;border-radius:var(--r-md);overflow:hidden;background:var(--surface-3)}
+.tw-pi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+a.tw-ph:hover .tw-pi img{transform:scale(1.05)}
+a.tw-ph:hover .tw-pi,a.tw-ph:focus-visible .tw-pi{box-shadow:0 0 0 2px var(--s1)}
+a.tw-ph:focus-visible{outline:none}
+.tw-ph.none .tw-pi span,.tw-ph.bad .tw-pi::after{font-size:var(--fs-sm);color:var(--muted);text-align:center;padding:0 8px}
+.tw-ph.bad .tw-pi img{display:none}
+.tw-ph.bad .tw-pi::after{content:"Photo unavailable"}
+.tw-ph.wait .tw-pi{animation:twpulse 1.2s ease-in-out infinite alternate}
+@keyframes twpulse{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.tw-ph.wait .tw-pi{animation:none}}
+.tw-cr{margin:0;padding:6px 12px;font-size:var(--fs-sm);color:var(--muted);border-top:1px solid var(--line)}
+.tw-cmp{display:block;margin:7px 9px 0 auto;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:1px 10px;font-size:var(--fs-sm);color:var(--text-2);cursor:pointer;min-height:24px}
+.tw-cmp:hover{border-color:var(--s1);color:var(--s1)}
