@@ -3,5 +3,7 @@
  "html[data-ui] .stage.landing.on-globe .gfilt": "globe",
  "html[data-ui=\"desktop\"] .body:has(.sbar:is(:hover,:focus-within),.sbar .sin:not(:placeholder-shown)) .stage.on-globe .gfilt": "globe",
  ".twv": "lookalikes",
- ".rs": "keycard"
+ ".rs": "keycard",
+ "#view.study3": "study",
+ ".stage.study3.shrink #view": "study"
 }

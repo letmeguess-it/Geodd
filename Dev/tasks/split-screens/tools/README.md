@@ -20,3 +20,7 @@ node tools/styles.cjs <main url> <task url>                      # computed styl
   the look-alike labels move to app.js, `mountScreen` / `loadScreen` load Look-alikes and Study on first open, and the
   parked start screen loads study.js before it paints.
 - `styles.cjs` is the check: the two pages side by side, every element's computed style compared.
+
+## Hand edit after generating
+- `study.css`: `.sd3-prog` and `.sd3-lv .sd-sc` use `var(--text-2)` instead of `var(--muted)` (the UI review found 4.3:1
+  contrast on the light theme, under WCAG AA). Apply it again after re-generating. The tests allow exactly this change.

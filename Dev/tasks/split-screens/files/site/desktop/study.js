@@ -41,7 +41,45 @@ const STEPS = [
 const LEVELS = [['Beginner', 'Read the signs'], ['Amateur', 'Read the roadside'], ['Pro', 'Split the hard pairs']];
 function mountStudy(host) {
   const st = sLoad(); st.done = st.done || {};
+  // Desktop (20 Dec): three panes. Left: the fixed title and the three stages stacked top to bottom with their steps;
+  // centre: the step picked; right: kept free, as wide as the Key Card, which opens there when a country is clicked.
+  const paint3 = () => {
+    const nDone = STEPS.filter((x, i) => st.done[i]).length;
+    const next = STEPS.findIndex((x, i) => !st.done[i]);
+    const cur = STEPS[st.pick] ? st.pick : (next < 0 ? 0 : next);
+    const x = STEPS[cur], ex = x.ex();
+    const down = '<span class="sd3-down" aria-hidden="true"><svg viewBox="0 0 16 24" width="16" height="24"><path d="M8 2v18M3 15l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    const stages = LEVELS.map(([k], j) => {
+      const ids = STEPS.map((y, i) => i).filter((i) => STEPS[i].lv === k);
+      const d = ids.filter((i) => st.done[i]).length, all = d === ids.length;
+      return (j ? down : '') + `<section class="sd3-lv${x.lv === k ? ' on' : ''}${all ? ' full' : ''}">
+        <h3><span class="sd-sn">${all ? '&#10003;' : j + 1}</span>${esc(k)}<span class="sd-sc">${d}/${ids.length}</span></h3>
+        <ol>${ids.map((i) => `<li><button class="sd3-st${i === cur ? ' on' : ''}${st.done[i] ? ' done' : ''}" data-pick="${i}"${i === cur ? ' aria-current="step"' : ''}>${esc(STEPS[i].t)}${st.done[i] ? '<span class="vh"> (done)</span>' : ''}</button></li>`).join('')}</ol></section>`;
+    }).join('');
+    host.innerHTML = `<div class="sd3">
+      <nav class="sd3-left" aria-label="Learning stages">
+        <h2>Meta learning order</h2>
+        <div class="sd3-prog"><span>${nDone}/${STEPS.length} done</span><div class="prog-track"><i style="width:${Math.round(100 * nDone / STEPS.length)}%"></i></div></div>
+        <div class="sd3-lvs">${stages}</div></nav>
+      <article class="sd3-mid">
+        <h3>${esc(x.t)}</h3>
+        <ul>${x.pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+        ${ex.length ? `<div class="sd-ex">${ex.slice(0, 12).map((c) => `<button class="chip" data-n="${esc(c.n)}"><span class="fl">${c.flag}</span>${esc(c.short)}</button>`).join('')}${ex.length > 12 ? `<span class="muted">+${ex.length - 12} more</span>` : ''}</div>` : ''}
+        <div class="sd-acts">
+          ${x.go ? `<button class="btn" data-go="${cur}">${esc(x.go.label)}</button>` : ''}
+          <label class="sd-done"><input type="checkbox" data-done="${cur}" ${st.done[cur] ? 'checked' : ''}> Done</label>
+          ${STEPS[cur + 1] ? `<button class="btn" data-pick="${cur + 1}">Next step &darr;</button>` : ''}
+        </div></article>
+      <div class="sd3-right" aria-hidden="true"><p>Click a country to open its Key Card here.</p></div></div>`;
+    host.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => { st.pick = +b.dataset.pick; sSave(st); paint(); const m = host.querySelector('.sd3-mid'); if (m) m.scrollTop = 0; }; });
+    host.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => setView(STEPS[+b.dataset.go].go.view); });
+    host.querySelectorAll('.sd-ex .chip').forEach((b) => { b.onclick = () => select(b.dataset.n); });
+    host.querySelectorAll('[data-done]').forEach((b) => { b.onchange = () => { st.done[+b.dataset.done] = b.checked; sSave(st); paint(); }; });
+  };
   const paint = () => {
+    const d3 = !(window.LAYOUT && window.LAYOUT.mobile);
+    host.classList.toggle('study3', d3); $('#stage').classList.toggle('study3', d3);
+    if (d3) { paint3(); return; }
     const nDone = STEPS.filter((x, i) => st.done[i]).length;
     const next = STEPS.findIndex((x, i) => !st.done[i]);
     // Stage sub-tab: the one picked last, else the stage holding the next step.
@@ -82,5 +120,5 @@ function mountStudy(host) {
     host.querySelectorAll('[data-done]').forEach((b) => { b.onchange = () => { st.done[+b.dataset.done] = b.checked; sSave(st); paint(); }; });
   };
   paint();
-  return {update() {}};
+  return {update() {}, destroy() { host.classList.remove('study3'); $('#stage').classList.remove('study3'); }};
 }

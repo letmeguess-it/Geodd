@@ -6,7 +6,7 @@ const css=html.slice(a,b);const root=postcss.parse(css);
 const OV=overridesPath&&fs.existsSync(overridesPath)?JSON.parse(fs.readFileSync(overridesPath,'utf8')):{};
 const FILES=['shared','topbar','globe','keycard','compare','lookalikes','study','practice','start'];
 const T=[ // [file, token regex] checked against each class / id in a selector
- ['practice',/^\.pl(-|$)/],['study',/^\.sd(-|$)/],['lookalikes',/^(\.tw(-|$)|\.nodeg|\.edge)/],['compare',/^(\.cmp|\.cx-)/],['start',/^(\.land|\.door)/],
+ ['practice',/^\.pl(-|$)/],['study',/^\.sd(\d|-|$)/],['lookalikes',/^(\.tw(-|$)|\.nodeg|\.edge)/],['compare',/^(\.cmp|\.cx-)/],['start',/^(\.land|\.door)/],
  ['keycard',/^(\.card$|#card|\.kc-|\.pk-(?!down)|\.lg(-|$)|\.dd(-|$)|\.t$|\.tk$|\.tlet|\.pill|\.sample$|\.meta$|\.th$|\.rt-|\.rt$|\.rv$|\.draw$|\.art$|\.tl$|\.na$)/],
  ['topbar',/^(\.sbar|\.sbox|\.sico|\.sin$|\.sacts|\.sx$|\.scl|\.sug|\.sres|\.rec(-|$)|#sq|\.side|\.abt|\.home|\.tabs?$|\.tab-|\.dchip|\.fgrp|\.fsr|\.fclr|\.sgn|\.about|\.ttl|\.lay-sw|\.mslide|\.t3d|\.sp$|#sbox|#info|#home)/],
  ['globe',/^(\.gmap|\.gpin|\.globe|\.cn$|\.mk$|\.ctx$|\.hl$|\.lab$|\.gctl|\.gmsg|\.gzs|\.gfilt|#g-|#gfilt|\.lyr|\.bio-leg|\.maplibregl|\.gz|\.gpct|\.gbtn|\.g-)/]];

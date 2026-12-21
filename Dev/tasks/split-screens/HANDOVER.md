@@ -1,10 +1,12 @@
 # Hand-over to testing: split-screens
 
-Time: 2026-12-21T14:26:19+00:00
+Time: 2026-12-21T15:03:54+00:00
 main: ca172aa
 
 ## Expected result
-- Nothing changes on the site: every screen looks and works exactly as before, on desktop and phone, light and dark.
+- From the folded tasks: the desktop Study tab has three panes (stages on the left, the picked step in the centre, the
+  Key Card on the right; less text; phone unchanged), and the map draws no outline around the selected or hovered country.
+- Apart from that, nothing changes on the site: every screen looks and works exactly as before, on desktop and phone, light and dark.
 - `index.html` no longer holds ~850 lines of styles. They live in `site/desktop/`: `shared.css` (colours, fonts, buttons,
   tooltip), `topbar.css` (sidebar / top bar, search box), `globe.css`, `keycard.css`, `compare.css`, `lookalikes.css`,
   `study.css`, `practice.css`, `start.css`. Same 804 rules, word for word.
@@ -22,7 +24,7 @@ main: ca172aa
   Compare, Study, Look-alikes, Practice, search suggestions, About; no script error; Look-alikes and Study scripts are
   not fetched until their tab opens, and a direct link (#study, #look-alikes) still opens them.
 
-## Files to test (24)
+## Files to test (25)
 - `README.md`
 - `scripts/borders/step4_topo.mjs`
 - `scripts/refs/README.md`
@@ -47,7 +49,11 @@ main: ca172aa
 - `site/desktop/study.js`
 - `site/desktop/topbar.css`
 - `site/index.html`
+- `site/shared/engine/map.js`
 
 ## Development logs
 - `Dev/logs/developer_2026-12-21_14-19-02.txt`
 - `Dev/logs/developer_2026-12-21_14-19-11.txt`
+- `Dev/logs/developer_2026-12-21_14-44-28.txt`
+- `Dev/logs/developer_2026-12-21_14-57-04.txt`
+- `Dev/logs/developer_2026-12-21_15-03-52.txt`

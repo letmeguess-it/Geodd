@@ -21,3 +21,8 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 ## Task-specific tests the Tester should add
 - o-hover-line, o-sel-halo and o-sel-line exist but have visibility none; hover fill, district fill and street-map borders stay visible.
 - map.js has a new ?v= stamp.
+
+## Parked (21 Dec 2026)
+Folded into `split-screens` at the owner's request (one pull request into dev-test, then main). Its changes now live
+there, on top of the per-screen file split; its tests moved to `Test/tasks/split-screens/`. Do not promote this task on
+its own: its whole-file copies predate the split and would undo it. Next: nothing here; follow split-screens.

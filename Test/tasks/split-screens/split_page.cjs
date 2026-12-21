@@ -4,7 +4,7 @@
 let chromium; try { ({chromium} = require('playwright')); } catch (e) { process.exit(3); }
 const [, , MAIN, TASK] = process.argv, errors = [];
 const STATES = [['#globe', []], ['#globe/jp', []], ['#globe/jp', ['[data-tab=routes]']], ['#globe/jp', ['[data-tab=compare]']], ['#globe/jp?vs=jp,kr', []],
-  ['#study', []], ['#look-alikes', []], ['#practice', []], ['#globe', ['#info']]];
+  ['#study', []], ['#study', ['[data-pick="3"]']], ['#study', ['.sd-ex .chip']], ['#look-alikes', []], ['#practice', []], ['#globe', ['#info']]];
 const CONFIGS = [['desktop', {viewport: {width: 1366, height: 850}}], ['phone', {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true}],
   ['desktop dark', {viewport: {width: 1366, height: 850}, colorScheme: 'dark'}]];
 function dump() {
@@ -12,8 +12,9 @@ function dump() {
   const path = (e) => { const p = []; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { let i = 0; for (let s = x; (s = s.previousElementSibling);) if (!SKIP.test(s.tagName)) i++; p.unshift(x.tagName + i); } return p.join('/'); };
   for (const e of document.querySelectorAll('html, body, body *')) {
     if (SKIP.test(e.tagName) || e.closest('.maplibregl-canvas-container, .pk-down')) continue;
+    const fixed = e.matches('.sd3-prog, .sd3-prog *, .sd3-lv .sd-sc'); // desktop Study counters: colour raised to AA on purpose (21 Dec)
     const s = getComputedStyle(e), a = [];
-    for (let i = 0; i < s.length; i++) if (!/^(transition|animation)|^--p$/.test(s[i]) && s[i] !== 'background-image') a.push(s[i] + ':' + s.getPropertyValue(s[i]));
+    for (let i = 0; i < s.length; i++) if (!/^(transition|animation)|^--p$/.test(s[i]) && s[i] !== 'background-image' && !(fixed && /color/.test(s[i]))) a.push(s[i] + ':' + s.getPropertyValue(s[i]));
     out[path(e)] = a.sort().join(';');
   }
   return out;
@@ -34,10 +35,10 @@ const ctxOf = async (b, opt) => { const c = await b.newContext({...opt, reducedM
     if (!(await p.$('.tw-row'))) errors.push('Look-alikes shows no pairs after its script loaded');
     if (got.includes('study')) errors.push('opening Look-alikes fetched study.js too');
     await p.click('.tab[data-v="study"]'); await p.waitForTimeout(1200);
-    if (!(await p.$('.sd-step'))) errors.push('Study shows no steps after its script loaded');
+    if (!(await p.$('.sd-step, .sd3-st'))) errors.push('Study shows no steps after its script loaded');
     const n = got.length; await p.click('.tab[data-v="look-alikes"]'); await p.waitForTimeout(600);
     if (got.length !== n) errors.push('opening Look-alikes a second time fetched its script again');
-    for (const [h, sel] of [['#study', '.sd-step'], ['#look-alikes', '.tw-row']]) {
+    for (const [h, sel] of [['#study', '.sd-step, .sd3-st'], ['#look-alikes', '.tw-row']]) {
       const q = await c.newPage(); q.on('pageerror', (e) => errors.push('script error (' + h + ' link): ' + e.message));
       await q.goto(TASK + h); await q.waitForTimeout(2500);
       if (!(await q.$(sel))) errors.push('a direct link to ' + h + ' opens an empty screen');

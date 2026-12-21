@@ -1,6 +1,8 @@
 """split-screens: index.html's styles and app.js now live in one file per screen, with nothing lost, doubled or changed.
 
 Main's copy is the project's own site/ on dev-test (identical to main, Rule 0); the task's copy is the staging folder.
+The task also carries two tasks folded into it (study-desktop-layout, remove-country-outline): the reference is main's
+index.html and app.js with study-desktop-layout's changes (its whole-file copies in Dev/tasks/), split must keep exactly those.
 """
 import os, re
 from collections import Counter
@@ -8,7 +10,9 @@ from collections import Counter
 CSS = ['shared', 'topbar', 'globe', 'keycard', 'compare', 'lookalikes', 'study', 'practice', 'start']
 JS = ['app', 'globe-view', 'search-ui', 'keycard', 'compare', 'start', 'boot', 'lookalikes', 'study']
 EAGER = ['app', 'globe-view', 'search-ui', 'keycard', 'compare', 'start', 'boot']
-ROOT_SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'site')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
+ROOT_SITE = os.path.join(ROOT, 'site')
+FOLDED = os.path.join(ROOT, 'Dev', 'tasks', 'study-desktop-layout', 'files', 'site')  # folded into this task (owner, 21 Dec)
 
 
 def read(*p):
@@ -36,9 +40,12 @@ def run(stage, changed):
     site = os.path.join(stage, 'site')
     html = read(site, 'index.html')
     main_html = read(ROOT_SITE, 'index.html')
+    ref_html = read(FOLDED, 'index.html') if os.path.isfile(os.path.join(FOLDED, 'index.html')) else main_html
     if '<style' in html:
         bad.append('index.html still has an inline <style> block')
-    m = re.search(r'<style>(.*?)</style>', main_html, re.S)
+    if not re.search(r'<style>', main_html):
+        raise Skip("main's index.html has no inline style block any more: this task is already on main")  # noqa: F821
+    m = re.search(r'<style>(.*?)</style>', ref_html, re.S)
     if not m:
         raise Skip("main's index.html has no inline style block any more: this task is already on main")  # noqa: F821
     want = Counter(css_rules(m.group(1)))
@@ -55,12 +62,19 @@ def run(stage, changed):
             bad.append('index.html does not load desktop/%s.css' % f)
     if all(i >= 0 for i in pos) and pos != sorted(pos):
         bad.append('index.html loads the stylesheets out of order (shared first, then %s)' % ', '.join(CSS[1:]))
+    # the one intended change to a moved rule (UI review, 21 Dec): the desktop Study's counters at AA contrast
+    fixes_lost = Counter(['|.sd3-prog{display:flex;align-items:center;gap:10px;padding:0 16px 12px;font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}'])
+    fixes_extra = Counter(['|.sd3-prog{display:flex;align-items:center;gap:10px;padding:0 16px 12px;font-size:var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}',
+                           '|.sd3-lv .sd-sc{color:var(--text-2)}'])
+    if (want - got) == fixes_lost and (got - want) == fixes_extra:
+        got = want
     if got != want:
         lost, extra = want - got, got - want
         bad.append('the stylesheets do not hold exactly main\'s rules: %d lost, %d extra; first lost: %s; first extra: %s'
                    % (sum(lost.values()), sum(extra.values()), list(lost)[:3], list(extra)[:3]))
     # scripts: every line of main's app.js body is in exactly one of the new files (apart from the documented edits)
-    main_js = read(ROOT_SITE, 'desktop', 'app.js').split('\n')
+    ref_js = os.path.join(FOLDED, 'desktop', 'app.js')
+    main_js = read(ref_js if os.path.isfile(ref_js) else os.path.join(ROOT_SITE, 'desktop', 'app.js')).split('\n')
     if 'globe-view.js' in main_html:
         raise Skip('the split is already on main')  # noqa: F821
     body = Counter(l for l in main_js[2:] if l.strip() and l != '})();')

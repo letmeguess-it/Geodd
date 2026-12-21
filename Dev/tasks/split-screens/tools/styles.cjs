@@ -4,7 +4,7 @@ const [,, A, B, pairsFile]=process.argv;const pairs=pairsFile?JSON.parse(fs.read
 const STATES=[
  ['globe','#globe',[]],['card-clues','#globe/jp',[]],['card-routes','#globe/jp',[['click','[data-tab=routes]']]],['card-compare','#globe/jp',[['click','[data-tab=compare]']]],
  ['compare','#globe/jp?vs=jp,kr',[]],['card-ch-dd','#globe/ch',[['click','#card details.dd summary']]],['card-in','#globe/in',[['click','.pk-c:nth-child(2)']]],
- ['study','#study',[]],['study-2','#study',[['click','[data-stage=Amateur]']]],['look','#look-alikes',[]],['look-2','#look-alikes',[['click','.tw-bar button:nth-child(3)']]],
+ ['study','#study',[]],['study-2','#study',[['click','[data-stage=Amateur]']]],['study-pick','#study',[['click','[data-pick="3"]']]],['study-card','#study',[['click','.sd-ex .chip']]],['look','#look-alikes',[]],['look-2','#look-alikes',[['click','.tw-bar button:nth-child(3)']]],
  ['practice','#practice',[]],['practice-ans','#practice',[['click','.pl-o']]],
  ['search','#globe',[['type','#sq','Kungsgatan']]],['search2','#globe',[['type','#sq','.pl']]],['about','#globe',[['click','#info']]],['signin','#globe',[['click','#sgn']]],
  ['filter','#globe?side=l',[['click','#gfilt-b']]],['layers','#globe',[['click','#g-lay']]],['recent','#globe',[['click','#sq']]]];

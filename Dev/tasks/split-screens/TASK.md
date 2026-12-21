@@ -8,14 +8,23 @@ Owner's go-ahead: the owner approved Step 0 of the parallel agent plan (Claude D
 in the project chat on 21 Dec 2026 ("go ahead with the plan ... proceed with step 0 ... that splits the file"); workflow.md
 Rule 12 allows the split as its own approved task, alone, before parallel work.
 
+## Folded in (owner, 21 Dec 2026)
+The owner asked to bring two reviewed-but-unconfirmed tasks into this one and ship them as one pull request into
+dev-test, then to main ("bring both of those into the current thread ... push them as one pull request into dev test"):
+- `study-desktop-layout`: the desktop Study tab in three panes. Its styles land in `study.css`, its code in `study.js`.
+- `remove-country-outline`: no black outline or white glow around the selected or hovered country (`shared/engine/map.js`).
+Their changes were taken from their whole-file copies, then the split was made again on top of them, so their lines sit in
+the new files. Their own tests moved here (`test_folded_study.py`, `test_folded_outline.py`), without the old hand-typed
+?v= checks. Both old tasks are parked with a pointer here.
+
 ## Layers (bottom to top: finish each before the next)
 - [x] 1. Data / backend: n/a
-- [x] 2. Middle: n/a
+- [x] 2. Middle: shared/engine/map.js from remove-country-outline (the three outline layers hidden)
 - [x] 3. Frontend: index.html's styles moved into 9 stylesheets; app.js split into a core (app.js) and 8 screen files
 
 Mark a layer "n/a" if the task does not touch it.
 
-Design change: no
+Design change: yes (only from the folded study-desktop-layout task: the desktop Study tab; the split itself changes nothing)
 (write "yes" if the task changes how a screen looks on purpose: a new layout, colours, spacing or motion; the UI Reviewer
 then looks at every changed screen's pictures, not only the ones its checks flag)
 
@@ -24,7 +33,9 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
 `base/` keeps main's copy of each file as it was at checkout, so main's later changes can be merged in (refresh).
 
 ## Expected result (what the owner should see)
-- Nothing changes on the site: every screen looks and works exactly as before, on desktop and phone, light and dark.
+- From the folded tasks: the desktop Study tab has three panes (stages on the left, the picked step in the centre, the
+  Key Card on the right; less text; phone unchanged), and the map draws no outline around the selected or hovered country.
+- Apart from that, nothing changes on the site: every screen looks and works exactly as before, on desktop and phone, light and dark.
 - `index.html` no longer holds ~850 lines of styles. They live in `site/desktop/`: `shared.css` (colours, fonts, buttons,
   tooltip), `topbar.css` (sidebar / top bar, search box), `globe.css`, `keycard.css`, `compare.css`, `lookalikes.css`,
   `study.css`, `practice.css`, `start.css`. Same 804 rules, word for word.
