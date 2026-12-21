@@ -5,8 +5,9 @@ identical copy on Cloudflare, so the site stays reachable if GitHub Pages is dow
 every merge publishes to both places. Nothing on the site changes, and it costs nothing (Cloudflare serves static files
 free, with no traffic limit; at most 20,000 files of up to 25 MiB each, and the site has about 1,000 files, none over 4 MB).
 
-`wrangler.jsonc` at the top of the repository tells Cloudflare what to publish: the `site/` folder, as it is, with no
-build step. Each page tells search engines that the GitHub Pages address is the main one (`<link rel="canonical">` in
+`wrangler.jsonc` at the top of the repository tells Cloudflare what to publish: the `site/` folder. Its one step before
+publishing (`build.command`) runs `scripts/stamp_versions.py`, which adds the automatic `?v=` cache stamps to
+`index.html` in Cloudflare's own copy, the same way GitHub Pages does. Each page tells search engines that the GitHub Pages address is the main one (`<link rel="canonical">` in
 `site/index.html`), so the two copies don't compete in search results.
 
 ## Setting it up (once, about 15 minutes, done by the owner)
@@ -17,7 +18,7 @@ build step. Each page tells search engines that the GitHub Pages address is the 
 3. Settings for the project:
    - Project name: `geodd` (must match `name` in `wrangler.jsonc`)
    - Production branch: `main`
-   - Build command: leave empty
+   - Build command: leave empty (`wrangler.jsonc` runs the stamp script itself during the deploy)
    - Deploy command: `npx wrangler deploy` (the default)
 4. **Save and Deploy.** After a minute the mirror is live at `https://geodd.<your-subdomain>.workers.dev`.
 5. Turn off copies of other branches: in the project's **Settings** > **Build**, untick builds for non-production

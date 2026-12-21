@@ -1,9 +1,13 @@
 // Disaster plan 4: the mirror copy of the site on Cloudflare (Workers static assets; requests to static files are free).
-// Cloudflare reads this file when it builds from main; GitHub Pages ignores it. It publishes site/ exactly as it is:
-// no build step, no server code. Setup and use: docs/MIRROR.md.
+// Cloudflare reads this file when it builds from main; GitHub Pages ignores it. It publishes site/ with no server code.
+// The only step before publishing is the "build" command below: it adds the automatic ?v= cache stamps to index.html in
+// Cloudflare's own copy (the same script GitHub Pages runs). Setup and use: docs/MIRROR.md.
 {
   "name": "geodd",
   "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "python3 scripts/stamp_versions.py site"
+  },
   "assets": {
     "directory": "./site"
   },
