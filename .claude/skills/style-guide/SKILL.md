@@ -1,0 +1,79 @@
+---
+name: style-guide
+description: Geodd's shared look (colours, fonts, text sizes, spacing, corners, buttons, motion, contrast). Read it before changing anything under site/ that people see, and when reviewing a UI change. One copy for every helper; only the lead changes it.
+---
+
+# Geodd style guide (one copy, read by every helper)
+
+The ruleset is `workflow.md` at the root of dev-test; where this skill and it differ, `workflow.md` wins.
+
+**Who may change what.** Every helper uses what this page lists, without asking. A brand-new colour, text size,
+button style or animation is a lead job (workflow.md Rule 15): the lead adds it to the shared styles and to this
+page in the same task, so the two never drift apart. A helper that needs one says so in its hand-over instead of
+inventing it.
+
+Where the values live today: the `:root` block at the top of the `<style>` in `site/index.html` (after the file
+split, the shared stylesheet; this page names the variables, so it stays right when the file moves). Phone-only rules
+live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
+
+## Colours: always the variables, never a typed hex code
+| Variable | Light | Dark | Use |
+|---|---|---|---|
+| `--surface` / `--surface-2` / `--surface-3` | `#fcfcfb` / `#f3f2ee` / `#e9e7e1` | `#1a1a19` / `#232322` / `#2d2c2a` | page, raised panels and hover, pressed |
+| `--line` / `--line-2` | `#dedcd5` / `#c9c7bf` | `#383734` / `#4a4944` | borders; `--line-2` for controls |
+| `--text` / `--text-2` / `--muted` | `#0b0b0b` / `#52514e` / `#7a7972` | `#f0efec` / `#c3c2b7` / `#97968d` | main text, secondary text, counters and hints |
+| `--s1` / `--s2` | `#2a78d6` / `#eb6834` | `#3987e5` / `#d95926` | the two highlight colours (selection, links, the two sides in a comparison) |
+| `--ok` / `--bad` | `#1f8a4c` / `#c33a32` | same | right/done and wrong: the only green and red |
+| `--brand` | `#e8323b` | same | only the link to the official GeoGuessr game |
+| `--focus` | `#0b0b0b` | `#f0efec` | focus outline |
+| `--pop`, `--shadow` | | | pop-ups and their shadow |
+| `--sea`, `--ctx` | | | map sea and countries outside the selection |
+
+- Each view has its own icon colour (`--ic` on `.tab`): globe blue, study amber, look-alikes pink, practice red.
+  Use it only for that view's icon tile, at 15% (24% when selected) with `color-mix(in srgb, var(--ic) 15%, transparent)`.
+- Tints: mix a variable with `color-mix(in srgb, var(--s1) N%, var(--surface))`; do not invent new colours.
+- Dark mode comes free when only variables are used. Any typed colour must also get a dark value, and needs the lead.
+- No gradients on text or bars, and no purple or violet accents (the UI review's detector flags them as "AI colour palette").
+
+## Type
+- Fonts: `var(--sans)` for everything; `var(--serif)` only for the title (`h1`) and big headings. Never add a web font
+  (the site must work offline and loads no outside fonts).
+- Sizes, only these steps: `--fs-xs` .8rem (short UPPERCASE labels and counters only), `--fs-sm` .86rem (normal small
+  text starts here), `--fs-md` .93rem, `--fs-base` 1rem, `--fs-lg` 1.15rem, `--fs-xl` 1.4rem. Nothing under 11 px.
+- Base: 14 px, line height 1.4. Weights 400, 500 (tabs), 600 (selected or headings); 700 rarely.
+- Numbers in lists and counters: `font-variant-numeric: tabular-nums`.
+
+## Spacing and corners
+- Gaps and padding on a 2 px grid, mostly 4, 6, 8, 10, 12 px; panels 10 to 12 px inside.
+- Corners only from `--r-sm` 6px, `--r-md` 9px (buttons, tabs), `--r-lg` 12px (cards, pop-ups), `--r-xl` 16px (sheets);
+  `999px` for pills and chips.
+
+## Controls
+- Button (`.btn`): 1px `--line-2` border, `--surface` background, `--r-md` corners, 7px 14px padding, at least 38 px
+  tall (34 px in tight rows), `--fs-sm`.
+- Icon button (`.ib`): 28 x 28 px on desktop. On the phone every tap target is at least 24 x 24 px, 44 px for the main
+  ones (bottom tabs, sheet handle).
+- Chip (`.chip`): pill, `--surface-2` background, `--line` border, `--fs-sm`, at least 32 px tall when it can be tapped.
+- Pressed or selected: `aria-pressed` / `aria-selected="true"` with `--surface-2`/`--surface-3` and a `--s1` marker,
+  never colour alone.
+- Every control has a name (its text, or `aria-label`), works with the keyboard, and shows
+  `outline: 2px solid var(--focus); outline-offset: 2px` on `:focus-visible`.
+
+## Motion
+- Short and calm: 0.15 to 0.26 s. Easing `ease` or `cubic-bezier(.2,.8,.2,1)`. No bounce or elastic overshoot,
+  no endless animation on controls or text.
+- Animate `transform` and `opacity`, not layout sizes, where possible.
+- Every animation and transition has a `@media (prefers-reduced-motion: reduce)` rule that turns it off.
+
+## Contrast and text
+- Text at least 4.5:1 against its background (3:1 for 24 px or 18.66 px bold and up), in light and dark.
+  `--muted` measures about 3.9:1 on `--surface` and `--surface-2`, under AA: keep it for counters and hints next to
+  stronger text, and use `--text-2` for any new sentence. (The UI review lists today's `--muted` text as "already on
+  main"; it does not block a task.)
+- Keep text short: a line or two per block; longer facts go in a tooltip or a fold-out (`<details>`).
+- Text that comes from data is escaped before it goes into HTML.
+
+## How the UI review uses this page
+The reviewer checks a change against this page: a typed colour, a new size or corner, a bouncing or endless animation,
+or a missing reduced-motion rule is a finding. A brand-new style that this page does not list fails the review unless
+the task is the lead's and updates this page too.

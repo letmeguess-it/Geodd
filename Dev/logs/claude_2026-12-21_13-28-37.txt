@@ -1,0 +1,13 @@
+Developer: claude
+Task: auto-version-stamps
+Time: 2026-12-21T13:28:37+00:00
+Status: in-development
+
+Summary:
+Added scripts/stamp_versions.py (content-hash ?v= stamps for every local file index.html loads, vendor files left alone, skipped for wrangler dev); pages.yml runs it before the upload; wrangler.jsonc runs it as its build command for the Cloudflare copy; docs/MIRROR.md updated.
+
+Files in the task (4):
+  .github/workflows/pages.yml
+  docs/MIRROR.md
+  scripts/stamp_versions.py
+  wrangler.jsonc

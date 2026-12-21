@@ -10,7 +10,10 @@ This branch is Layer 1 of a two-layer workflow. **`workflow.md` is the ruleset: 
   (apart from `Dev/`, `Test/`, `.claude/`, `CLAUDE.md`, `workflow.md`, `.github/workflows/dev-tests.yml`). If not, `sync` first.
 - New work starts as a task in `Dev/tasks/` (skill: developer), is tested in `Test/` (skill: tester), has its look
   checked by the UI Reviewer (agent: ui-reviewer, using the Impeccable skill; workflow.md Rule 7A), and reaches
-  `main` only as a pull request after the owner's confirmation is recorded in `Test/Good-to-go.txt` (skill: promote).
+  `main` only as a pull request after the owner's confirmation (one task or a whole batch) is recorded in
+  `Test/Good-to-go.txt` (skill: promote).
+- Anything people see follows the style-guide skill (`.claude/skills/style-guide/`); `?v=` stamps are added when the
+  site is published, not by hand (workflow.md Rule 3). Parallel helpers follow Rule 15.
 - On this branch, edit only files inside `Dev/` and `Test/` and the workflow files. The project files stay identical to `main`.
 - Never push to `main` and never merge a pull request; the owner merges by hand.
 - Every finished development step gets `Dev/logs/<dev name>_<date & time>.txt`; every failed test gets

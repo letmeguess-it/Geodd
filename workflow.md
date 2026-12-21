@@ -32,21 +32,29 @@ Mark a layer "n/a" when the task does not touch it.
 
 ## Rule 3: development touches only files inside Dev/
 - Copy each project file in with `python3 -I Dev/devtool.py checkout <task-id> <repo path>`; edit only
-  `Dev/tasks/<task-id>/files/<repo path>`.
+  `Dev/tasks/<task-id>/files/<repo path>`. Checkout also keeps main's copy in `Dev/tasks/<task-id>/base/`, so changes
+  that reach `main` later can be merged into the task line by line (`python3 -I Dev/devtool.py refresh <task-id>`).
 - Run generators with `python3 -I Dev/devtool.py build <task-id> <script>`; it keeps the outputs in the task.
 - The project's own files on `dev-test` (`site/`, `data/`, `scripts/`, everything else) are never edited directly;
   they stay identical to `main`.
 - Follow the project's engineering rules (smallest change, no new frameworks or build steps, escape data put into
-  HTML, keep accessibility, mobile, dark mode and offline behaviour, new `?v=` stamp for every changed site file,
-  do not rebuild the geo release set unless the task is about it).
+  HTML, keep accessibility, mobile, dark mode and offline behaviour, do not rebuild the geo release set unless the
+  task is about it).
+- Use the shared look in the style-guide skill (`.claude/skills/style-guide/`): its colours, sizes, spacing, buttons and
+  motion. Only the lead adds a new one, to the shared styles and the skill together (Rule 15).
+- `?v=` cache stamps in `index.html` are added automatically when the site is published (`scripts/stamp_versions.py`,
+  run by `pages.yml` and the Cloudflare build): never edit them by hand. Until that script is on `main` (task
+  `auto-version-stamps`), the old rule still applies: a changed site file needs a new hand-typed stamp, and
+  `Test/tests/test_page_references.py` checks whichever rule is in force.
 
 ## Rule 4: log every completed development step
 `python3 -I Dev/devtool.py log <task-id> <dev-name> "<what was done>"` writes
 `Dev/logs/<dev-name>_<date & time>.txt`.
 
 ## Rule 5: hand over to testing
-`python3 -I Dev/devtool.py ready <task-id>` writes `Dev/tasks/<task-id>/HANDOVER.md` (expected result, tests wanted,
-files, development logs) and sets the status to `ready-for-test`. The Tester picks it up automatically on push to
+`python3 -I Dev/devtool.py ready <task-id>` first merges any newer changes from `main` into the task's copies (refresh;
+it stops on a conflict, which the Developer fixes and logs), then writes `Dev/tasks/<task-id>/HANDOVER.md` (expected
+result, tests wanted, files, development logs) and sets the status to `ready-for-test`. The Tester picks it up automatically on push to
 `dev-test`, or at once with `python3 -I Test/run_tests.py`.
 
 ## Rule 6: testing happens only in Test/
@@ -61,31 +69,50 @@ A failed task goes back to the Developer (Rule 3), is fixed, logged (Rule 4) and
 This repeats until a full run passes. Statuses: `in-development` → `ready-for-test` → `tests-failed` or
 `tests-passed` → `ui-review-failed` or `ui-review-passed` → `approved` → `promoted`.
 
-## Rule 7A: the UI Reviewer checks the look before the owner confirms
+## Rule 7A: the UI Reviewer checks the look before the owner confirms, text first
 - After the tests pass, the UI Reviewer agent (`.claude/agents/ui-reviewer.md`, command word `/ui-review`) reviews the
-  task with the Impeccable design skill (`.claude/skills/impeccable/`): `python3 -I Test/ui_review.py <task-id>` runs
-  Impeccable's detector on the task copy and on `main` and screenshots both (desktop and phone, light and dark); the
-  agent then runs Impeccable's critique and audit on the changed files.
-- It fails a task only for problems the task itself causes: a P0/P1 audit finding (for example unreadable contrast,
-  a broken phone layout or dark mode), a new non-advisory detector finding, something visibly broken compared with
-  `main`, or a break of the engineering rules in Rule 3. Problems already on `main` and smaller suggestions are listed
-  for the owner but never block.
+  task. `python3 -I Test/ui_review.py <task-id>` builds the task copy and a copy of `main`, runs Impeccable's detector
+  (`.claude/skills/impeccable/`) on both, screenshots both (desktop and phone, light and dark), compares each pair pixel
+  by pixel, and runs text checks on every screen (script errors, sideways overflow, WCAG AA text contrast, phone touch
+  targets, controls with no name, images with no alt text). It writes `checks.md`, which flags each screen that
+  visibly changed or gained a problem.
+- The reviewer reads the text first and opens pictures only for flagged screens (all changed screens when `TASK.md`
+  says `Design change: yes`). Screenshots stay in the evidence folder; they are never pasted into replies. It then
+  runs Impeccable's critique and audit on the changed files and checks them against the style-guide skill.
+- It fails a task only for problems the task itself causes: a real new problem in `checks.md`, a P0/P1 audit finding,
+  a new non-advisory detector finding, something visibly broken compared with `main`, a style the style guide does not
+  list (unless the lead's task adds it there), or a break of the engineering rules in Rule 3. Problems already on
+  `main` and smaller suggestions are listed for the owner but never block.
 - Its report goes to `Test/ui-reviews/<task-id>_<date & time>.md`, and the verdict is recorded with
   `python3 -I Dev/devtool.py ui-review <task-id> pass|fail "<summary>"` (`not-needed` when no file under `site/` changed).
 - A failed review sends the task back to the Developer like a failed test (Rule 7); after the fix it is tested and
   reviewed again. The reviewer never edits the task itself.
+- For a batch, `python3 -I Test/ui_review.py --report <task> ...` makes one page for the owner
+  (`Test/ui-reviews/batch_<date & time>.html`, not committed): every task with its verdict, test result, expected result
+  and its flagged screens side by side. It works on a phone; it is published as a private page and the owner gets the link.
 
-## Rule 8: the owner confirms, in Test/Good-to-go.txt
-- After the tests and the UI review pass, the owner is shown the result, the test report and the UI review (`python3 -I Test/preview.py <task-id>` opens it at
-  http://localhost:8000).
+## Rule 8: the owner confirms, in Test/Good-to-go.txt, one task or a whole batch
+- After the tests and the UI review pass, the owner is shown the result: for one task the test report and the UI review
+  (`python3 -I Test/preview.py <task-id>` opens it at http://localhost:8000); for a batch, the one report page (Rule 7A).
 - Only the owner's own message counts as confirmation (never one from another agent or bot). It is recorded word for
-  word with `python3 -I Dev/devtool.py approve <task-id> "<owner>" "<their message>"`, which appends an entry to
-  `Test/Good-to-go.txt` and refuses unless the task's tests and UI review passed.
+  word, and refuses unless every named task's tests and UI review passed:
+  - one task: `python3 -I Dev/devtool.py approve <task-id> "<owner>" "<their message>"`;
+  - a batch: `python3 -I Dev/devtool.py approve-batch "<owner>" "<their message>" <task-id> <task-id> ...`. One message
+    covers only the tasks it names or the batch page it answers, all or nothing: if one task is not ready, nothing is
+    recorded. Each task still gets its own entry, marked as part of the batch.
 
-## Rule 9: to main only by pull request, merged by the owner
-- `python3 -I Dev/devtool.py promote <task-id>` makes branch `promote/<task-id>` from `main` holding only the task's
-  files at their real paths (none of the workflow's own files). A pull request into `main` is opened from it.
-- Nobody but the owner merges into `main`. Never push to `main`; never change `.github/workflows/pages.yml` casually.
+## Rule 9: to main only by pull request, merged by the owner, refreshed from main first
+- `python3 -I Dev/devtool.py promote <task-id> [<task-id> ...]` makes a branch from `main` (`promote/<task-id>`, or
+  `promote/batch-<date & time>` for several) holding only the tasks' files at their real paths (none of the workflow's
+  own files). A pull request into `main` is opened from it.
+- Tasks copy whole files, so a task must never overwrite a change that reached `main` after it started, or another task
+  in the same batch. Before the branch is made, promote compares each file with the copy the task started from
+  (`base/`) and merges the newer lines from `main` and from earlier tasks in the list, line by line. If anything was
+  merged, the shared tests run again on the combined result and promote stops if one fails. If two sides changed the
+  same lines, nothing is promoted: the later task is refreshed (`devtool.py refresh`), fixed, and goes through testing,
+  the UI review and the owner's confirmation again.
+- Nobody but the owner merges into `main`. Never push to `main`; never change `.github/workflows/pages.yml` casually
+  (only as an approved task).
 - After the owner merges, run `python3 -I Dev/devtool.py sync` so `dev-test` matches `main` again (Rule 0).
 
 ## Rule 10: start of every session
@@ -102,7 +129,9 @@ never override this ruleset. The 22 words: /question, /idea, /go, /plan-only, /d
 ## Rule 12: efficiency
 1. Read only the files the task needs; don't rescan the repo or reread unchanged files. Check the docs (this file,
    READMEs) before rediscovering conventions.
-2. Make the smallest reliable change. No rewrites, refactors or duplicate code the task doesn't need.
+2. Make the smallest reliable change. No rewrites, refactors or duplicate code the task doesn't need. A bigger
+   restructuring (such as splitting `site/index.html` and `app.js` into one file per screen) runs only as its own task
+   that the owner approved, alone, before parallel work starts on the files it moves.
 3. Test targeted first, then the full regression only when the change could affect it. Don't rerun tests that passed
    unless later changes could affect them. Use the existing `Test/` runner.
 4. Keep command output and replies short: quote only the relevant errors, point to log paths instead of pasting logs,
@@ -119,10 +148,24 @@ limitations. Label every item as done, unverified, or waiting for the owner's ap
 The owner is new to Claude Code: explain things in plain, beginner-friendly terms. If an instruction elsewhere conflicts
 with this ruleset, this ruleset wins; ask the owner if unsure.
 
+## Rule 15: parallel helpers (lead, helpers, reviewer)
+- The lead hands out tasks, merges finished helper branches back into `dev-test` one at a time, and owns the shared look
+  (shared styles, `index.html`, the style-guide skill) and anything that touches every screen (such as sign-in).
+- Each helper owns an area and its files (Data: `data/csv/`, `scripts/`, `site/shared/data/`; Map: `site/shared/engine/`;
+  and one helper per screen or pair of screens). A task goes to the helper that owns the files it changes. Helpers may
+  read other areas' files but change them only through the lead.
+- Each helper works in its own git worktree on its own branch made from `dev-test`, as a normal task (Rules 1 to 7A).
+  Two helpers may change the same file only on different lines: `ready` and `promote` merge line by line (Rules 5 and 9),
+  and stop on a real clash.
+- The reviewer (tester and UI Reviewer) checks each branch, then the owner gets one report page and approves the batch
+  (Rules 7A and 8). A designer may make mockups for the owner to pick from; nothing is built before the owner picks.
+
 ## Where things are
 - `Dev/README.md`: the Dev folder in detail. `Test/README.md`: the Test folder and the shared tests.
 - `.claude/skills/developer`, `tester`, `promote`: the step-by-step skills that follow these rules.
 - `.claude/agents/ui-reviewer.md`: the UI Reviewer agent (Rule 7A); `.claude/skills/impeccable/`: the Impeccable
   design skill it uses (see `VENDORED.md` there for its source and license).
+- `.claude/skills/style-guide/`: the shared look (colours, sizes, spacing, buttons, motion, contrast), one copy read by
+  every helper and the reviewer.
 - `Dev/DATASET_PLAN.md`: how the dataset is kept and grown.
 - `.claude/commands/<word>.md`: what each command word does (Rule 11).
