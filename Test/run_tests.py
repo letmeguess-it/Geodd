@@ -65,9 +65,10 @@ def write_fail_log(test, task, src, problems, when):
     return 'Test/logs/' + name
 
 
-def run_task(task_id):
-    label = task_id or 'baseline'
-    files_dir = os.path.join(devtool.task_dir(task_id), 'files') if task_id else None
+def run_task(task_id, files_dir=None, label=None):
+    label = label or task_id or 'baseline'
+    if task_id:
+        files_dir = os.path.join(devtool.task_dir(task_id), 'files')
     when = stamp()
     stage, changed = build_stage(files_dir, label)
     results = []
@@ -98,6 +99,13 @@ def run_task(task_id):
     if task_id:
         devtool.set_status(task_id, 'tests-failed' if failed else 'tests-passed')
     return not failed
+
+
+def run_combined(files_dir, label):
+    """Shared tests on several approved tasks merged together (devtool.py promote, when main or an earlier task
+    changed the same files). Report: Test/reports/promote-<label>_<date & time>.md. Returns True if all passed."""
+    print('Testing the combined result: promote-%s' % label)
+    return run_task(None, files_dir=files_dir, label='promote-' + label)
 
 
 def main(a):

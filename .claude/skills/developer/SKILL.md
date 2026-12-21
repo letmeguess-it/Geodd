@@ -13,7 +13,10 @@ Read `Dev/README.md` first. You are on the `dev-test` branch, never on `main`.
    `python3 -I Dev/devtool.py sync`, commit, and check again. Do not start until it passes.
 
 1. **Start the task.** `python3 -I Dev/devtool.py new <task-id> "<the idea in one line>"`. Use a short kebab-case id
-   (`japan-plate-fix`). Fill in `TASK.md`: the expected result the owner should see, and which layers it touches.
+   (`japan-plate-fix`). Fill in `TASK.md`: the expected result the owner should see, which layers it touches, and
+   `Design change: yes` if the task changes how a screen looks on purpose (then the UI Reviewer looks at every changed
+   screen's pictures). Working as a parallel helper (workflow.md Rule 15): stay inside your own area's files, in your
+   own worktree and branch made from `dev-test`; ask the lead for any change to another area or to the shared look.
 2. **Work bottom to top.** Finish and tick each layer in `TASK.md` before the next:
    1. data / backend: `data/csv/*.csv`, `scripts/meta/meta_extra.json`, generator scripts;
    2. middle: rebuild generated payloads from layer 1 (never hand-edit them), engine code;
@@ -24,10 +27,15 @@ Read `Dev/README.md` first. You are on the `dev-test` branch, never on `main`.
    `scripts/meta/build_data.py`). It runs from the repository root of a temporary copy (main + the task's files)
    and keeps every file the script changed in the task.
    Do not edit the project's own `site/`, `data/` or `scripts/` on this branch: they must stay identical to `main`.
+   If `main` changed while you worked, `python3 -I Dev/devtool.py refresh <task-id>` merges its newer lines into your
+   copies (`ready` does this too). A conflict is marked `<<<<<<<` ... `>>>>>>>` in the copy: keep both changes where they
+   make sense, remove the markers, log the fix.
 4. **Follow the project rules** (CLAUDE.md / project instructions): smallest change, no new frameworks or build
-   steps, escape data put into HTML, keep keyboard, ARIA, mobile, dark mode and offline behaviour, give every
-   changed site file a new `?v=` stamp in `index.html` (check out `site/index.html` too), and never rebuild the
-   geo release set unless the task is about it.
+   steps, escape data put into HTML, keep keyboard, ARIA, mobile, dark mode and offline behaviour, and never rebuild
+   the geo release set unless the task is about it. For anything people see, read the style-guide skill
+   (`.claude/skills/style-guide/SKILL.md`) and use only what it lists; a new colour, size, button or animation is the
+   lead's job. Do not edit `?v=` stamps in `index.html`: they are added when the site is published (until the
+   `auto-version-stamps` task is on main, `test_page_references` still asks for a new hand-typed stamp; follow it).
 5. **Log each finished step.** `python3 -I Dev/devtool.py log <task-id> developer "<what was done and why>"`.
    One log per completed step (per layer is a good size).
 6. **Hand over.** `python3 -I Dev/devtool.py ready <task-id>` (writes `Dev/tasks/<task-id>/HANDOVER.md`), then run the Tester skill (or

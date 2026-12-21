@@ -1,3 +1,5 @@
 staging/
 ui-reviews/*/task/
 ui-reviews/*/main/
+ui-reviews/*/diff/
+ui-reviews/batch_*.html
