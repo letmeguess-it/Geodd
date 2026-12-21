@@ -9,7 +9,7 @@ Builds `site/shared/data/routes.js`, the data behind the **Routes** tab of the K
 | `route_spec_americas.py` | North and South America, same format (15 drawn, 12 text notes). Footnotes: the Pan-American Highway, or the Central American CA numbers. Town positions are GeoNames coordinates; a name used in two countries carries the country code ('Cartago CR'), which the drawing drops from hub labels |
 | `route_spec_africa.py` | Africa, same format (10 drawn, 8 text notes). Footnote: the Trans-African Highway note (none for Réunion and the islands). Hand-placed towns are marked in the town list |
 | `build_routes.py` | Clips and simplifies the outline, projects everything to a 340 px wide drawing, places the route labels so they do not overlap, and writes `site/shared/data/routes.js` |
-| `routes_view.js` | The SVG drawing function. The same code is in `site/desktop/app.js` (`routeSvg`); keep the two in step |
+| `routes_view.js` | The SVG drawing function. The same code is in `site/desktop/keycard.js` (`routeSvg`); keep the two in step |
 | `preview.js` | Writes every drawing to `preview/<CODE>.svg` so you can check them by eye |
 
 ## Rebuild
