@@ -1,0 +1,30 @@
+#stage:not(.landing):not(.on-globe) .ttl,#stage.zoomed:not(.landing) .ttl{opacity:0;visibility:hidden;transition:right .22s ease,opacity .2s ease,visibility 0s linear .2s}
+/* narrower screens: the title shrinks to a globe icon that still leads home */
+/* start screen: over the globe, which stays visible around it */
+.land{position:absolute;inset:0;z-index:25;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:clamp(14px,5vh,56px) 14px 24px;background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:landIn .25s ease}
+.land[hidden]{display:none}
+@keyframes landIn{from{opacity:0}to{opacity:1}}
+.land-x{position:absolute;top:12px;right:12px;z-index:1}
+.land-hero{padding-right:34px}
+.land-in{position:relative;width:min(1000px,100%);background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line-2);border-radius:var(--r-xl);box-shadow:var(--shadow);padding:clamp(18px,3vw,32px)}
+.land-eye{margin:0 0 6px;font-size:var(--fs-xs);letter-spacing:.09em;text-transform:uppercase;color:var(--s1);font-weight:600}
+.land-hero h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.land-sub{margin:0;color:var(--text-2);max-width:64ch;font-size:var(--fs-md)}
+.land-stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;color:var(--muted);font-size:var(--fs-sm)}
+.land-stats b{color:var(--text);font-size:var(--fs-lg);font-variant-numeric:tabular-nums;margin-right:3px}
+.land-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.door{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-xl);padding:16px 16px 14px;transition:border-color .15s,transform .15s}
+.door:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.door-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:var(--surface);font-weight:700;font-size:var(--fs-sm)}
+.door h3{margin:0;font-size:var(--fs-base)}
+.door p{margin:0;color:var(--text-2);font-size:var(--fs-sm);flex:1}
+.door .btn{align-self:flex-start;margin-top:4px}
+.door-try{display:flex;flex-wrap:wrap;gap:5px}
+.door-try .chip{cursor:pointer;font-size:var(--fs-sm);min-height:28px;padding:2px 10px}
+.door-try .chip:hover{border-color:var(--text-2)}
+.door-m{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums}
+.land-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.land-foot{margin:14px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+/* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .land{padding:10px 8px 16px}
+:where(html[data-ui="mobile"]) .land-doors{grid-template-columns:minmax(0,1fr)}
+:where(html[data-ui="mobile"]) .land-in{border-radius:var(--r-xl)}

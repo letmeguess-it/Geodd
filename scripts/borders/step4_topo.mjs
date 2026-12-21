@@ -1,5 +1,5 @@
 // Step 4: build the compact topologies the page reads (geo.js = sheet countries by region, world.js = the rest of the world).
-// Format (read by GEO in app.js): arcs are [delta string, level string]; deltas are quantized integers, zig-zag, 5 bits per character (+63);
+// Format (read by GEO in site/desktop/globe-view.js): arcs are [delta string, level string]; deltas are quantized integers, zig-zag, 5 bits per character (+63);
 // level digit L means the point is drawn from level L up (levels = minimum spherical triangle area per level, steradians).
 import fs from 'node:fs';
 import {topology} from 'topojson-server';
