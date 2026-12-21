@@ -1,0 +1,10 @@
+Test: test_split_page
+Test file: Test/tasks/split-screens/test_split_page.py
+Task: split-screens
+Time: 2026-12-21_14-26-20
+Result: FAILED
+
+Problems (3):
+- phone #globe/jp: could not click [data-tab=routes]
+- phone #globe/jp: could not click [data-tab=compare]
+- phone #globe: could not click #info

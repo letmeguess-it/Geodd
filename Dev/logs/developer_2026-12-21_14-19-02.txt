@@ -1,0 +1,33 @@
+Developer: developer
+Task: split-screens
+Time: 2026-12-21T14:19:02+00:00
+Status: in-development
+
+Summary:
+Docs: README.md lists the new files; comments in scripts/routes (routeSvg now in keycard.js), scripts/refs/README.md (PK_IMG in keycard.js) and scripts/borders/step4_topo.mjs (GEO in globe-view.js) point at the new places. Comments only, no code.
+
+Files in the task (24):
+  README.md
+  scripts/borders/step4_topo.mjs
+  scripts/refs/README.md
+  scripts/routes/README.md
+  scripts/routes/routes_view.js
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/compare.css
+  site/desktop/compare.js
+  site/desktop/globe-view.js
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/keycard.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/desktop/practice.css
+  site/desktop/search-ui.js
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/start.js
+  site/desktop/study.css
+  site/desktop/study.js
+  site/desktop/topbar.css
+  site/index.html

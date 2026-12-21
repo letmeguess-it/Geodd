@@ -1,0 +1,7 @@
+{
+ "button:focus-visible,input:focus-visible,.t:focus-visible,.chip:focus-visible": "shared",
+ "html[data-ui] .stage.landing.on-globe .gfilt": "globe",
+ "html[data-ui=\"desktop\"] .body:has(.sbar:is(:hover,:focus-within),.sbar .sin:not(:placeholder-shown)) .stage.on-globe .gfilt": "globe",
+ ".twv": "lookalikes",
+ ".rs": "keycard"
+}
