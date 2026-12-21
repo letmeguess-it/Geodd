@@ -197,3 +197,38 @@ Files going to main:
   docs/MIRROR.md
   scripts/stamp_versions.py
   wrangler.jsonc
+========================================================================
+Task: split-screens
+Time: 2026-12-21T15:22:23+00:00
+Confirmed by: Ajeeth
+Confirmation message:
+  good-to-go
+Passing test report: Test/reports/split-screens_2026-12-21_15-03-54.md
+UI review: Test/ui-reviews/split-screens_2026-12-21_15-07-41.md
+main at approval: ca172aa
+Files going to main:
+  README.md
+  scripts/borders/step4_topo.mjs
+  scripts/refs/README.md
+  scripts/routes/README.md
+  scripts/routes/routes_view.js
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/compare.css
+  site/desktop/compare.js
+  site/desktop/globe-view.js
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/keycard.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/desktop/practice.css
+  site/desktop/search-ui.js
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/start.js
+  site/desktop/study.css
+  site/desktop/study.js
+  site/desktop/topbar.css
+  site/index.html
+  site/shared/engine/map.js
