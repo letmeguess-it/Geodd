@@ -1,3 +1,9 @@
 2026-12-22T20:13:13+00:00  in-development
 2026-12-22T20:23:04+00:00  ready-for-test
 2026-12-22T20:24:31+00:00  tests-passed
+2026-12-22T20:29:47+00:00  UI review pass: Opening looks finished on computer and phone, light and dark, and lands on the real globe without a jump; no blocking problems, 2 P2 suggestions (Test/ui-reviews/opening-and-glide_2026-12-22_20-24-55.md)
+2026-12-22T20:29:47+00:00  ui-review-passed
+2026-12-22T20:31:42+00:00  ready-for-test
+2026-12-22T20:33:05+00:00  tests-passed
+2026-12-22T20:39:49+00:00  UI review pass: Dark-mode sky, sun on every shape and style guide are good; in light mode the name still dips for about 0.1 s (P3); nothing blocking (Test/ui-reviews/opening-and-glide_2026-12-22_20-34-44.md)
+2026-12-22T20:39:49+00:00  ui-review-passed

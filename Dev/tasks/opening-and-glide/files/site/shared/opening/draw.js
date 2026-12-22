@@ -33,7 +33,7 @@ void main(){
     float seen = smoothstep(limb - 14., limb + 26., length(q));
     col += vec3(1., .78, .52) * exp(-ds / 120.) * .55 * (.25 + .75 * seen) + vec3(1., .93, .8) * (smoothstep(17., 9., ds) + exp(-ds / 26.) * .8) * seen;
   }
-  col = mix(mix(col, vec3(.6, .78, .93), smoothstep(0., .55, sky)), page, smoothstep(.4, 1., sky)); // night, morning blue, the page
+  col = mix(mix(col, mix(vec3(.16, .3, .46), vec3(.6, .78, .93), page.r), smoothstep(0., .55, sky)), page, smoothstep(.4, 1., sky)); // night, morning blue (a deep one in dark mode, so the name stays readable), the page
   // the Earth
   vec3 rd = normalize(vec3(p, -D)), ro = vec3(0., 0., R + D);
   float b = dot(ro, rd), disc = b * b - (dot(ro, ro) - R * R);
@@ -102,7 +102,7 @@ function makeWords() { // every word drawn once into one picture, at the screen'
 // the view while waiting: the Earth's edge across the lower half of the screen
 function waitPose(sec) {
   const D = O.end.D, limb = Math.max(O.W * O.wait.wide, O.H * 0.72), s = limb / Math.hypot(limb, D);
-  return {R: D * s / (1 - s), cx: O.W * O.wait.x, cy: O.H * O.wait.top + limb, lon: O.wait.lon + 26 * (1 - Math.exp(-sec / 9)), lat: O.wait.lat};
+  return {rise: 188 - Math.atan(limb / D) / RAD, R: D * s / (1 - s), cx: O.W * O.wait.x, cy: O.H * O.wait.top + limb, lon: O.wait.lon + 26 * (1 - Math.exp(-sec / 9)), lat: O.wait.lat};
 }
 function frame(now) {
   if (stopped) return;
@@ -112,7 +112,7 @@ function frame(now) {
   const cw = Math.round(O.W * O.dpr * scale), ch = Math.round(O.H * O.dpr * scale); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   const sec = (now - t0) / 1000;
   p += (pTo - p) * (1 - Math.exp(-dt * 1.1));
-  let q = waitPose(sec), k = 0;
+  let q = waitPose(sec), k = 0; const rise = q.rise; // where the sun is just under the edge, on this shape of screen
   if (go) {
     if (!go.at) { go.at = now; go.p = p; }
     k = clamp((now - go.at) / go.ms, 0, 1); const e = inOut(k), E = go.end;
@@ -120,7 +120,7 @@ function frame(now) {
   }
   const D = go ? mix(O.end.D, go.end.D, inOut(k)) : O.end.D;
   // the sun: behind the Earth at first, over the edge as the site loads, round to face the globe at the end
-  const ang = mix(mix(151, 106, go ? go.p : p), 8, inOut(clamp(k * 1.15, 0, 1))) * RAD, be = O.wait.sun * RAD;
+  const ang = mix(mix(rise, 106, go ? go.p : p), 8, inOut(clamp(k * 1.15, 0, 1))) * RAD, be = O.wait.sun * RAD;
   const sun = [Math.sin(ang) * Math.sin(be), Math.sin(ang) * Math.cos(be), Math.cos(ang)];
   const flat = smooth(0.5, 0.97, k), sky = smooth(0.32, 0.86, k), dayIn = dayAt ? clamp((now - dayAt) / 500, 0, 1) : 0;
   gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.useProgram(prog);

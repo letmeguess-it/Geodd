@@ -71,7 +71,7 @@
     var top = phone ? 0 : 56, dpr = Math.min(window.devicePixelRatio || 1, 2); dpr = Math.min(dpr, Math.sqrt(4e6 / (W * H))); // at most about 4 million pixels
     var off = cv.transferControlToOffscreen(), page = rgb();
     var est = {D: (H - top) * 1.5, cx: W / 2, cy: top + (H - top) / 2};
-    var wait = wide ? {wide: 0.66, x: 0.6, top: 0.5, lon: 14, lat: 6, sun: 24} : {wide: 0.95, x: 0.5, top: 0.46, lon: 14, lat: 6, sun: 16};
+    var wait = wide ? {wide: 0.66, x: 0.6, top: 0.5, lon: 14, lat: 6, sun: 24} : {wide: 0.95, x: 0.5, top: 0.46, lon: 14, lat: 6, sun: 8};
     var early = bytes('night-s'); // the small night first (44 KB), so the Earth is there at once; the sharp pictures follow
     var day = early.then(function () { return bytes(small ? 'day-s' : 'day'); });
     if (!small) early.then(function () { return bytes('night'); }).then(function (buf) { if (!over) w.postMessage({t: 'night', buf: buf}, [buf]); }).catch(function () { /* the small one stays */ });
