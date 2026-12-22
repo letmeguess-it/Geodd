@@ -6,7 +6,9 @@ const need = (ok, msg) => { if (!ok) errors.push(msg); };
 const box = (p, s) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right, w: r.width, h: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s);
 const near = (a, b) => Math.abs(a - b) <= 0.6;
 const view = async (p, v) => { await p.evaluate((h) => { location.hash = h; }, '#' + v); await p.waitForTimeout(900); };
-const card = async (p) => { await p.fill('#sq', 'japan'); await p.waitForTimeout(700); await p.keyboard.press('Enter'); await p.waitForSelector('.card.open .pk-c', { timeout: 15000 }); await p.waitForTimeout(600); };
+const card = async (p) => { await p.fill('#sq', 'japan'); await p.waitForTimeout(700); await p.keyboard.press('Enter'); await p.waitForSelector('.card.open .pk-c', { timeout: 15000 }); await settled(p, '.card'); };
+// wait until a sliding panel has stopped: the same place for 5 looks in a row (a busy computer slides slowly)
+const settled = async (p, s) => { for (let i = 0, last = '', same = 0; i < 80 && same < 5; i++) { await p.waitForTimeout(100); const b = JSON.stringify(await box(p, s)); same = b === last ? same + 1 : 0; last = b; } };
 const radius = (p, s) => p.evaluate((q) => getComputedStyle(document.querySelector(q)).borderRadius, s);
 
 async function open(b, opts) {
