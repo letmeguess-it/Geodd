@@ -51,10 +51,10 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 - Corners, one shape per kind of item, the same on every screen:
   - circle (`50%`): buttons that hold only an icon (close, zoom, layers, filter, About, sign-in), all the same size within a group;
   - pill (`999px`): small choices, tags and labels (chips, clue types, counts, search box, sliders, switches);
-  - `--r-md` 9px: buttons with words, photos, and boxes inside a panel;
+  - `--r-md` 9px: buttons with words, photos, rows in a menu or list, and boxes inside a panel;
   - `--r-lg` 12px: panels, cards, menus, lists, pop-ups, tooltips; a two-part switch is 12px outside and 9px inside;
   - `--r-xl` 16px: only the top of a sheet that slides up on the phone;
-  - `--r-sm` 6px: tick boxes, number keys, small rows and fields; `--r-xs` 3px: flags, colour squares, thin bars.
+  - `--r-sm` 6px: tick boxes, number keys and tiny fields; `--r-xs` 3px: flags, colour squares, thin bars.
   The one exception: the phone Key Card's Drives / Call / Language boxes hold two lines, so they are 9px, not pills.
 
 ## Controls

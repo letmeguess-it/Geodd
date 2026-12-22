@@ -41,6 +41,8 @@ async function desktop(b, scheme) {
   for (const x of btn) need(near(x.w, btn[0].w) && near(x.h, x.w), `map button ${x.id} is ${x.w}x${x.h}`);
   const lay = btn.find((x) => x.id === 'g-lay'), glo = btn.find((x) => x.id === 'g-globe');
   if (lay && glo) need(near(lay.x, glo.x), 'the layers button is not centred over the globe button');
+  need(near((await box(p, '#sq')).y, (await box(p, '#gfilt-b')).y), 'search and filter buttons are not level');
+  await p.click('#info'); await p.waitForTimeout(300); need(near((await box(p, '#about')).r, 12), 'the About panel does not end on the 12px line'); await p.click('#info');
   await card(p);
   need(near((await box(p, '.card')).r, 12) && near((await box(p, '#info .ib')).r, 12), 'Key Card and About do not end on the 12px line');
   need((await radius(p, '.pk-c')) === '999px', 'clue types are not pills');
@@ -61,7 +63,13 @@ async function phone(b) {
   const a = await box(p, '.card .kc-l2>.pill'), c = await box(p, '.card .pk-c');
   need(near(a.l, c.l), 'phone Key Card: facts and clue types do not share a left edge');
   need((await radius(p, '.card')) === '16px 16px 0px 0px', 'phone Key Card: top corners are not 16px');
+  await p.click('.mn-more'); await p.waitForTimeout(400); need(near((await box(p, '.mnav-more')).r, 10), 'phone: the More menu does not end on the 10px line');
   await p.context().close();
+  const q = await open(b, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  if (await q.locator('.maplibregl-compact-show').count() === 0) await q.locator('.maplibregl-ctrl-attrib-button').click();
+  await q.waitForTimeout(300); need(near((await box(q, '.maplibregl-ctrl-attrib')).r, 10), 'phone sideways: the opened map credits do not end on the 10px line');
+  await card(q); need(near((await box(q, '.card')).r, 10), 'phone sideways: the Key Card does not end on the 10px line');
+  await q.context().close();
 }
 (async () => {
   const b = await chromium.launch();

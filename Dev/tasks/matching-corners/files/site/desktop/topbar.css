@@ -56,7 +56,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-xl);margin:0;lett
 .about[hidden]{display:none}
 .about p{margin:0 0 6px}
 .about p:last-child{margin:0}
-.lay-sw{font:inherit;font-size:var(--fs-sm);color:inherit;background:none;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;cursor:pointer}
+.lay-sw{font:inherit;font-size:var(--fs-sm);color:inherit;background:none;border:1px solid var(--line-2);border-radius:var(--r-md);padding:4px 12px;cursor:pointer}
 .lay-sw:hover{background:var(--line)}
 /* the title, centred above the globe (and over the view when the Key Card is open) */
 .ttl{display:none;position:absolute;left:0;right:0;top:0;height:56px;margin:0;align-items:center;justify-content:center;font-size:1.6rem;line-height:1;transition:right .22s ease;z-index:2;pointer-events:none}
@@ -186,7 +186,7 @@ html[data-ui="desktop"] .sgn{margin:0;position:relative;flex:none}
 html[data-ui="desktop"] .sgn-b{width:36px;height:36px;padding:0;border-radius:50%;gap:0}
 html[data-ui="desktop"] .sgn-pop{left:auto;right:0;top:calc(100% + 8px);bottom:auto}
 html[data-ui="desktop"] .abt{flex:none;padding:4px;margin-right:-4px;position:relative} /* its circle ends 12px from the edge, like everything below it */
-html[data-ui="desktop"] .about{left:auto;right:8px;top:calc(100% + 6px);bottom:auto;max-height:min(70vh,640px);overflow:auto;z-index:70}
+html[data-ui="desktop"] .about{left:auto;right:12px;top:calc(100% + 6px);bottom:auto;max-height:min(70vh,640px);overflow:auto;z-index:70}
 html[data-ui="desktop"] .side{position:relative} /* the About panel hangs from the bar */
 html[data-ui="mobile"] .fgrp{display:none} /* the Right / Left chips gave way to the map's filter button */
 @media (max-width: 1100px){ html[data-ui="desktop"] .sbar{flex-basis:calc(50% - 140px)} } /* narrow: a shorter search box */
@@ -198,7 +198,7 @@ html[data-ui="desktop"] .side>.ttl{position:static;transform:none;order:-3;margi
 html[data-ui="desktop"] .side>.ttl .home{padding:4px 8px 4px 4px}
 html[data-ui="desktop"] .side>.ttl .hn{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
 html[data-ui="desktop"] .body:has(.stage:not(.on-globe)) .sbar{display:none}
-html[data-ui="desktop"] .sbar{position:absolute;z-index:55;top:calc(100% + 12px);left:12px;flex:none;width:40px;max-width:none;min-width:0;margin:0;transition:width .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="desktop"] .sbar{position:absolute;z-index:55;top:calc(100% + 13px);left:12px;flex:none;width:40px;max-width:none;min-width:0;margin:0;transition:width .26s cubic-bezier(.2,.8,.2,1)}
 html[data-ui="desktop"] .sbar:is(:hover,:focus-within),html[data-ui="desktop"] .sbar:has(.sin:not(:placeholder-shown)){width:min(380px,calc(100vw - 640px))}
 html[data-ui="desktop"] .sbar .sin{height:40px;border-radius:999px;background:var(--pop);box-shadow:var(--shadow);padding-left:40px}
 html[data-ui="desktop"] .sbar .sico{left:14px;top:20px;color:var(--text-2)}

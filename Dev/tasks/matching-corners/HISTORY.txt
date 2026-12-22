@@ -3,3 +3,13 @@
 2026-12-22T19:41:24+00:00  tests-failed
 2026-12-22T19:41:33+00:00  ready-for-test
 2026-12-22T19:42:48+00:00  tests-passed
+2026-12-22T19:50:09+00:00  UI review pass: Corners, edges and Expand Pill are consistent; no blocking problems. Small alignment leftovers from main: search button 1px high, About panel and sideways Key Card 8px from the edge. (Test/ui-reviews/matching-corners_2026-12-22_19-43-07.md)
+2026-12-22T19:50:09+00:00  ui-review-passed
+2026-12-22T19:50:46+00:00  ready-for-test
+2026-12-22T19:52:09+00:00  tests-passed
+2026-12-22T20:00:18+00:00  UI review pass: Second review: no blocking problems. Two fixes are partial: sideways open credits still end 17px in, and the Globe pill still skips most of its growth. (Test/ui-reviews/matching-corners_2026-12-22_20-00-17.md)
+2026-12-22T20:00:18+00:00  ui-review-passed
+2026-12-22T20:00:48+00:00  ready-for-test
+2026-12-22T20:02:10+00:00  tests-failed
+2026-12-22T20:02:16+00:00  ready-for-test
+2026-12-22T20:03:37+00:00  tests-failed

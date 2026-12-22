@@ -29,12 +29,12 @@ html[data-ui="mobile"] #mslide{display:none}
 html[data-ui="mobile"] .side{padding-top:8px}
 html[data-ui="mobile"] .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:var(--nav-h);padding:0 4px env(safe-area-inset-bottom, 0px);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgb(0 0 0 / .06)}
 html[data-ui="mobile"] .mn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:0;background:none;padding:4px 0;color:var(--text-2);font:inherit;font-size:var(--fs-sm);font-weight:500;cursor:pointer;position:relative}
-html[data-ui="mobile"] .mn svg,html[data-ui="mobile"] .mm svg{width:28px;height:28px;padding:4px;box-sizing:border-box;border-radius:var(--r-md);color:var(--ic, var(--text-2));background:color-mix(in srgb,var(--ic, var(--text-2)) 14%,transparent)}
+html[data-ui="mobile"] .mn svg,html[data-ui="mobile"] .mm svg{width:28px;height:28px;padding:4px;box-sizing:border-box;border-radius:50%;color:var(--ic, var(--text-2));background:color-mix(in srgb,var(--ic, var(--text-2)) 14%,transparent)}
 html[data-ui="mobile"] .mn[aria-current="page"],html[data-ui="mobile"] .mn-more.on{color:var(--text);font-weight:600}
 html[data-ui="mobile"] .mn[aria-current="page"] svg,html[data-ui="mobile"] .mn-more.on svg{background:var(--ic, var(--text-2));color:#fff} /* the open tab stands out: a solid tile, not a slightly darker tint */
 html[data-ui="mobile"] .mn[aria-current="page"]::before,html[data-ui="mobile"] .mn-more.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--ic, var(--s1))}
 html[data-ui="mobile"] .mn:focus-visible,html[data-ui="mobile"] .mm:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r-md)}
-html[data-ui="mobile"] .mnav-more:not([hidden]){display:flex;flex-direction:column;gap:2px;position:fixed;right:8px;bottom:calc(var(--nav-h) + 8px);z-index:61;min-width:220px;padding:6px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+html[data-ui="mobile"] .mnav-more:not([hidden]){display:flex;flex-direction:column;gap:2px;position:fixed;right:10px;bottom:calc(var(--nav-h) + 8px);z-index:61;min-width:220px;padding:6px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow)}
 html[data-ui="mobile"] .mm{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:var(--r-md);background:none;color:var(--text);font:inherit;font-size:var(--fs-md);text-align:left;text-decoration:none;cursor:pointer}
 html[data-ui="mobile"] .mm[aria-current="page"]{background:var(--surface-2);font-weight:600}
 html[data-ui="mobile"] .mm small{margin-left:auto;color:var(--muted);font-size:var(--fs-sm)}
@@ -56,7 +56,7 @@ html[data-ui="mobile"] .card.snap-full{height:calc(100dvh - var(--nav-h) - 60px)
 html[data-ui="mobile"] .card .kc-b{position:static}
 html[data-ui="mobile"] .card .dd-p{position:absolute;top:58px;left:6px;right:6px;bottom:6px;max-height:none!important;margin:0;z-index:8}
 html[data-ui="mobile"] .dd-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:600;font-size:var(--fs-sm)}
-html[data-ui="mobile"] .dd-done{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:inherit;font-weight:600;font-size:var(--fs-sm);padding:4px 12px;border-radius:999px;cursor:pointer}
+html[data-ui="mobile"] .dd-done{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:inherit;font-weight:600;font-size:var(--fs-sm);padding:4px 12px;border-radius:var(--r-md);cursor:pointer}
 html[data-ui="mobile"] .dd-done:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dd-top{display:none}
 
@@ -109,7 +109,7 @@ html[data-ui="mobile"][data-orient="landscape"] .mn[aria-current="page"]::before
 html[data-ui="mobile"][data-orient="landscape"] .mnav-more:not([hidden]){right:auto;left:calc(var(--rail-w) + 8px);bottom:8px}
 html[data-ui="mobile"][data-orient="landscape"] .side{padding:4px 10px 4px} /* the search line, a little slimmer */
 /* the Key Card: a panel on the right, sliding in sideways */
-html[data-ui="mobile"][data-orient="landscape"] .card,html[data-ui="mobile"][data-orient="landscape"] .card.snap-half,html[data-ui="mobile"][data-orient="landscape"] .card.snap-full{top:8px;bottom:8px;left:auto;right:calc(8px + env(safe-area-inset-right, 0px));width:min(360px,46vw);height:auto;max-height:none;border-radius:var(--r-lg);z-index:55;transform:translateX(115%);transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .18s ease} /* above the search line (z 50), below the rail (60) */
+html[data-ui="mobile"][data-orient="landscape"] .card,html[data-ui="mobile"][data-orient="landscape"] .card.snap-half,html[data-ui="mobile"][data-orient="landscape"] .card.snap-full{top:8px;bottom:8px;left:auto;right:calc(10px + env(safe-area-inset-right, 0px));width:min(360px,46vw);height:auto;max-height:none;border-radius:var(--r-lg);z-index:55;transform:translateX(115%);transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .18s ease} /* above the search line (z 50), below the rail (60) */
 html[data-ui="mobile"][data-orient="landscape"] .card.open{transform:none}
 html[data-ui="mobile"][data-orient="landscape"] .kc-grab{display:none}
 /* Compare: to the right of the rail, full height */
@@ -253,8 +253,8 @@ html[data-ui="mobile"] .gmsg{bottom:max(64px, calc(var(--sheet-h, 0px) + 64px));
 html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{left:8px;right:70px;bottom:12px}
 html[data-ui="mobile"][data-orient="landscape"] .gctl{bottom:12px}
 html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .body:has(.stage.on-globe:not(.landing)) .side{--sr:432px}
-html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .stage.on-globe:not(.landing) .gfilt{right:calc(360px + 26px)}
-html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .gctl{right:calc(360px + 26px)}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .stage.on-globe:not(.landing) .gfilt{right:calc(360px + 28px)}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .gctl{right:calc(360px + 28px)}
 
 /* ---------- 16 Dec, step 5: Key Card facts, matched heights ----------
    Drives | Call stay one tile (caption, then the value, side by side), now 44px high. Language fills the same height as a
@@ -361,8 +361,11 @@ html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side:not(:focus
 html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side:not(:focus-within):not(:has(.sin:not(:placeholder-shown))) .sico{left:11.5px;color:var(--text-2)}
 html[data-ui="mobile"] .maplibregl-ctrl-bottom-right{top:calc(max(8px, env(safe-area-inset-top, 0px)) + 46px);bottom:auto;left:auto;right:17px;justify-content:flex-end}
 html[data-ui="mobile"] .maplibregl-ctrl-bottom-right .maplibregl-ctrl{float:none}
+html[data-ui="mobile"] .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show){right:10px} /* opened, the credits end on the 10px line; closed, the (i) is centred over the round buttons */
 html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bottom:auto;left:auto;right:17px}
-html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right{right:calc(360px + 33px)}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right{right:calc(360px + 35px)}
+html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show){right:10px}
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show){right:calc(360px + 28px)}
 html[data-ui="mobile"].sheet-full .maplibregl-ctrl-bottom-right{visibility:hidden}
 @media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side{transition:none}}
 /* a long press on a Key Card tab or clue chip shows its tooltip: no text-selection or callout menu there */
