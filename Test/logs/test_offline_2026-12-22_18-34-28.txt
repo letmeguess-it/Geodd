@@ -1,0 +1,21 @@
+Test: test_offline
+Test file: Test/tests/test_offline.py
+Task: keycard-slim
+Time: 2026-12-22_18-34-28
+Result: FAILED
+
+Problems (14):
+- script error while offline: desktop: Unexpected identifier 's'
+- script error while offline: desktop: pkIdleWarm is not defined
+- script error while offline: desktop: renderCard is not defined
+- script error while offline: desktop: renderCard is not defined
+- script error while offline: desktop: pkLoad is not defined
+- script error while offline: desktop: Cannot destructure property 'PKNET' of 'window.APP' as it is undefined.
+- script error while offline: desktop: pkHover is not defined
+- script error while offline: phone: Unexpected identifier 's'
+- script error while offline: phone: pkIdleWarm is not defined
+- script error while offline: phone: renderCard is not defined
+- script error while offline: phone: renderCard is not defined
+- script error while offline: phone: pkLoad is not defined
+- script error while offline: phone: Cannot destructure property 'PKNET' of 'window.APP' as it is undefined.
+- script error while offline: phone: pkHover is not defined

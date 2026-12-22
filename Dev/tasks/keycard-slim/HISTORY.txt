@@ -1,0 +1,9 @@
+2026-12-22T18:33:11+00:00  in-development
+2026-12-22T18:34:28+00:00  ready-for-test
+2026-12-22T18:35:24+00:00  tests-failed
+2026-12-22T18:36:13+00:00  ready-for-test
+2026-12-22T18:37:01+00:00  tests-passed
+2026-12-22T18:40:41+00:00  UI review pass: Shorter Key Card with two tabs; no new problems on desktop or phone (inline review, not independent) (Test/ui-reviews/keycard-slim_2026-12-22_18-37-02.md)
+2026-12-22T18:40:41+00:00  ui-review-passed
+2026-12-22T18:44:17+00:00  approved
+2026-12-22T18:44:18+00:00  promoted

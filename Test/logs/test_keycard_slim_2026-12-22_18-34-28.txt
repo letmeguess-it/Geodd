@@ -1,0 +1,13 @@
+Test: test_keycard_slim
+Test file: Test/tasks/keycard-slim/test_keycard_slim.py
+Task: keycard-slim
+Time: 2026-12-22_18-34-28
+Result: FAILED
+
+Problems (3):
+- desktop: script error: Unexpected identifier 's'
+- desktop: script error: pkIdleWarm is not defined
+- test stopped: page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('#card.open .pk-g') to be visible[22m
+

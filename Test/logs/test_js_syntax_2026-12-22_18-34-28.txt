@@ -1,0 +1,17 @@
+Test: test_js_syntax
+Test file: Test/tests/test_js_syntax.py
+Task: keycard-slim
+Time: 2026-12-22_18-34-28
+Result: FAILED
+
+Problems (1):
+- site/desktop/keycard.js does not parse:
+site/desktop/keycard.js:59
+const PK_DESC = {key: 'Plonk It's quickest ways to recognise the country.', plate: 'Colours, shapes, formats and text.', bollard: 'Shape, colour and reflectors.', pole: 'Materials, shapes and how the wires are carried.', road: 'Line colours, dashes and edge lines.', sign: 'Shapes, colours, fonts and symbols.', rail: 'Shape, material and posts.', lang: 'Scripts and words on signs.', car: 'What the Street View car and camera look like here.', land: 'Terrain, vegetation, soil and architecture.', region: 'Tells one region or state from another.', other: 'Clues outside the other groups.'};
+                                ^
+
+SyntaxError: Unexpected identifier 's'
+    at wrapSafe (node:internal/modules/cjs/loader:1713:18)
+    at checkSyntax (node:internal/main/check_syntax:78:3)
+
+Node.js v22.24.0
