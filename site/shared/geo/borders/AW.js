@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["AW"]={"build":"2026-12-13a","i":[1554],"arcs":[["qjvBqweFaAhBMZIr@e@bBCz@JTV?VSN_@W??Od@c@lAiC^a@DUAUM}@L_BMOm@jBKP","0434244244444424444240"]],"g":[{"type":"Polygon","arcs":[[1554]],"properties":{"c":"Aruba","r":91}}]};

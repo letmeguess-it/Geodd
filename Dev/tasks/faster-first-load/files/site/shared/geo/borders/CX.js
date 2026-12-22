@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["CX"]={"build":"2026-12-13a","i":[6593],"arcs":[["g_uHe_rDKLB^?j@Dv@?l@H`@Av@DXNBLkABa@d@UX@TLBYKMGi@D{@c@`@]@a@cAUU","04444444244344244424340"]],"g":[{"type":"Polygon","arcs":[[6593]],"properties":{"c":"Christmas Island","r":331}}]};

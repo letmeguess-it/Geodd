@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["GU"]={"build":"2026-12-13a","i":[9775],"arcs":[["wo_JadhFIp@S\\i@N?XN|@`@bBf@fAdAzAZx@L~AJtEXrARPT@RMHi@Rq@DwABOR_@KUIu@?{@Jk@JOM[CJOCaAmAO[{@gAKWS{@U{CG[_@m@MAG^","044144244242344144442444444414424434440"]],"g":[{"type":"Polygon","arcs":[[9775]],"properties":{"c":"Guam","r":617}}]};
