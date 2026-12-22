@@ -73,10 +73,11 @@ function mountTwins(host) {
   function showGroup(g) { active = g; svgEl.querySelectorAll('.gt').forEach((r) => r.classList.toggle('on', !!g && r.dataset.g === g.name)); }
   /* ---- the panel, compare: up to 4 countries of a group side by side (2 on a phone); each row says who stands out ---- */
   const maxCmp = () => (isMobile() ? 2 : 4);
-  const startOf = (g, from) => { // the country with the most look-alikes in the group first, then those look-alikes
+  const orderOf = (g, from) => { // the country with the most look-alikes in the group first, then those look-alikes
     const inG = (x) => others(x).filter((o) => g.cs.includes(o)), c = from || g.cs.reduce((m, x) => (inG(x).length > inG(m).length ? x : m));
-    return [...new Set([c, ...inG(c), ...g.cs])].slice(0, maxCmp()).map((x) => x.n);
+    return [...new Set([c, ...inG(c), ...g.cs])];
   };
+  const startOf = (g, from) => orderOf(g, from).slice(0, maxCmp()).map((x) => x.n);
   function setCmp(ns, push) { hideTip(); S.cmp = ns; syncURL(!!push); renderCompare(); histTrack(); }
   function toggle(c) {
     const ns = S.cmp.slice(), i = ns.indexOf(c.n);
@@ -102,7 +103,7 @@ function mountTwins(host) {
     if (!g) { S.cmp = null; renderPairs(); return; }
     if (!BIO.ready()) BIO.load().then(() => { if (S.cmp && list.isConnected) renderCmp(); });
     cs.forEach((c) => { if ((window.PLONKIT_INDEX || {})[c.code] && !(window.PLONKIT || {})[c.code]) pkLoad(c.code, (P) => { if (P && S.cmp && S.cmp.includes(c.n) && list.isConnected) renderCmp(); }); });
-    const was = list.classList.contains('cmp-on'), top = was ? list.scrollTop : 0, slid = was ? $('.tw-tks', list).scrollLeft : -1, act = was && list.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+    const was = list.classList.contains('cmp-on'), top = was ? list.scrollTop : 0, act = was && list.contains(document.activeElement) ? document.activeElement.dataset.f : null;
     const full = cs.length >= maxCmp() && !isMobile(), more = [...linkedTo(g), ...cs.filter((c) => !g.cs.includes(c))].filter((c, i, l) => l.indexOf(c) === i);
     const tick = (c) => { const on = cs.includes(c); return `<button type="button" class="chip tw-tk" role="checkbox" aria-checked="${on}" data-f="t-${esc(c.code)}" data-n="${esc(c.n)}"${full && !on ? ' aria-disabled="true"' : ''}><span class="bx" aria-hidden="true">${on ? '✓' : ''}</span><span class="fl">${c.flag}</span>${esc(c.short)}</button>`; };
     const has = (r, c) => (r.html ? r.html(c) || !BIO.ready() : (r.pk && pkBest(c, r.pk)) || (r.art && r.art(c)) || (r.lab && r.lab(c)) || (r.txt && r.txt(c)));
@@ -118,15 +119,15 @@ function mountTwins(host) {
     const row = (x) => {
       const id = x.r.k, note = x.r.txt && cs.some((c) => x.r.txt(c)), open = cmpShown.notes.has(id);
       return `<section class="tw-rw" aria-label="${esc(id)}"><div class="tw-rh"><h3>${esc(id)}</h3>${note ? `<button type="button" class="tw-nt" data-f="n-${esc(id)}" data-k="${esc(id)}" aria-expanded="${open}">Notes</button>` : ''}${x.txt ? `<span class="tw-vd ${cs.length === 2 && x.kind === 'diff' ? 'one' : x.kind}">${x.txt}</span>` : ''}</div>
-        <div class="tw-cells">${cs.map((c) => cell(x, c)).join('')}</div>${note && open ? `<div class="tw-cells tw-notes">${cs.map((c) => `<p>${esc(x.r.txt(c) || 'No note')}</p>`).join('')}</div>` : ''}</section>`;
+        <div class="tw-cells">${cs.map((c) => cell(x, c)).join('')}</div>${note && open ? `<div class="tw-cells tw-notes">${cs.map((c) => `<p>${esc(cap(x.r.txt(c)) || 'No note')}</p>`).join('')}</div>` : ''}</section>`;
     };
     const pair = cs.length === 2 && TW.find((t) => cs.includes(t.a) && cs.includes(t.b));
     list.classList.add('cmp-on');
     list.innerHTML = `<div class="tw-cv" style="--n:${Math.max(2, cs.length)}">
       <div class="tw-ct"><div class="tw-cl"><button type="button" class="btn" data-f="back" id="tw-back">← Pairs</button><h2>Compare</h2><span class="tw-gn" role="status">${cs.length} of ${maxCmp()} ticked</span>
         <div class="tw-seg" role="group" aria-label="Rows to show"><button type="button" data-f="d1" data-rows="differs" aria-pressed="${cmpShown.diff}">Differs · ${differ.length}</button><button type="button" data-f="d0" data-rows="all" aria-pressed="${!cmpShown.diff}">All · ${rows.length}</button></div></div>
-        <div class="tw-tks" role="group" aria-label="Countries to compare">${g.cs.map(tick).join('')}${more.length ? `<span class="tw-gn">Linked:</span>${more.map(tick).join('')}` : ''}</div></div>
-      <div class="tw-hd tw-cells">${cs.map((c) => `<button type="button" class="tw-hc" data-f="h-${esc(c.code)}" data-n="${esc(c.n)}" title="Open the Key Card" aria-label="${esc(c.short)}: open its Key Card"><span class="fl">${c.flag}</span>${esc(c.short)}</button>`).join('')}</div>
+        <div class="tw-tks" role="group" aria-label="Countries to compare">${orderOf(g).map(tick).join('')}${more.length ? `<span class="tw-gn">Linked:</span>${more.map(tick).join('')}` : ''}</div></div>
+      <div class="tw-hd tw-cells">${cs.map((c) => `<button type="button" class="tw-hc" data-f="h-${esc(c.code)}" data-n="${esc(c.n)}" title="Open the Key Card" aria-label="${esc(c.short)}: open its Key Card"><span class="fl">${c.flag}</span><span>${esc(c.short)}</span></button>`).join('')}</div>
       ${pair ? `<p class="tw-pt">${esc(pair.t)}</p>` : ''}
       ${cs.length < 2 ? '<p class="tw-pt">Tick one more country to compare.</p>' : show.map(row).join('')}
       ${cs.length > 1 && cmpShown.diff && same.length ? `<p class="tw-same"><b>${cs.length > 2 ? `All ${cs.length} match:` : 'The same:'}</b> ${same.map((x) => esc(x.r.k.toLowerCase())).join(', ')}</p>` : ''}</div>`;
@@ -138,7 +139,6 @@ function mountTwins(host) {
     list.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true}));
     list.querySelectorAll('.tw-tk[aria-disabled]').forEach((b) => tipOn(b, () => `<div class="tp">${maxCmp()} is the most at once. Untick one first.</div>`));
     list.scrollTop = top;
-    const tks = $('.tw-tks', list), t1 = tks.querySelector('[aria-checked="true"]'); tks.scrollLeft = slid >= 0 ? slid : t1 ? t1.offsetLeft - 12 : 0; // phones: the row of countries slides sideways
     if (act) { const el = [...list.querySelectorAll('[data-f]')].find((x) => x.dataset.f === act); if (el) el.focus({preventScroll: true}); }
     showGroup(g);
   }
@@ -180,7 +180,7 @@ function mountTwins(host) {
     });
     pos.forEach((p, c) => {
       const on = cmp.includes(c), id = 'fc' + c.code;
-      nodes += `<g class="nodeg${on ? ' tick' : ''}" data-n="${esc(c.n)}" tabindex="0" role="${S.cmp ? 'checkbox' : 'button'}"${S.cmp ? ` aria-checked="${on}"` : ''} aria-label="${esc(c.short)}" transform="translate(${p.x},${p.y})"><circle class="ring" r="18"/><clipPath id="${id}"><circle r="15"/></clipPath><image href="${flagUri(c)}" x="-21" y="-15" width="42" height="30" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/><text y="31">${esc(labelName(c.n))}</text>${on ? '<g class="tb"><circle cx="13" cy="-13" r="8"/><path d="M9.5 -13l2.5 2.5l4.5 -5"/></g>' : ''}</g>`;
+      nodes += `<g class="nodeg${on ? ' tick' : ''}" data-n="${esc(c.n)}" tabindex="0" role="${S.cmp ? 'checkbox' : 'button'}"${S.cmp ? ` aria-checked="${on}"` : ''} aria-label="${esc(c.short)}" transform="translate(${p.x},${p.y})"><circle class="fr" r="23"/><circle class="ring" r="18"/><clipPath id="${id}"><circle r="15"/></clipPath><image href="${flagUri(c)}" x="-21" y="-15" width="42" height="30" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/><text y="31">${esc(labelName(c.n))}</text>${on ? '<g class="tb"><circle cx="13" cy="-13" r="8"/><path d="M9.5 -13l2.5 2.5l4.5 -5"/></g>' : ''}</g>`;
     });
     const f = svgEl.contains(document.activeElement) ? document.activeElement.dataset.n : null;
     svgEl.setAttribute('viewBox', `0 0 ${W} ${svgH}`); svgEl.style.height = svgH + 'px';

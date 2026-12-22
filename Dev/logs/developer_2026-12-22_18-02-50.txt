@@ -1,0 +1,18 @@
+Developer: developer
+Task: lookalikes-groups
+Time: 2026-12-22T18:02:50+00:00
+Status: ui-review-failed
+
+Summary:
+UI review fix: biome percentages stay inside their column in a narrow panel; a test now checks the narrowest panels.
+
+Files in the task (9):
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/app.js
+  site/desktop/compare.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/mobile/mobile.css
+  site/shared/data/data.js

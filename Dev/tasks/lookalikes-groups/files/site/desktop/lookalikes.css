@@ -6,9 +6,10 @@
 .nodeg.off{opacity:.2}
 .nodeg .ring{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
 .nodeg.sel .ring{stroke:var(--focus);stroke-width:3}
-.nodeg text{font-size:11px;fill:var(--text);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--surface-2);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.nodeg text{font-size:var(--fs-xs);fill:var(--text);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--surface-2);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .nodeg:focus{outline:none}
-.nodeg:focus-visible .ring{stroke:var(--focus);stroke-width:3}
+.nodeg .fr{fill:none;stroke:none}
+.nodeg:focus-visible .fr{stroke:var(--focus);stroke-width:2}
 .nodeg.tick .ring{stroke:var(--s1);stroke-width:4}
 .nodeg .tb circle{fill:var(--s1)}
 .nodeg .tb path{fill:none;stroke:var(--surface);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -31,6 +32,10 @@
 .tw-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,47.2%,780px)}
 .tw-graph{position:relative;min-height:0;overflow:hidden auto}
 .tw-graph svg{width:100%;height:100%;display:block}
+/* a small window with the Key Card open: no room for the network, so the panel takes its place until the card closes */
+.twv{container-type:inline-size}
+@container (max-width:650px){.tw-main{grid-template-columns:minmax(0,1fr)}.tw-graph{display:none}.tw-list{border-left:0}}
+@container (min-width:651px) and (max-width:900px){.tw-gh .tw-st{display:none}}
 .nodeg.pair .ring{stroke:var(--s1);stroke-width:3}
 .tw-list{position:relative;overflow:auto;border-left:1px solid var(--line);background:var(--surface-2)}
 .tw-gh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
@@ -63,13 +68,14 @@
 .tw-tks{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .tw-tk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px 4px 8px;border-color:var(--line-2);background:var(--surface);color:var(--text);font-size:var(--fs-sm);white-space:nowrap;cursor:pointer}
 .tw-tk .fl{width:20px;height:14px}
-.tw-tk .bx{display:grid;place-items:center;flex:none;width:16px;height:16px;border:1.5px solid var(--line-2);border-radius:4px;color:var(--surface);font-size:12px;line-height:1}
+.tw-tk .bx{display:grid;place-items:center;flex:none;width:18px;height:18px;border:1.5px solid var(--line-2);border-radius:var(--r-sm);color:var(--surface);font-size:var(--fs-xs);line-height:1}
 .tw-tk[aria-checked="true"]{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 12%,var(--surface));font-weight:600}
 .tw-tk[aria-checked="true"] .bx{border-color:var(--s1);background:var(--s1)}
 .tw-tk[aria-disabled]{color:var(--text-2);cursor:default}
 .tw-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:0 14px}
 .tw-hd{position:sticky;top:0;z-index:2;padding-top:6px;padding-bottom:6px;background:var(--surface);border-bottom:1px solid var(--line-2)}
 .tw-hc{display:flex;align-items:center;gap:6px;min-width:0;min-height:28px;padding:0 5px;border:0;background:none;color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:600;text-align:left;cursor:pointer}
+.tw-hc>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tw-hc:hover{color:var(--s1)}
 .tw-hc .fl{width:22px;height:15px;flex:none}
 .tw-pt,.tw-same{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)}
@@ -82,10 +88,12 @@
 .tw-vd{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:2px 10px;border:1px solid var(--line-2);border-radius:999px;font-size:var(--fs-sm);color:var(--text-2);white-space:nowrap}
 .tw-vd .fl{width:18px;height:12px}
 .tw-vd.one{border-color:var(--s2);background:color-mix(in srgb,var(--s2) 14%,var(--surface));color:var(--text);font-weight:600}
-.tw-c{display:flex;flex-direction:column;gap:5px;min-width:0;padding:4px;border:1px solid transparent;border-radius:var(--r-md);font-size:var(--fs-sm);line-height:1.35;overflow-wrap:anywhere}
+.tw-c{display:flex;flex-direction:column;gap:5px;min-width:0;padding:4px;border:1px solid transparent;border-radius:var(--r-md);font-size:var(--fs-sm);line-height:1.35;overflow-wrap:break-word;hyphens:auto}
 .tw-c.odd{border-color:var(--s2);background:color-mix(in srgb,var(--s2) 9%,var(--surface))}
 .tw-c .cmp-ph{max-width:none}
 .tw-c>svg{width:34px;height:21px}
+.tw-c .bio-t>span{display:block}
+.tw-c .bio-t>span>i{margin-right:4px}
 .tw-c .na{color:var(--text-2)}
 .tw-noph{display:grid;place-items:center;aspect-ratio:4/3;border-radius:var(--r-md);background:var(--surface-3);color:var(--text-2)}
 .tw-notes{margin-top:6px}
@@ -102,6 +110,7 @@ html[data-ui="mobile"] .tw-ct{padding:10px 12px}
 html[data-ui="mobile"] .tw-tks{flex-wrap:nowrap;margin:0 -12px;padding:2px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 html[data-ui="mobile"] .tw-tks::-webkit-scrollbar{display:none}
 html[data-ui="mobile"] .tw-tk{flex:none;min-height:36px}
+html[data-ui="mobile"] .tw-tk[aria-checked="true"]{order:-1} /* the two ticked countries stay in sight at the start of the row */
 html[data-ui="mobile"] .tw-seg{flex:1 0 100%;margin:0}
 html[data-ui="mobile"] .tw-cells,html[data-ui="mobile"] .tw-rh{padding-left:12px;padding-right:12px}
 html[data-ui="mobile"] .tw-c .cmp-ph,html[data-ui="mobile"] .tw-noph{aspect-ratio:16/10}

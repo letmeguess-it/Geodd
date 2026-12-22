@@ -49,6 +49,8 @@ const D = {viewport: {width: 1440, height: 900}}, P = {viewport: {width: 390, he
       await p.click('.tw-tk[data-n="Liechtenstein"]', {force: true}); ok((await ticks(p)).length === 4, 'a fifth country could be ticked');
       await p.click('.tw-tk[data-n="Luxembourg"]'); await p.click('.tw-tk[data-n="Liechtenstein"]'); ok((await ticks(p)).includes('Liechtenstein'), 'a freed place cannot be ticked');
       ok(await p.evaluate(() => document.activeElement.dataset.n) === 'Liechtenstein', 'the keyboard focus is lost after a tick');
+      await p.focus('.nodeg[data-n="Liechtenstein"]'); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab');
+      ok(await p.$eval('.nodeg[data-n="Liechtenstein"] .fr', (e) => getComputedStyle(e).stroke !== 'none'), 'a ticked flag shows no keyboard focus');
       await p.click('.nodeg[data-n="Liechtenstein"]'); ok(!(await ticks(p)).includes('Liechtenstein'), 'clicking a ticked flag on the network does not untick it');
       await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok(await p.$('.tw-item') && !(await p.$('.tw-cv')), 'Esc does not go back to the pairs');
       ok(await p.evaluate(() => document.activeElement.dataset.g) === 'German-speaking', 'closing does not return the focus to the button that opened it');
@@ -64,6 +66,22 @@ const D = {viewport: {width: 1440, height: 900}}, P = {viewport: {width: 390, he
       for (const h of (await p.$$('.tw-rw .cmp-ph')).slice(0, 8)) { await p.mouse.move(5, 5); await h.scrollIntoViewIfNeeded(); await h.hover(); await p.waitForTimeout(120); ok(await p.$eval('#tip', (t) => !t.hidden && !!t.querySelector('.tph img') && t.textContent.length > 40), 'a comparison photo has no tooltip'); }
       await p.mouse.move(5, 5); await p.click('.tw-nt[data-k="Poles"]'); ok(await p.$('.tw-notes'), 'Notes does not open');
       await p.click('.tw-seg [data-rows="all"]'); ok((await p.$$('.tw-rw')).length > rows.length, 'All shows no more rows than Differs'); ok(!(await p.$('.nodeg.off')), 'All fades the flags (it switched the driving-side filter on)'); await p.done();
+    },
+    async () => { // small windows with a Key Card open: a tidy network, or none and a full panel; it comes back when the card closes
+      for (const w of [1024, 1100, 1160, 1200, 1280]) {
+        const p = await open({viewport: {width: w, height: 768}}, '#look-alikes/lu', 'Key Card at ' + w);
+        if (await p.$eval('.tw-graph', (e) => e.clientWidth > 0)) await layout(p, w + ' px with a Key Card,');
+        else { ok(await p.$eval('.tw-list', (e) => e.clientWidth > 380), w + ' px: the panel does not take the space of the hidden network');
+          await p.keyboard.press('Escape'); await p.waitForTimeout(500); ok(await p.$eval('.tw-graph', (e) => e.clientWidth > 380), w + ' px: the network does not come back'); await layout(p, w + ' px, card closed,'); }
+        await p.done();
+      }
+    },
+    async () => { // the narrowest panels: nothing runs past its column, with and without a Key Card
+      for (const [w, h] of [[1440, '#look-alikes/lu?vs=de,at,ch,lu'], [1024, '#look-alikes?vs=de,at,ch,lu'], [1024, '#look-alikes/lu?vs=de,at,ch,lu']]) {
+        const p = await open({viewport: {width: w, height: 900}}, h, 'narrow panel'); await p.click('.tw-seg [data-rows="all"]', {force: true}); await p.waitForTimeout(500);
+        const bad = await p.evaluate(() => { const l = document.querySelector('.tw-list'), out = l.scrollWidth > l.clientWidth ? ['the panel scrolls sideways'] : []; document.querySelectorAll('.tw-c').forEach((c) => { const r = document.createRange(); r.selectNodeContents(c); if (r.getBoundingClientRect().right > c.getBoundingClientRect().right + 1) out.push('text runs past its column in ' + c.closest('.tw-rw').getAttribute('aria-label')); }); return [...new Set(out)]; });
+        bad.forEach((x) => errors.push(`${w} px ${h}: ${x}`)); await p.done();
+      }
     },
     async () => { // links from before
       let p = await open(D, '#globe/jp?vs=jp,kr', 'old pair link'); ok((await ticks(p)).length === 2, 'an old look-alike pair link does not open in Look-alikes'); await p.done();
