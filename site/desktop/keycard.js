@@ -14,19 +14,20 @@ function ddFit(kb) {
 }
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#card details.dd')) ddClose(); });
 // the Language tile's dropdown: picking a language lights up the states and regions where it is spoken
-let LANG_SEL = {n: null, i: 0};
+let LANG_SEL = {n: null, i: 0}, langTok = 0;
 function langHighlight(c, L) {
+  const tok = ++langTok;
   const toks = L && L[2] ? L[2].split(' ') : [];
   if (!toks.length) { if (S.hp && S.hp.lang) { S.hp = null; refresh(); } if (VIEW && VIEW.fitCountry) VIEW.fitCountry(c.n); return; } // spoken nationwide: back to the whole country
   const apply = () => {
-    const RG = window.REGIONS; if (!RG || !window.TOWNS) return false;
-    if (S.sel !== c.n) return true; // the card moved on while the map files loaded
+    const RG = window.REGIONS; if (!RG) return false;
+    if (S.sel !== c.n || tok !== langTok) return true; // the card moved on, or another language was picked, while the region names loaded
     const ids = []; toks.forEach((t) => RG.forEach((r, i) => { if ((t.includes('-') ? r.i === t : r.n === t && r.c === c.code) && !ids.includes(i)) ids.push(i); }));
     S.hp = ids.length ? {regions: ids, towns: [], lang: c.n} : null; refresh();
     if (S.hp && VIEW && VIEW.focusOn) VIEW.focusOn([], S.hp); // zoom to where it is spoken
     return true;
   };
-  if (!apply()) { loadPlaces(); let n = 0; const iv = setInterval(() => { if (apply() || ++n > 60) clearInterval(iv); }, 250); }
+  if (!apply()) loadRegionNames().then(apply); // only the region names: no towns are needed here
 }
 let TIPS = [], lastPT = 'mouse';
 function twinsOf(c) { return TW.filter((t) => t.a === c || t.b === c).map((t) => ({o: t.a === c ? t.b : t.a, k: t.k, t: t.t})); }
