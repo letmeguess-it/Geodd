@@ -1,3 +1,9 @@
 2026-12-22T18:34:31+00:00  in-development
 2026-12-22T18:42:46+00:00  ready-for-test
 2026-12-22T18:44:38+00:00  tests-passed
+2026-12-22T18:49:04+00:00  in-development
+2026-12-22T18:49:04+00:00  refreshed from main 6a9bdfb: merged docs/notes.md, site/desktop/app.js
+2026-12-22T18:49:04+00:00  ready-for-test
+2026-12-22T18:51:05+00:00  tests-passed
+2026-12-22T18:54:08+00:00  UI review pass: No visible change: the flagged screens were a random Practice question and a picture of main taken before its names appeared (Test/ui-reviews/faster-first-load_2026-12-22_18-51-06.md)
+2026-12-22T18:54:08+00:00  ui-review-passed

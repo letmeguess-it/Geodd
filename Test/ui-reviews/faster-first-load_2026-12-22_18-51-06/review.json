@@ -1,6 +1,6 @@
 {
  "task": "faster-first-load",
- "time": "2026-12-22_18-44-44",
+ "time": "2026-12-22_18-51-06",
  "design_change": false,
  "files": [
   "site/desktop/app.js",
@@ -287,21 +287,14 @@
  "screens": [
   {
    "shot": "desktop-dark-globe.png",
-   "pct": 0.028,
-   "map_pct": 1.544,
-   "box": [
-    93,
-    818,
-    172,
-    16
-   ],
+   "pct": 0,
+   "map_pct": 0.089,
+   "box": null,
    "new": [],
    "fixed": [],
    "old": [],
-   "flagged": true,
-   "why": [
-    "1.5% of the map changed and the task changes map code"
-   ]
+   "flagged": false,
+   "why": []
   },
   {
    "shot": "desktop-dark-look-alikes.png",
@@ -316,7 +309,7 @@
   },
   {
    "shot": "desktop-dark-practice.png",
-   "pct": 11.802,
+   "pct": 12.368,
    "map_pct": 0,
    "box": [
     305,
@@ -328,12 +321,12 @@
     "low text contrast 4.3:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Poles \u00b7 new card\""
    ],
    "fixed": [
-    "low text contrast 4.3:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Landscape \u00b7 new card\""
+    "low text contrast 4.3:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Road lines \u00b7 new card\""
    ],
    "old": [],
    "flagged": true,
    "why": [
-    "11.8% of the screen changed",
+    "12.4% of the screen changed",
     "1 new check problem(s)"
    ]
   },
@@ -385,7 +378,7 @@
   },
   {
    "shot": "desktop-light-practice.png",
-   "pct": 11.091,
+   "pct": 12.51,
    "map_pct": 0,
    "box": [
     305,
@@ -397,7 +390,7 @@
     "low text contrast 3.9:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Guardrails \u00b7 new card\""
    ],
    "fixed": [
-    "low text contrast 3.9:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Road lines \u00b7 new card\""
+    "low text contrast 3.9:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Plates \u00b7 new card\""
    ],
    "old": [
     "low text contrast 3.9:1 (needs 4.5:1) at div > span: \"right this visit (0 of 0)\"",
@@ -409,7 +402,7 @@
    ],
    "flagged": true,
    "why": [
-    "11.1% of the screen changed",
+    "12.5% of the screen changed",
     "1 new check problem(s)"
    ]
   },
@@ -448,26 +441,16 @@
   },
   {
    "shot": "phone-dark-practice.png",
-   "pct": 18.297,
+   "pct": 0,
    "map_pct": 0,
-   "box": [
-    23,
-    148,
-    344,
-    429
-   ],
-   "new": [
+   "box": null,
+   "new": [],
+   "fixed": [],
+   "old": [
     "low text contrast 4.3:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Plates \u00b7 new card\""
    ],
-   "fixed": [
-    "low text contrast 4.3:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Road lines \u00b7 new card\""
-   ],
-   "old": [],
-   "flagged": true,
-   "why": [
-    "18.3% of the screen changed",
-    "1 new check problem(s)"
-   ]
+   "flagged": false,
+   "why": []
   },
   {
    "shot": "phone-dark-study.png",
@@ -512,32 +495,21 @@
   },
   {
    "shot": "phone-light-practice.png",
-   "pct": 18.302,
+   "pct": 0,
    "map_pct": 0,
-   "box": [
-    23,
-    148,
-    344,
-    429
-   ],
-   "new": [
-    "low text contrast 3.9:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Road lines \u00b7 new card\""
-   ],
-   "fixed": [
-    "low text contrast 3.9:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Plates \u00b7 new card\""
-   ],
+   "box": null,
+   "new": [],
+   "fixed": [],
    "old": [
     "low text contrast 3.9:1 (needs 4.5:1) at div > span: \"right this visit (0 of 0)\"",
     "low text contrast 3.9:1 (needs 4.5:1) at div > span: \"in a row (best 0)\"",
     "low text contrast 3.9:1 (needs 4.5:1) at b > small: \"/ 816\"",
     "low text contrast 3.9:1 (needs 4.5:1) at div.pl-wide > span: \"cards learnt (right three times in a row\"",
+    "low text contrast 3.9:1 (needs 4.5:1) at section.pl-q > div.pl-kind: \"Road lines \u00b7 new card\"",
     "low text contrast 3.9:1 (needs 4.5:1) at section.pl-q > p.pl-phcr: \"Photo: Plonk It contributors \u00b7 CC BY-NC-\""
    ],
-   "flagged": true,
-   "why": [
-    "18.3% of the screen changed",
-    "1 new check problem(s)"
-   ]
+   "flagged": false,
+   "why": []
   },
   {
    "shot": "phone-light-study.png",

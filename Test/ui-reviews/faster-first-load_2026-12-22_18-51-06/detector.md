@@ -1,7 +1,7 @@
 # Impeccable detector: faster-first-load
 
-Time: 2026-12-22_18-44-44
-main: 4e39871
+Time: 2026-12-22_18-51-06
+main: 6a9bdfb
 Task files under site/ (280):
 - `site/desktop/app.js`
 - `site/desktop/globe-view.js`

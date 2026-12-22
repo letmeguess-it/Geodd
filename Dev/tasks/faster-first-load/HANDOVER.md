@@ -1,7 +1,7 @@
 # Hand-over to testing: faster-first-load
 
-Time: 2026-12-22T18:42:46+00:00
-main: 4e39871
+Time: 2026-12-22T18:49:04+00:00
+main: 6a9bdfb
 
 ## Expected result
 - The site looks and works the same, but downloads much less. Site files as sent compressed, map pictures, tiles and photos
@@ -300,3 +300,4 @@ main: 4e39871
 
 ## Development logs
 - `Dev/logs/developer_2026-12-22_18-42-32.txt`
+- `Dev/logs/developer_2026-12-22_18-44-43.txt`

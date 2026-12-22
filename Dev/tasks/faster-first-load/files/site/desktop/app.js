@@ -231,7 +231,7 @@ function buildChrome() {
   $('#about').innerHTML = `<p><b>How to use</b>: drag the map, zoom with + / −, the scroll wheel or a pinch, click a country to open its Key Card. Hover a drawing in the card for the details.</p>
     <p><b>Photos</b>: a Key Card's Clues tab shows the photos and notes from the country's Plonk It guide, one sub-tab per clue (plates, bollards, poles, road lines, signs and more). Hover or tap a photo for a larger view and its note; click it to open the guide on Plonk It. A country without a guide shows the sheet's words for each clue instead.</p>
     <p>The map is NASA satellite imagery (Blue Marble), with mountains shaded from elevation data; up close, roads and names come in over it. The Map layers button, bottom left, switches Terrain, 3D, Day and night, Rivers and Biomes, each with its own switch. Hover a country to see whether it is on the sheet; the filter button at the top of the map greys out the countries that drive on the other side. Click anywhere on land: a pin drops there, the map zooms to the state or province under it, and the Key Card opens for that country with its clues narrowed to that state (its language, and the Plonk It notes that name it or the whole country). Hover a district to see its calling code where known (≈ marks the code of a nearby town). Type something you read (a street word, letter, route, region, town, phone area code or .domain) in the search line and the countries it could be light up on the globe. A region gets its outline and a town gets a dot. Press / to jump to the search line.</p>
-    <p><b>Compare</b> puts two countries side by side and marks the rows where they differ: press ⇄ on a Key Card or Compare on a look-alike pair, or Shift-click a second country. Every view, country and comparison has its own link, so you can share it, and the browser's Back button steps back through them. The title brings you back to the start screen.</p>
+    <p><b>Compare</b> puts look-alikes side by side and marks where they differ: press Compare on a pair in Look-alikes. Every view, country and comparison has its own link, so you can share it, and the browser's Back button steps back through them. The title brings you back to the start screen.</p>
     <p><b>Study</b> is a learning path in ten steps, from driving side and scripts to poles, bollards and look-alike pairs; each step names countries to open. <b>Look-alikes</b> lists the confusable pairs for every continent.</p>
     <p><b>Practice</b> shows one Plonk It photo and four countries (keys 1 to 4, Enter for the next). Wrong choices are look-alikes and neighbours; cards you miss come back sooner. Pick the clues and the continent at the top. A wrong answer shows the right country's photo, the photo of the country you picked and the comparison of the two, without leaving Practice. Progress stays in this browser.</p>
     <p><b>3D view</b> in the Map layers button tilts the map as you zoom in and raises mountains and buildings.</p>
@@ -365,8 +365,8 @@ function select(name, opts = {}) {
   renderCard();
   refresh();
 }
-// a click opens a country; Shift-click with a country already open compares the two side by side
-const pick = (name, ev) => { if (ev && ev.shiftKey && S.sel && name && S.sel !== name) { openCompare(S.sel, name); return; } select(name, {toggle: true}); };
+// a click opens a country; a click on the open one closes it
+const pick = (name) => select(name, {toggle: true});
 function refresh() { syncChrome(); if (VIEW && VIEW.update) VIEW.update(); syncLangToPick(); syncPkToPick(); syncURL(false); histTrack(); }
 // a state or town picked inside the open country: the Language tile switches to the language spoken there (and back when it is cleared)
 let LANG_APPLY = null;
