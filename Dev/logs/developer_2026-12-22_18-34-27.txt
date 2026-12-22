@@ -1,0 +1,16 @@
+Developer: developer
+Task: keycard-slim
+Time: 2026-12-22T18:34:27+00:00
+Status: in-development
+
+Summary:
+Removed the Key Card's Compare tab and the Shift-click comparison; shortened the card's texts, with long ones folded behind More; updated About, Study and the notes
+
+Files in the task (7):
+  docs/notes.md
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/keycard.css
+  site/desktop/keycard.js
+  site/desktop/study.js
+  site/mobile/mobile.css

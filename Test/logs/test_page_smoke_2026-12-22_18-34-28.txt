@@ -1,0 +1,21 @@
+Test: test_page_smoke
+Test file: Test/tests/test_page_smoke.py
+Task: keycard-slim
+Time: 2026-12-22_18-34-28
+Result: FAILED
+
+Problems (14):
+- desktop: Unexpected identifier 's'
+- desktop: pkIdleWarm is not defined
+- desktop: renderCard is not defined
+- desktop: renderCard is not defined
+- desktop: pkLoad is not defined
+- desktop: Cannot destructure property 'PKNET' of 'window.APP' as it is undefined.
+- desktop: pkHover is not defined
+- phone: Unexpected identifier 's'
+- phone: pkIdleWarm is not defined
+- phone: renderCard is not defined
+- phone: renderCard is not defined
+- phone: pkLoad is not defined
+- phone: Cannot destructure property 'PKNET' of 'window.APP' as it is undefined.
+- phone: pkHover is not defined

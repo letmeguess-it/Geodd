@@ -1,0 +1,181 @@
+/* drawings */
+.draw svg{width:100%;height:100%;display:block}
+/* Key Card */
+.card{position:absolute;top:8px;right:8px;width:min(521px,calc(100% - 16px));bottom:auto;height:auto;max-height:calc(100% - 16px);overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);z-index:20;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
+.card.open{transform:none;opacity:1;pointer-events:auto}
+.kc-h{display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
+.kc-flag{width:30px;height:20px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none}
+.kc-flag svg{width:100%;height:100%;display:block}
+.kc-name{font-weight:700;font-size:var(--fs-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kc-dom{color:var(--muted);font-weight:500;margin-left:-3px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:1px 9px 1px 6px;border-radius:999px;border:1px solid var(--line-2);font-size:var(--fs-sm);white-space:nowrap;background:var(--surface-2);cursor:help}
+.pill svg{width:22px;height:14px}
+.kc-b{position:relative;padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:0 1 auto;min-height:0;overflow:auto}
+.t{border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-md);padding:5px 6px 6px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:help}
+.t:hover{border-color:var(--line-2)}
+.tk{font-size:var(--fs-xs);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.t .art{display:flex;align-items:center;justify-content:center;flex:1;min-height:30px}
+.t .tl{display:flex;flex-direction:column;line-height:1.22;min-width:0}
+.t .tl b{font-size:var(--fs-sm);font-weight:600}
+.t .tl span{font-size:var(--fs-sm);color:var(--muted)}
+.t.na{border-style:dashed;background:transparent}
+.t.na .art{color:var(--muted);font-size:var(--fs-sm);text-align:center;line-height:1.2}
+.sample{font-size:var(--fs-md);font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:flex;align-items:center;flex:1;min-height:30px}
+.meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+/* tile header: the clue's name | a short description, on one line */
+.th{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+.th .tk{white-space:nowrap}
+/* Language tile: the welcome line, then the language (a dropdown when the country has several) */
+.lg-s{font-size:var(--fs-md);font-weight:700;line-height:1.25;color:var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;min-height:30px;align-content:center}
+.dd>summary{list-style:none;cursor:pointer;user-select:none}
+.dd>summary::-webkit-details-marker{display:none}
+.lg-b{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:1px 4px 1px 7px}
+.lg-b:hover,.lg-b:focus-visible,.lg[open] .lg-b{border-color:var(--s1)}
+.lg-b .lg-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-st{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:600;color:var(--s1);background:color-mix(in srgb,var(--s1) 12%,transparent);border-radius:var(--r-sm);padding:0 5px}
+@keyframes lgFlash{0%{color:var(--s1)}100%{color:inherit}}
+.lg-s.lg-flash{animation:lgFlash 1.2s ease-out}
+@media (prefers-reduced-motion:reduce){.lg-s.lg-flash{animation:none}}
+.lg-c{flex:none;font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:1.5}
+.rv{width:12px;height:12px;flex:none;color:var(--muted);transition:transform .15s}
+.dd[open] .rv{transform:rotate(180deg)}
+/* the floating list: lines up with the card's edges and covers what is below it */
+.dd-p{position:absolute;left:10px;right:10px;margin-top:4px;z-index:6;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;cursor:default;animation:ddIn .12s ease}
+@keyframes ddIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.lg-p{max-height:17rem;padding:4px;display:flex;flex-direction:column;gap:1px}
+.lg-o{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:0;text-align:left;border:0;background:none;border-radius:var(--r-sm);padding:5px 8px;cursor:pointer;color:var(--text);font:inherit}
+/* left: the welcome line and how to say it; right, past a thin rule: the language and where it is spoken */
+.lg-l,.lg-r{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lg-l{padding-right:10px}
+.lg-r{padding-left:10px;border-left:1px solid var(--line-2);align-self:stretch;justify-content:center}
+.lg-o b{font-size:var(--fs-sm);font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-o em{font-size:var(--fs-sm);font-style:italic;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-ln{font-size:var(--fs-sm);font-weight:600;color:var(--text)}
+.lg-a{font-size:var(--fs-sm);font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-o:hover,.lg-o:focus-visible{background:var(--surface-2)}
+.lg-o[aria-selected="true"]{background:color-mix(in srgb,var(--s1) 10%,var(--surface))}
+.lg-o[aria-selected="true"] .lg-a{color:var(--text-2)}
+/* Visible text clues: one row; opens Streets, Roads, Regions and Signs together */
+/* the preview: letters and street words, readable with the list closed */
+/* the Language tooltip carries the letters that used to have their own row */
+.tlet{margin-top:7px;padding-top:6px;border-top:1px solid var(--line)}
+.tlet-k{font-size:var(--fs-xs);font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tlet-l{display:flex;flex-wrap:wrap;gap:3px}
+.tlet-l span{min-width:20px;text-align:center;border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-sm);padding:0 4px;font-size:var(--fs-sm);line-height:1.5}
+.tlet-l span.gv{font-weight:800;border-color:var(--line-2);background:var(--surface)}
+.tlet-n{margin-top:4px;font-size:var(--fs-sm);color:var(--muted)}
+/* Key Card tabs and route numbering */
+.kc-tabs{display:flex;gap:2px;margin:6px 10px 0;background:var(--surface-2);padding:2px;border-radius:var(--r-md);border:1px solid var(--line);flex:none}
+.kc-tab{flex:1;border:0;background:transparent;padding:3px 8px;border-radius:var(--r-sm);cursor:pointer;color:var(--text-2);font:inherit;font-size:var(--fs-sm);font-weight:500}
+.kc-tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line-2)}
+.kc-tab:focus-visible{outline:2px solid var(--text-2);outline-offset:1px}
+.kc-r{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;flex:0 1 auto;min-height:0;overflow:auto}
+.kc-b[hidden],.kc-r[hidden]{display:none}
+/* long text: its first sentence, the rest behind More */
+.kc-fold>summary{list-style:none;cursor:pointer;min-height:24px}
+.kc-fold>summary::-webkit-details-marker{display:none}
+.kc-fold>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.kc-more{font-weight:600;color:var(--text-2);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.kc-more::after{content:"More"}
+.kc-fold[open] .kc-more::after{content:"Less"}
+.rt-map svg{width:100%;height:auto;max-height:330px;display:block;font-family:inherit}
+.rt-lg{display:flex;flex-direction:column;gap:3px;font-size:var(--fs-sm);color:var(--text-2)}
+.rt-lg div{display:flex;align-items:center;gap:7px;line-height:1.3}
+.rt-sw{flex:none;width:18px;height:3px;border-radius:2px}
+.rt-sw.zone{width:12px;height:12px;border-radius:50%;border:1px dashed var(--muted);background:transparent;margin:0 3px}
+.rt-sw.hub{width:7px;height:7px;border-radius:50%;background:var(--text);margin:0 5.5px}
+.rt-s{font-size:var(--fs-sm);line-height:1.42;color:var(--text);margin:0}
+.rt-n{font-size:var(--fs-sm);line-height:1.38;color:var(--text-2);margin:0;border-top:1px solid var(--line);padding-top:6px}
+.rt-k{font-size:var(--fs-xs);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+/* the Key Card never takes more than about half the screen, so the selected country stays in view above it; longer cards scroll inside */
+:where(html[data-ui="mobile"]) .card{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:55vh;max-height:55dvh;border-radius:16px 16px 0 0;transform:translateY(105%);z-index:40}
+:where(html[data-ui="mobile"]) .card.open{transform:none}
+/* ---------- liquid glass: a country open on the globe (desktop) ----------
+   The map fills the whole page; the sidebar, the Key Card and the title float over it as frosted glass,
+   about 10% see-through over a heavy blur, so the map shows behind them without disturbing what they say. */
+.card,.body.immersive .ttl .home{
+  background:color-mix(in srgb,var(--surface) var(--glass-a),transparent);
+  -webkit-backdrop-filter:blur(30px) saturate(175%);backdrop-filter:blur(30px) saturate(175%);
+  border:1px solid var(--glass-edge);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);
+}
+.kc-h{background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.body.immersive .card{top:10px;right:10px;max-height:calc(100% - 20px);border-radius:var(--r-xl)}
+@media (prefers-reduced-transparency: reduce){.card,.body.immersive .ttl .home{--glass-a:100%}}
+.kc-nog{margin:10px 2px 8px;font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)} /* a country without a Plonk It guide: one line, no clues */
+.kc-bio{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 2px;font-size:var(--fs-sm);color:var(--text-2);cursor:help} /* Key Card biome line (Phase 3) */
+.kc-bio[hidden]{display:none}
+/* the three drawings in equal frames: 112 x 84, sky above and ground below, so a pole, a bollard and a road line line up */
+/* Roadside clues: the sub-panel shows all three at once, no scrolling */
+/* 30% taller again: the drawings grow with it */
+.rs{cursor:default;padding:8px 8px 9px}
+/* the meta names inside the Key Card: very bold, in the accent colour, so they stand apart from the text */.kc-b .tk,.rt-k,.tlet-k{font-weight:800!important;letter-spacing:.09em;color:var(--s1)!important;font-size:var(--fs-xs)}
+/* the language bar runs the full width of its tile */
+.lg-b{display:flex;width:100%;max-width:none;box-sizing:border-box}
+.lg-b .lg-n{flex:1;min-width:0}
+.lg-b:has(.lg-st) .lg-n{flex:none}
+.lg-b:has(.lg-st) .lg-st{margin-right:auto}
+/* the calling code sits in the header, beside the driving side */
+.kc-h .pill.call{padding:1px 9px;font-variant-numeric:tabular-nums}
+/* the Key Card header: flag | name and domain, with the driving side and calling code just under them | buttons */
+.kc-h{gap:8px;align-items:center}
+.kc-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:0 1 auto}
+.kc-l1{display:flex;align-items:baseline;gap:5px;min-width:0}
+.kc-l1 .kc-dom{margin-left:0;flex:none}
+.kc-l2{display:flex;gap:5px}
+.kc-l2 .pill{flex:none;font-size:var(--fs-sm);padding:0 8px 0 5px;line-height:1.55}
+.kc-l2 .pill svg{width:18px;height:11px}
+.kc-l2 .pill.call{padding:0 8px}
+/* Key Card (14 Dec): 40% wider; language in the header; Plonk It photos as sub-tabs in the Clues tab */
+.kc-l2{flex-wrap:wrap;align-items:center;row-gap:4px}
+.kc-h .kc-lg{position:static}
+.kc-l2 .kc-lg{display:flex} /* laid out like the two pills beside it, so all three sit on one line */
+.kc-l2 .kc-lg>summary.lg-b{display:inline-flex;width:auto;max-width:190px;gap:4px;padding:0 5px 0 8px;line-height:1.55;font-size:var(--fs-sm);border-radius:999px;background:var(--surface-2);list-style:none;cursor:pointer}
+.kc-l2 .kc-lg>summary::-webkit-details-marker{display:none}
+.kc-l2 .kc-lg .lg-n,.kc-l2 .kc-lgp .lg-n{font-size:var(--fs-sm);font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-l2 .kc-lg .lg-c{font-size:var(--fs-xs);font-weight:700;color:var(--muted)}
+.kc-l2 .kc-lg .rv{width:10px;height:10px}
+.kc-l2 .kc-lg .lg-st{font-size:var(--fs-sm);color:var(--s1)}
+.kc-h .kc-lg .dd-p{left:10px;right:10px;top:calc(100% - 2px);max-height:min(17rem,55vh)}
+.kc-l2 .kc-lgp{padding:0 8px}
+.kc-pk{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
+.pk-cs{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:6px;border-bottom:1px solid var(--line)} /* the sub-tabs: they wrap, so the card has one scroll only (up and down) */
+/* each sub-tab in the plate tile's look: a tinted tile with a bold, spaced, upper-case label in the accent blue */
+.pk-c{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);color:var(--s1);font:inherit;font-size:var(--fs-xs);font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.pk-c:hover{border-color:color-mix(in srgb,var(--s1) 55%,var(--line))}
+.pk-c[aria-selected="true"]{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 18%,var(--surface-2));color:var(--s1)}
+.pk-c:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pk-n{font-size:var(--fs-xs);font-weight:700;letter-spacing:0;color:var(--muted)}
+.pk-c[aria-selected="true"] .pk-n{color:var(--s1)}
+.pk-col{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pk-hd{display:flex;align-items:baseline;gap:8px}
+.pk-hd b{font-size:var(--fs-md);color:var(--text)}
+.pk-hd a{margin-left:auto;font-size:var(--fs-sm);color:var(--s1);text-decoration:none}
+.pk-hd a:hover{text-decoration:underline}
+.pk-sum{margin:0;font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)}
+.pk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} /* no scroll of its own: the card scrolls as one */
+.pk-st{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--s1) 45%,var(--line));border-radius:var(--r-md);background:color-mix(in srgb,var(--s1) 10%,var(--surface-2));font-size:var(--fs-sm);line-height:1.35;color:var(--text-2)}
+.pk-st b{color:var(--text)}
+.pk-all{margin-left:auto;flex:none;height:26px;padding:0 9px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-sm);cursor:pointer;white-space:nowrap}
+.pk-all:hover{border-color:var(--s1)}
+.pk-all:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pk-ph.here .pk-im{box-shadow:0 0 0 2px var(--s1)}
+.pk-in{display:inline-block;margin-right:4px;padding:0 5px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--s1) 18%,transparent);color:var(--s1);font-style:normal;font-weight:700;font-size:var(--fs-xs)}
+.pk-ph{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text-2);min-width:0;border-radius:var(--r-md)}
+.pk-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pk-im{display:block;aspect-ratio:4/3;border-radius:var(--r-md);overflow:hidden;background:var(--surface-3)}
+.pk-im img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .15s ease,transform .2s ease}
+.pk-im img.ld{opacity:1} /* app.js marks a photo loaded (or failed); until then its slot keeps its size and pulses */
+.pk-im:has(img:not(.ld)){animation:twpulse 1.2s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){.pk-im img{transition:none}.pk-im:has(img:not(.ld)){animation:none}}
+.pk-ph:hover .pk-im img{transform:scale(1.05)}
+.pk-ph:hover .pk-im,.pk-ph:focus-visible .pk-im{box-shadow:0 0 0 2px var(--s1)}
+.pk-cap{font-size:var(--fs-sm);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-ph.bad .pk-im{display:grid;place-items:center}
+.pk-ph.bad .pk-im img{display:none}
+.pk-ph.bad .pk-im::after{content:"Photo unavailable";font-size:var(--fs-sm);color:var(--muted)}
+.pk-load{margin:0;padding:10px 12px;border-radius:var(--r-md);background:var(--surface-2);font-size:var(--fs-sm);color:var(--text-2)}
+.pk-cr{font-size:var(--fs-sm);line-height:1.4;color:var(--muted)}
+.pk-cr a{color:inherit}
+@media (prefers-reduced-motion: reduce){.pk-im img{transition:none}.pk-ph:hover .pk-im img{transform:none}}
+:where(html[data-ui="mobile"]) .pk-g{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
