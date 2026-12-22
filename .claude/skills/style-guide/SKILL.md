@@ -65,9 +65,10 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 - Animate `transform` and `opacity`, not layout sizes, where possible.
 - Every animation and transition has a `@media (prefers-reduced-motion: reduce)` rule that turns it off.
 
-- One exception, the opening screen (`site/shared/opening/`, 23 Dec): a wait of at least 2.5 s (0.5 s on a reload), then a single authored sequence of 1.9 s (1.3 s on a reload,
-  0.9 s when hurried) that ends as the real globe. Its night colours (`#04070f` sky, `#f4f1ea` name, `#cfd6e4` line) and its big
-  serif name are used there only. It is skipped with Reduce motion.
+- One exception, the opening screen (`site/shared/opening/`, 23 Dec): a Blender film of four travellers (2.4 s, repeating while the
+  site loads, then 1.6 s of finding the place) and a map that curls into the real globe (2 s; 1.1 s when hurried by a click or key).
+  A reload in the same visit skips the first part. Used there only: teal night `#0d373b` to `#1a5f61`, "Geodd" `#ffc53d`, "Odd" and the pen
+  stroke `#ff8068`, "Adventure" `#a5c9c6`, text `#fff3dc` and `#e6efe9`, and the big serif sizes. It is skipped with Reduce motion.
 - The map camera moves only through `glide()` / `goTo()` in `map.js` (a spring with no overshoot); never call `easeTo` for a new control.
 
 ## Contrast and text

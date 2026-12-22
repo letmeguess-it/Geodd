@@ -13,18 +13,22 @@ const ok = (c, t) => { if (!c) errors.push(t); };
   const over = (g) => g.waitForFunction(() => window.__opening && __opening.over && !document.querySelector('#opening'), null, { timeout: 25000 });
   if (mode === 'first' || mode === 'phone') {
     const g = await open(mode === 'phone' ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : {});
-    await g.waitForSelector('#opening.on', { timeout: 15000 }).catch(() => errors.push('the opening never showed its first frame'));
+    await g.waitForFunction(() => { const v = document.querySelector('#opening video'); return v && v.currentTime > 0.1; }, null, { timeout: 15000 }).catch(() => errors.push('the film never played'));
+    const words = await g.evaluate(() => { const o = document.querySelector('#opening'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
+    for (const t of ['Geodd', 'Adventure', 'Oddventure', "Let's learn the countries based on their meta, shall we?"]) ok(words.includes(t), 'the opening does not say "' + t + '": ' + words);
+    await g.waitForSelector('#opening.act', { timeout: 20000 }).catch(() => errors.push('they never found the place'));
+    await g.waitForSelector('#opening.go', { timeout: 20000 }).catch(() => errors.push('the map never took off'));
     await over(g);
     const s = await g.evaluate(() => { const c = __map.getCenter(); return { inert: document.querySelector('.app').inert, attr: document.documentElement.hasAttribute('data-opening'), lng: c.lng, lat: c.lat, r: 512 * 2 ** __map.getZoom() / (2 * Math.PI * Math.cos(c.lat * Math.PI / 180)), side: Math.min(__map.getCanvas().clientWidth, __map.getCanvas().clientHeight) }; });
     ok(!s.inert && !s.attr, 'the page is still locked after the opening');
     ok(Math.abs(s.lng - 68) < 0.1 && Math.abs(s.lat - 38) < 0.1, 'the globe does not start at the home view: ' + s.lng + ', ' + s.lat);
     ok(Math.abs(s.r - (s.side / 2 - 8)) < 3, 'the globe does not start at its home size: radius ' + s.r + ' in ' + s.side);
     ok(g.size > 1000 && g.size < 1e6, 'the opening is not under 1 MB: ' + g.size);
-    if (mode === 'phone') { await g.reload(); await g.waitForSelector('#opening.on', { timeout: 15000 }); await g.keyboard.press('Space'); await over(g); }
+    if (mode === 'phone') { await g.reload(); await g.waitForSelector('#opening.again', { timeout: 15000 }); await g.keyboard.press('Space'); await over(g); }
   } else if (mode === 'skip') {
     for (const [o, h, t] of [[{}, '#globe/jp', 'a link to a country'], [{}, '#study', 'a link to Study'], [{ reducedMotion: 'reduce' }, '', 'Reduce motion']]) {
       const g = await open(o, h); await g.waitForFunction(() => window.__app, null, { timeout: 20000 });
-      ok(!(await g.$('#opening')) && g.size < 30000, 'the opening shows for ' + t); await g.context().close();
+      ok(!(await g.$('#opening')) && g.size < 40000, 'the opening shows for ' + t); await g.context().close();
     }
   } else {
     const g = await open({}); await over(g);

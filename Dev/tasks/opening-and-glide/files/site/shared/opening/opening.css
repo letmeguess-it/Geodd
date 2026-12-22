@@ -1,15 +1,45 @@
-/* the opening screen (opening.js, draw.js): night to day over the Earth while the globe gets ready */
+/* the opening screen (opening.js, draw.js): four travellers puzzle over a map, find the place, and the map becomes the globe */
 #opening{display:none}
-html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-index:200;overflow:hidden;background:#04070f;cursor:pointer;touch-action:none}
+html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-index:200;overflow:hidden;background:#0f4247;cursor:pointer;touch-action:none}
 #opening.go,#opening.out{background:none}
-#opening canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s ease}
-#opening.on canvas{opacity:1}
-.op-w{position:absolute;left:clamp(24px,6vw,104px);top:clamp(72px,15vh,168px);color:#f4f1ea}
-.op-t{margin:0;width:max-content;font-family:var(--serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(4.6rem,11.5vw,12rem);line-height:1;transform-origin:0 0;will-change:transform}
-.op-l{margin:.7em 0 0;font-family:var(--serif);font-size:clamp(1.15rem,1.9vw,1.9rem);line-height:1.3;color:#cfd6e4}
-#opening.go .op-t{color:var(--text);transition:transform var(--op-ms) cubic-bezier(.65,0,.2,1),color calc(var(--op-ms)*.18) linear calc(var(--op-ms)*.38),opacity .4s ease}
-#opening.go .op-t.gone,#opening.go .op-l{opacity:0}
-#opening.go .op-l{transition:opacity .35s ease}
+.op-s{position:absolute;inset:0;background:linear-gradient(#0d373b,#0d373b 30%,#1a5f61);transform-origin:62% 48%;transition:transform 1.5s cubic-bezier(.45,0,.3,1)}
+#opening.act .op-s{transform:scale(1.03)}
+.op-s video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 35%}
+#opening.fit .op-s video{object-fit:contain;object-position:100% 100%;-webkit-mask-image:linear-gradient(#0000 calc(100% - 56.25vw),#000 calc(100% - 48vw));mask-image:linear-gradient(#0000 calc(100% - 56.25vw),#000 calc(100% - 48vw))} /* a squarer window: the whole picture at the bottom, melting into the sky above */
+#opening.tall .op-s{transform-origin:50% 60%}
+#opening.tall .op-s video{object-position:50% 74%}
+.op-s video+video{visibility:hidden}
+#opening.act .op-s video+video{visibility:visible}
+.op-p{position:absolute;inset:0;background:var(--surface);opacity:0}
+#opening.go .op-p{opacity:1;transition:opacity calc(var(--op-ms)*.5) ease-in-out calc(var(--op-ms)*.16)}
+#opening.go .op-s{visibility:hidden;transition:visibility 0s linear calc(var(--op-ms)*.75)}
+#opening canvas{position:absolute;inset:0;width:100%;height:100%}
+.op-w{position:absolute;left:clamp(24px,6vw,104px);top:clamp(28px,13vh,150px);width:34vw}
+.op-w p{margin:0}
+.op-w .op-t{width:max-content;font:700 clamp(3.4rem,min(9.4vw,19vh),10.5rem)/1 var(--serif);letter-spacing:-.015em;color:#ffc53d;transform-origin:0 0;will-change:transform}
+.op-n{font:700 clamp(1.45rem,min(2.9vw,7vh),3.4rem)/1.2 var(--serif);margin-top:.5em!important;white-space:nowrap;color:#fff3dc}
+.op-n del,.op-n ins{display:inline-block;position:relative;text-decoration:none}
+.op-n del{color:#a5c9c6;margin-right:.18em}
+.op-n del::after{content:"";position:absolute;left:-.1em;right:-.1em;top:56%;height:.085em;border-radius:1em;background:#ff8068;transform:rotate(-3deg) scaleX(0);transform-origin:0 50%}
+.op-n b{color:#ff8068;font-weight:inherit}
+.op-l{font:400 clamp(1.05rem,min(1.55vw,4vh),1.7rem)/1.4 var(--serif);max-width:21em;margin-top:.75em!important;color:#e6efe9;text-wrap:balance}
+/* the words arrive once: the name, "Adventure", the pen stroke through it, "Oddventure", the line below */
+#opening:not(.again) .op-t{animation:op-in .6s ease both}
+#opening:not(.again) .op-n del{animation:op-in .5s ease .3s both}
+.op-n del::after{animation:op-pen .32s cubic-bezier(.6,0,.3,1) .95s both}
+#opening:not(.again) .op-n ins{animation:op-odd .5s cubic-bezier(.2,.8,.3,1) 1.25s both}
+#opening:not(.again) .op-l{animation:op-in .6s ease 1.6s both}
+#opening.again .op-n del::after{animation-duration:.01s;animation-delay:0s}
+@keyframes op-in{from{opacity:0}}
+@keyframes op-pen{to{transform:rotate(-3deg) scaleX(1)}}
+@keyframes op-odd{from{opacity:0;transform:translateX(-.5em)}}
+#opening.go .op-t{color:var(--text);transition:transform var(--op-ms) cubic-bezier(.65,0,.2,1),color calc(var(--op-ms)*.2) linear calc(var(--op-ms)*.26),opacity .3s ease}
+#opening.go .op-t.gone,#opening.go .op-n,#opening.go .op-l{opacity:0;animation:none}
+#opening.go .op-t{animation:none}
+#opening.go .op-n,#opening.go .op-l{transition:opacity .3s ease}
 #opening.out{opacity:0;transition:opacity .42s ease;pointer-events:none}
-html[data-ui="mobile"] .op-w{left:24px;top:14vh}
+#opening.tall .op-w{left:24px;right:24px;width:auto;top:min(5.4vh,64px)}
+#opening.tall .op-t{font-size:min(19vw,10vh,7.5rem)}
+#opening.tall .op-n{font-size:min(7.3vw,4.2vh,3rem);margin-top:.35em!important}
+#opening.tall .op-l{font-size:min(4.4vw,2.35vh,1.5rem);margin-top:.5em!important}
 @media (prefers-reduced-motion:reduce){#opening{display:none!important}}

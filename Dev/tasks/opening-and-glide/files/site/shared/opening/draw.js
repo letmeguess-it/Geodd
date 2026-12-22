@@ -1,75 +1,55 @@
-/* Geodd: draws the opening screen's Earth. Runs in a worker of its own (opening.js starts it), so the picture keeps moving
-   while the page's main thread is busy starting the map.
-   The scene: night over the Earth, seen from low orbit. The sun comes up over the edge as the site loads. When the map is
-   ready the camera pulls back, daylight floods the globe, and the last frame is the map's own opening view, pixel for pixel:
-   the camera here is the same perspective camera MapLibre uses (focal length D px, sphere radius R px, centre cx, cy).
-   The words are "street" as street signs write it, each at a place where it is on the signs; daylight lights them up.
-   In:  {t:'init', canvas, W, H, dpr, end, night, wait, words, wordPx, font} {t:'day', buf} {t:'night', buf} {t:'progress', p} {t:'go', end, ms}
-   Out: 'first' (a frame is on screen), 'landed' (the map's view is reached), 'fail' (no WebGL2, or a picture is broken) */
+/* Geodd: the opening screen's last act. Takes the paper map out of the travellers' hands (the film leaves it out from there on),
+   curls it into a ball and lands it as the map's own first view. Runs in a worker of its own (opening.js starts it), so it keeps
+   moving while the page is busy starting the map.
+   One sheet of points does it all: with curvature k a place (lon, lat) sits at (cos(lat k) sin(lon k), sin(lat k), cos(lat k) cos(lon k) - 1) / k,
+   which is the flat map for k = 0 and the globe for k = 1. The first camera is Blender's (pose.json, through opening.js), the last
+   is MapLibre's (focal length D px, sphere radius R px, centre cx, cy), and both are met exactly. The satellite picture spreads from the pin.
+   In:  {t:'init', canvas, W, H, dpr, map, pin} {t:'day', buf} {t:'go', from, end, ms}
+   Out: 'ready' (the paper map can be shown), 'up' (it is on screen), 'landed', 'fail' (no WebGL2, or a picture is broken) */
 'use strict';
+const NX = 160, NY = 80, RAD = Math.PI / 180;
 const VS = `#version 300 es
-in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
-const FS = `#version 300 es
-precision highp float;
-uniform vec2 res; uniform float px, D, R, lon0, lat0, flatLight, sky, dayIn, lod; uniform vec2 c; uniform vec3 sun, page;
-uniform sampler2D dayT, nightT; out vec4 o;
-const float PI = 3.14159265;
-float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+in vec2 a; uniform float k, pivot, depth, F, wave, time; uniform vec2 mid, off, view; uniform mat3 rot;
+out vec2 uv; out vec3 N, P;
+vec3 at(vec2 q){ // q: lon, lat in radians
+  float j = max(k, 1e-4); vec3 p = vec3(cos(q.y * j) * sin(q.x * j), sin(q.y * j), cos(q.y * j) * cos(q.x * j) - 1.) / j;
+  p.z += wave * (sin(q.x * 1.7 - time * 9.) * .14 + sin(q.x * .9 + q.y * 1.6 - time * 7.) * .1) * abs(q.x) / 3.14; return p; }
 void main(){
-  vec2 s = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / px, p = vec2(s.x - c.x, c.y - s.y);   // CSS px from the globe's centre
-  float r = length(p), limb = D * R / sqrt((R + D) * (R + D) - R * R);
-  // the sky: night, a little light round the sun, then the page's own colour
-  vec3 night = mix(vec3(.012, .02, .05), vec3(.03, .055, .12), clamp(1. - s.y / (res.y / px), 0., 1.) * .35 + .2);
-  vec2 cell = floor(s / 3.); float st = h2(cell);
-  float star = st > .9965 ? smoothstep(1.3, .2, length(s - (cell + .5) * 3.)) * (.25 + .75 * fract(st * 7919.)) : 0.;
-  vec3 col = night + star * vec3(.8, .87, 1.) * .75;
-  vec2 dir = p / max(r, 1.);
-  float edge = dot(vec3(dir * sqrt(1. - pow(R / (R + D), 2.)), R / (R + D)), sun);               // is the sun up at this point of the edge?
-  float up = smoothstep(-.34, .12, edge), alt = max(r - limb, 0.) / limb;
-  vec3 air = mix(vec3(1., .42, .16), vec3(.36, .62, 1.), smoothstep(-.12, .2, edge));
-  col += air * up * (exp(-alt * 60.) * .85 + exp(-alt * 13.) * .28);
-  if (sun.z < -.05) {                                                                             // the sun itself, once it clears the edge
-    vec2 q = sun.xy / -sun.z * D; float ds = length(p - q);
-    float seen = smoothstep(limb - 14., limb + 26., length(q));
-    col += vec3(1., .78, .52) * exp(-ds / 120.) * .55 * (.25 + .75 * seen) + vec3(1., .93, .8) * (smoothstep(17., 9., ds) + exp(-ds / 26.) * .8) * seen;
+  vec2 q = a; vec3 p = at(q), n = normalize(cross(at(q + vec2(.01, 0.)) - p, at(q + vec2(0., .01)) - p));
+  uv = vec2(q.x / 6.2831853 + .5, .5 - q.y / 3.14159265);
+  vec3 v = rot * (p + vec3(0., 0., pivot)) + vec3(off, -depth); N = rot * n; P = v;
+  vec2 s = mid + vec2(v.x, -v.y) * F / -v.z;                                     // CSS px on the page
+  float z = -v.z, near = depth * .4, far = depth * 1.8;
+  gl_Position = vec4((s.x / view.x * 2. - 1.) * z, (1. - s.y / view.y * 2.) * z, (far + near) / (far - near) * z - 2. * far * near / (far - near), z); }`;
+const FS = `#version 300 es
+precision highp float; in vec2 uv; in vec3 N, P; uniform sampler2D mapT, dayT; uniform vec3 gain; uniform vec2 pinLL; uniform float shade, front, calm; out vec4 o;
+void main(){
+  vec3 n = normalize(N) * (gl_FrontFacing ? 1. : -1.), paper = gl_FrontFacing ? texture(mapT, uv).rgb : vec3(.94, .88, .75);
+  float l = .5 + .62 * max(dot(n, normalize(vec3(-.45, .55, .7))), 0.);
+  vec3 c = paper * mix(gain, vec3(l), shade);
+  if (gl_FrontFacing && front > 0.) {
+    vec2 q = vec2((uv.x - .5) * 6.2831853, (.5 - uv.y) * 3.14159265);
+    float d = acos(clamp(sin(q.y) * sin(pinLL.y) + cos(q.y) * cos(pinLL.y) * cos(q.x - pinLL.x), -1., 1.)), w = smoothstep(front, front - .34, d), rim = smoothstep(.34, 0., abs(d - front + .17)) * calm;
+    vec3 day = texture(dayT, uv).rgb;
+    c = mix(c, day * mix(1., l, calm * .7), w) + vec3(1., .74, .36) * rim * .5;  // a warm edge where the paper turns into the real world
   }
-  col = mix(mix(col, mix(vec3(.16, .3, .46), vec3(.6, .78, .93), page.r), smoothstep(0., .55, sky)), page, smoothstep(.4, 1., sky)); // night, morning blue (a deep one in dark mode, so the name stays readable), the page
-  // the Earth
-  vec3 rd = normalize(vec3(p, -D)), ro = vec3(0., 0., R + D);
-  float b = dot(ro, rd), disc = b * b - (dot(ro, ro) - R * R);
-  float cover = smoothstep(limb + .5 / px, limb - .5 / px, r);
-  if (cover > 0.) {
-    vec3 n = normalize(ro + rd * (-b - sqrt(max(disc, 0.))));
-    float sl = sin(lat0), cl = cos(lat0), z = n.z * cl - n.y * sl;
-    float lat = asin(clamp(n.y * cl + n.z * sl, -1., 1.)), lon = atan(n.x, z) + lon0;
-    vec2 uv = vec2(lon / (2. * PI) + .5, .5 - lat / PI);
-    float nv = clamp(dot(n, -rd), 0., 1.), l = lod + .5 * log2(1. / max(nv, .08));
-    vec3 dc = textureLod(dayT, uv, l).rgb * dayIn, nc = textureLod(nightT, uv, l).rgb;
-    float nl = dot(n, sun), lit = smoothstep(-.07, .3, nl);
-    float sea = smoothstep(.02, .12, dc.b - dc.r) * dayIn;
-    vec3 low = mix(vec3(1.25, .62, .34), vec3(1.12), smoothstep(-.02, .3, nl));
-    vec3 e = dc * low * lit * (1. + .25 * lit);
-    float lum = dot(nc, vec3(.4, .4, .2));                                                          // land by moonlight: a quiet slate; the cities in lamp colour
-    e += (lum * vec3(.24, .34, .52) + vec3(1.1, .78, .42) * 1.15 * pow(smoothstep(.2, 1., max(nc.r, nc.g)), 1.3)) * (1. - smoothstep(-.16, .06, nl));
-    e += vec3(1., .74, .46) * pow(clamp(dot(reflect(-sun, n), -rd), 0., 1.), 38.) * sea * lit * .55;   // sunlight on the sea
-    e += air * pow(1. - nv, 3.2) * smoothstep(-.3, .25, nl) * .75;                                    // the air at the edge
-    e = mix(e, dc, flatLight);
-    col = mix(col, e, cover);
-  }
-  o = vec4(col + (h2(gl_FragCoord.xy * .731) - .5) / 255., 1.);
-}`;
-const WVS = `#version 300 es
-in vec2 a; uniform vec2 view; uniform vec4 box, src; out vec2 t;
-void main(){ vec2 k = a * .5 + .5, s = box.xy + k * box.zw; t = src.xy + k * src.zw; gl_Position = vec4(s.x / view.x * 2. - 1., 1. - s.y / view.y * 2., 0., 1.); }`;
-const WFS = `#version 300 es
-precision mediump float; in vec2 t; uniform sampler2D w; uniform float al; out vec4 o; void main(){ o = texture(w, t) * al; }`;
+  o = vec4(c, 1.); }`;
+const PVS = `#version 300 es
+uniform vec4 at; uniform vec2 view; void main(){ gl_Position = vec4(at.x / view.x * 2. - 1., 1. - at.y / view.y * 2., -1., 1.); gl_PointSize = at.z; }`;
+const PFS = `#version 300 es
+precision highp float; uniform vec4 at; out vec4 o; void main(){ vec2 p = gl_PointCoord * 2. - 1.; float r = length(p), a = smoothstep(1., 1. - 3. / at.z, r) * at.w; float l = .62 + .5 * max(0., dot(vec3(p.x, -p.y, sqrt(max(0., 1. - r * r))), normalize(vec3(-.45, .55, .7)))); o = vec4(vec3(.85, .2, .12) * l, 1.) * a; }`;
 
-const RAD = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, lmix = (a, b, k) => Math.exp(mix(Math.log(a), Math.log(b), k));
 const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const inOut = (k) => k * k * k * (k * (6 * k - 15) + 10); // starts and stops with no speed and no jerk
-let gl, cv, O, U = {}, WU = {}, prog, wprog, tex = {}, atlas = null, places = [], raf = 0, stopped = false;
-let t0 = 0, last = 0, p = 0, pTo = 0, dayAt = 0, go = null, first = true, big = false, scale = 1, slow = 0, frames = 0;
+// rotations as quaternions [x, y, z, w]
+const axis = (x, y, z, a) => { const s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; };
+const times = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const slerp = (a, b, t) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map((x) => -x); d = -d; } const o = Math.acos(Math.min(1, d)); if (o < 1e-4) return b; const s = Math.sin(o), p = Math.sin((1 - t) * o) / s, q = Math.sin(t * o) / s; return a.map((x, i) => x * p + b[i] * q); };
+const matrix = ([x, y, z, w]) => [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]];
+const quat = (m) => { const w = Math.sqrt(Math.max(0, 1 + m[0][0] + m[1][1] + m[2][2])) / 2; return [(m[2][1] - m[1][2]) / (4 * w), (m[0][2] - m[2][0]) / (4 * w), (m[1][0] - m[0][1]) / (4 * w), w]; }; // enough for turns under half a circle
 
+let gl, cv, O, U = {}, PU = {}, prog, pprog, day = null, go = null, stopped = false, count = 0, sheet, slow = 0, last = 0, scale = 1, frames = 0;
 function program(vs, fs, names, into) {
   const g = gl.createProgram();
   for (const [k, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(g, s); }
@@ -78,92 +58,59 @@ function program(vs, fs, names, into) {
   names.split(' ').forEach((n) => { into[n] = gl.getUniformLocation(g, n); });
   return g;
 }
-function texture(img, wrap) {
-  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  return t;
+async function texture(unit, buf) {
+  const im = await createImageBitmap(new Blob([buf], {type: 'image/webp'})), t = gl.createTexture(), x = gl.getExtension('EXT_texture_filter_anisotropic');
+  gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  im.close(); return t;
 }
-const picture = (buf) => createImageBitmap(new Blob([buf], {type: 'image/webp'}));
-
-function makeWords() { // every word drawn once into one picture, at the screen's own sharpness
-  const k = O.dpr, fs = O.wordPx, lh = Math.ceil(fs * 2.1), W = 1024, c = new OffscreenCanvas(W, 1024), g = c.getContext('2d');
-  g.font = `600 ${fs * k}px ${O.font}`; g.textBaseline = 'middle';
-  let x = 0, y = 0;
-  O.words.forEach(([t, lon, lat]) => {
-    const w = Math.ceil(g.measureText(t).width) + 20 * k; if (x + w > W) { x = 0; y += lh * k; }
-    g.shadowColor = 'rgba(4,8,20,.95)'; g.shadowBlur = 5 * k; g.fillStyle = '#fff'; g.fillText(t, x + 10 * k, y + lh * k / 2); g.fillText(t, x + 10 * k, y + lh * k / 2);
-    places.push({lon: lon * RAD, lat: lat * RAD, src: [x / W, y / 1024, w / W, lh * k / 1024], w: w / k, h: lh}); x += w;
-  });
-  atlas = texture(c, false);
-}
-
-// the view while waiting: the Earth's edge across the lower half of the screen
-function waitPose(sec) {
-  const D = O.end.D, limb = Math.max(O.W * O.wait.wide, O.H * 0.72), s = limb / Math.hypot(limb, D);
-  return {rise: 188 - Math.atan(limb / D) / RAD, R: D * s / (1 - s), cx: O.W * O.wait.x, cy: O.H * O.wait.top + limb, lon: O.wait.lon + 26 * (1 - Math.exp(-sec / 9)), lat: O.wait.lat};
+function size() { const w = Math.round(O.W * O.dpr * scale), h = Math.round(O.H * O.dpr * scale); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); }
+function plan() { // both cameras in the same words: a pivot on screen, its distance in map radians, a focal length
+  const f = go.from, e = go.end, u = f.map / (2 * Math.PI), v = f.view, z = -v[2][3] / u;
+  go.a = {q: quat(v), depth: z, A: f.F / z, mx: f.cx, my: f.cy, ox: v[0][3] / u, oy: v[1][3] / u};
+  const dz = (e.D + e.R) / e.R; go.b = {q: times(axis(1, 0, 0, e.lat * RAD), axis(0, 1, 0, -e.lon * RAD)), depth: dz, A: e.D / dz, mx: e.cx, my: e.cy, ox: 0, oy: 0};
 }
 function frame(now) {
   if (stopped) return;
-  raf = self.requestAnimationFrame ? requestAnimationFrame(frame) : setTimeout(() => frame(performance.now()), 16);
-  const dt = Math.min(0.3, (now - last) / 1000); last = now;
-  if (!first && ++frames > 4) { slow = slow * 0.85 + dt * 0.15; if (slow > 0.026 && scale > 0.5) { scale = Math.max(0.5, scale * 0.75); slow = 0; frames = 0; } } // a weak graphics chip: fewer pixels, same motion
-  const cw = Math.round(O.W * O.dpr * scale), ch = Math.round(O.H * O.dpr * scale); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  const sec = (now - t0) / 1000;
-  p += (pTo - p) * (1 - Math.exp(-dt * 1.1));
-  let q = waitPose(sec), k = 0; const rise = q.rise; // where the sun is just under the edge, on this shape of screen
-  if (go) {
-    if (!go.at) { go.at = now; go.p = p; }
-    k = clamp((now - go.at) / go.ms, 0, 1); const e = inOut(k), E = go.end;
-    q = {R: Math.exp(mix(Math.log(q.R), Math.log(E.R), e)), cx: mix(q.cx, E.cx, e), cy: mix(q.cy, E.cy, e), lon: mix(q.lon, E.lon, e), lat: mix(q.lat, E.lat, e)};
+  if (!go.at) { go.at = now; plan(); }
+  const dt = (now - last) / 1000; last = now;
+  if (++frames > 3) { slow = slow * 0.8 + Math.min(dt, 0.2) * 0.2; if (slow > 0.026 && scale > 0.5) { scale = Math.max(0.5, scale * 0.75); slow = 0; frames = 0; } } // a weak graphics chip: fewer pixels, same motion
+  size();
+  const t = clamp((now - go.at) / go.ms, 0, 1), e = inOut(t), a = go.a, b = go.b, k = smooth(0.1, 0.8, e), depth = lmix(a.depth, b.depth, e), lift = Math.sin(Math.PI * smooth(0, 1, t));
+  const A = lmix(a.A, b.A, e), F = A * depth, q = slerp(a.q, b.q, smooth(0, 1, e)), m = matrix(q), piv = smooth(0.05, 0.9, e), mx = mix(a.mx, b.mx, e), my = mix(a.my, b.my, e) - lift * O.H * 0.05, ox = mix(a.ox, b.ox, e), oy = mix(a.oy, b.oy, e), wave = Math.sin(Math.PI * smooth(0.02, 0.6, t)) * (1 - k);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(prog);
+  gl.uniform1f(U.k, k); gl.uniform1f(U.pivot, piv); gl.uniform1f(U.depth, depth); gl.uniform1f(U.F, F); gl.uniform1f(U.wave, wave); gl.uniform1f(U.time, t * go.ms / 1000);
+  gl.uniform2f(U.mid, mx, my); gl.uniform2f(U.off, ox, oy); gl.uniform2f(U.view, O.W, O.H); gl.uniformMatrix3fv(U.rot, false, [m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]]);
+  gl.uniform1i(U.mapT, 0); gl.uniform1i(U.dayT, 1); gl.uniform3f(U.gain, ...O.gain); gl.uniform2f(U.pinLL, O.pin[0], O.pin[1]); gl.uniform1f(U.shade, smooth(0, 0.35, t)); gl.uniform1f(U.calm, 1 - smooth(0.72, 0.97, t));
+  gl.uniform1f(U.front, day ? smooth(0.3, 0.86, t) * (Math.PI + 0.4) : 0);
+  gl.bindVertexArray(sheet); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+  const gone = 1 - smooth(0.22, 0.38, t); // the pin's head: it sinks into the place it marks, and the real world spreads from there
+  if (gone > 0) {
+    const [lo, la] = O.pin, j = Math.max(k, 1e-4), h = 0.085 / (go.from.map / (2 * Math.PI)) * gone, n = [Math.cos(la * j) * Math.sin(lo * j), Math.sin(la * j), Math.cos(la * j) * Math.cos(lo * j)], p = [n[0] / j + n[0] * h, n[1] / j + n[1] * h, (n[2] - 1) / j + n[2] * h + piv];
+    const x = m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2] + ox, y = m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2] + oy, z = depth - (m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2]);
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pprog); gl.uniform2f(PU.view, O.W, O.H);
+    gl.uniform4f(PU.at, mx + x * F / z, my - y * F / z, 2 * 0.034 / (go.from.map / (2 * Math.PI)) * F / z * O.dpr * scale * mix(0.4, 1, gone), Math.min(1, gone * 3)); gl.bindVertexArray(null); gl.drawArrays(gl.POINTS, 0, 1);
   }
-  const D = go ? mix(O.end.D, go.end.D, inOut(k)) : O.end.D;
-  // the sun: behind the Earth at first, over the edge as the site loads, round to face the globe at the end
-  const ang = mix(mix(rise, 106, go ? go.p : p), 8, inOut(clamp(k * 1.15, 0, 1))) * RAD, be = O.wait.sun * RAD;
-  const sun = [Math.sin(ang) * Math.sin(be), Math.sin(ang) * Math.cos(be), Math.cos(ang)];
-  const flat = smooth(0.5, 0.97, k), sky = smooth(0.32, 0.86, k), dayIn = dayAt ? clamp((now - dayAt) / 500, 0, 1) : 0;
-  gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.useProgram(prog);
-  gl.uniform2f(U.res, cw, ch); gl.uniform1f(U.px, O.dpr * scale); gl.uniform1f(U.D, D); gl.uniform1f(U.R, q.R); gl.uniform2f(U.c, q.cx, q.cy);
-  gl.uniform1f(U.lon0, q.lon * RAD); gl.uniform1f(U.lat0, q.lat * RAD); gl.uniform1f(U.flatLight, flat); gl.uniform1f(U.sky, sky); gl.uniform1f(U.dayIn, dayIn);
-  gl.uniform1f(U.lod, Math.max(0, Math.log2((big ? 4096 : 2048) / (2 * Math.PI) / (q.R * O.dpr * scale)))); gl.uniform3f(U.sun, ...sun); gl.uniform3f(U.page, ...O.page);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.day || tex.night); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.night);
-  gl.uniform1i(U.dayT, 0); gl.uniform1i(U.nightT, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  // the words, where the sun is up and the place is well inside the edge
-  const fade = 1 - smooth(0.4, 0.75, k);
-  if (atlas && fade > 0) {
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(wprog); gl.uniform2f(WU.view, O.W, O.H);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(WU.w, 0);
-    const rim = q.R / (q.R + D), taken = [];
-    for (const w of places) {
-      const dl = w.lon - q.lon * RAD, a = q.lat * RAD, x = Math.cos(w.lat) * Math.sin(dl), y = Math.sin(w.lat) * Math.cos(a) - Math.cos(w.lat) * Math.cos(dl) * Math.sin(a), z = Math.sin(w.lat) * Math.sin(a) + Math.cos(w.lat) * Math.cos(dl) * Math.cos(a);
-      const m = D * q.R / (D + q.R - q.R * z), sx = q.cx + m * x, sy = q.cy - m * y;
-      const want = smooth(rim + 0.015, rim + 0.08, z) * smooth(0.0, 0.13, x * sun[0] + y * sun[1] + z * sun[2]), bx = sx - w.w / 2, by = sy - w.h / 2;
-      const clash = want > 0 && taken.some((b) => Math.abs(b[0] - sx) < (b[2] + w.w) / 2 - 14 && Math.abs(b[1] - sy) < w.h * 0.8);
-      w.al = (w.al || 0) + ((clash ? 0 : want) - (w.al || 0)) * (1 - Math.exp(-dt * 7));
-      if (want > 0 && !clash) taken.push([sx, sy, w.w]);
-      if (w.al < 0.01) continue;
-      gl.uniform4f(WU.box, bx, by, w.w, w.h); gl.uniform4f(WU.src, ...w.src); gl.uniform1f(WU.al, w.al * fade); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-  }
-  if (first) { first = false; postMessage('first'); }
-  if (go && k >= 1) { stopped = true; postMessage('landed'); }
+  if (!go.up) { go.up = true; postMessage('up'); }
+  if (t >= 1) { stopped = true; postMessage('landed'); return; }
+  self.requestAnimationFrame ? requestAnimationFrame(frame) : setTimeout(() => frame(performance.now()), 16);
 }
 
 onmessage = async (ev) => {
   const m = ev.data;
   try {
     if (m.t === 'init') {
-      O = m; cv = m.canvas; gl = cv.getContext('webgl2', {alpha: false, antialias: false, powerPreference: 'high-performance'});
+      O = m; cv = m.canvas; gl = cv.getContext('webgl2', {alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance'});
       if (!gl) throw new Error('no WebGL2');
-      prog = program(VS, FS, 'res px D R lon0 lat0 flatLight sky dayIn lod c sun page dayT nightT', U); wprog = program(WVS, WFS, 'view box src w al', WU);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      const im = await picture(m.night); tex.night = texture(im, true); im.close();
-      makeWords(); t0 = last = performance.now(); frame(t0);
-    } else if (m.t === 'day') { const im = await picture(m.buf); while (!tex.night) await new Promise((f) => setTimeout(f, 10)); big = im.width > 2048; tex.day = texture(im, true); im.close(); dayAt = performance.now(); }
-    else if (m.t === 'night') { const im = await picture(m.buf), old = tex.night; tex.night = texture(im, true); gl.deleteTexture(old); im.close(); } // the sharper night takes over from the small one
-    else if (m.t === 'progress') pTo = Math.max(pTo, m.p);
-    else if (m.t === 'go') { if (!go) go = m; else go.ms = Math.min(go.ms, m.ms); }
+      prog = program(VS, FS, 'k pivot depth F wave time mid off view rot mapT dayT gain pinLL shade front calm', U); pprog = program(PVS, PFS, 'at view', PU);
+      const v = new Float32Array((NX + 1) * (NY + 1) * 2), f = new Uint16Array(NX * NY * 6); let i = 0;
+      for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { v[i++] = (x / NX - 0.5) * 2 * Math.PI; v[i++] = (0.5 - y / NY) * Math.PI; }
+      for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const p = y * (NX + 1) + x; f.set([p, p + NX + 1, p + 1, p + 1, p + NX + 1, p + NX + 2], count); count += 6; }
+      sheet = gl.createVertexArray(); gl.bindVertexArray(sheet); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, f, gl.STATIC_DRAW); gl.bindVertexArray(null);
+      await texture(0, m.map); size(); postMessage('ready');
+    } else if (m.t === 'day') { while (!sheet) await new Promise((f) => setTimeout(f, 10)); day = await texture(1, m.buf); }
+    else if (m.t === 'go') { if (!go) { go = m; last = performance.now(); frame(last); } else go.ms = Math.min(go.ms, m.ms); }
   } catch (e) { stopped = true; postMessage('fail'); }
 };

@@ -34,15 +34,23 @@
 <link rel="stylesheet" href="shared/opening/opening.css">
 </head>
 <body>
-<div id="opening"><!-- the opening screen: a sunrise over the globe while the map gets ready (shared/opening/) -->
+<div id="opening"><!-- the opening screen: four travellers, a map that turns into the globe, while the real one gets ready (shared/opening/) -->
+  <div class="op-s" aria-hidden="true"></div>
+  <div class="op-p"></div>
   <canvas id="opening-cv" aria-hidden="true"></canvas>
-  <div class="op-w"><p class="op-t" aria-hidden="true">Geodd</p><p class="op-l">Every street is a clue.</p></div>
+  <div class="op-w"><p class="op-t" aria-hidden="true">Geodd</p>
+    <p class="op-n"><del>Adventure</del> <ins><b>Odd</b>venture</ins></p>
+    <p class="op-l">Let's learn the countries based on their meta, shall we?</p></div>
   <span class="fsr" role="status">Loading the globe</span>
 </div>
 <template id="opening-files"><!-- fetched by opening.js; listed here so the publishing step stamps them -->
 <script src="shared/opening/draw.js" data-f="draw"></script>
-<img src="shared/opening/night.webp" data-f="night" alt=""><img src="shared/opening/day.webp" data-f="day" alt="">
-<img src="shared/opening/night-s.webp" data-f="night-s" alt=""><img src="shared/opening/day-s.webp" data-f="day-s" alt="">
+<img src="shared/opening/map.webp" data-f="map" alt=""><img src="shared/opening/day.webp" data-f="day" alt=""><img src="shared/opening/day-s.webp" data-f="day-s" alt="">
+<img src="shared/opening/wide.webp" data-f="wide" alt=""><img src="shared/opening/tall.webp" data-f="tall" alt="">
+<video src="shared/opening/wide-loop.webm" data-f="wide-loop.webm"></video><video src="shared/opening/wide-act.webm" data-f="wide-act.webm"></video>
+<video src="shared/opening/tall-loop.webm" data-f="tall-loop.webm"></video><video src="shared/opening/tall-act.webm" data-f="tall-act.webm"></video>
+<video src="shared/opening/wide-loop.mp4" data-f="wide-loop.mp4"></video><video src="shared/opening/wide-act.mp4" data-f="wide-act.mp4"></video>
+<video src="shared/opening/tall-loop.mp4" data-f="tall-loop.mp4"></video><video src="shared/opening/tall-act.mp4" data-f="tall-act.mp4"></video>
 </template>
 <script src="shared/opening/opening.js"></script><!-- plain, not deferred: decides before the first paint -->
 <div class="app">

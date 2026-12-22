@@ -1,0 +1,19 @@
+Test: sync_check
+Test file: Dev/devtool.py (sync-check)
+Task: opening-and-glide
+Time: 2026-12-22_21-58-14
+Result: FAILED
+
+Problems (12):
+- main and dev-test do not match 1:1, so no test was run. Fix: python3 -I Dev/devtool.py sync
+- different from main: site/desktop/app.js
+- different from main: site/desktop/compare.css
+- different from main: site/desktop/globe.css
+- different from main: site/desktop/keycard.css
+- different from main: site/desktop/lookalikes.css
+- different from main: site/desktop/practice.css
+- different from main: site/desktop/shared.css
+- different from main: site/desktop/start.css
+- different from main: site/desktop/study.css
+- different from main: site/desktop/topbar.css
+- different from main: site/mobile/mobile.css
