@@ -12,8 +12,8 @@ const CMP_ROWS = [
   {k: 'Bollards', pk: 'bollard', key: (c) => (catOf(LBY.boll, c) || {}).id, lab: (c) => (catOf(LBY.boll, c) || {}).label, txt: (c) => strip(c, c.bot || c.bos)},
   {k: 'Road lines', pk: 'road', key: (c) => (catOf(LBY.road, c) || {}).id, lab: (c) => (catOf(LBY.road, c) || {}).label, txt: (c) => [strip(c, c.ros), roadDesc(c)].filter(Boolean).join(' ')},
   {k: 'Warning signs', pk: 'sign', key: (c) => (catOf(LBY.warn, c) || {}).id, lab: (c) => (catOf(LBY.warn, c) || {}).label},
-  {k: 'Street words', lab: (c) => CLUES.forCountry(c.code).street.slice(0, 5).map((w) => w.k).join(', ')},
-  {k: 'Letters', lab: (c) => CLUES.forCountry(c.code).letters.slice(0, 10).join(' ')},
+  {k: 'Street words', words: true, lab: (c) => CLUES.forCountry(c.code).street.slice(0, 5).map((w) => w.k).join(', ')},
+  {k: 'Letters', words: true, lab: (c) => CLUES.forCountry(c.code).letters.slice(0, 10).join(' ')},
   {k: 'Domain · phone', lab: (c) => `${c.dom} · ${c.call}`},
   {k: 'Biomes', key: (c) => { const L = BIO.country(c.code); return L && L.length ? L[0].b : null; }, html: (c) => BIO.html(BIO.country(c.code)), lab: (c) => '', txt: (c) => ''}, // main biome decides Same / Differs
   {k: 'Guardrails', pk: 'rail'},
@@ -77,6 +77,7 @@ function cmpRows(a, b, links = true) { // the comparison's rows for two countrie
   return {html: rows, nDiff, nRows};
 }
 function renderCompare() {
+  if (S.view === 'look-alikes') { $('#cmp').hidden = true; $('#cmp').innerHTML = ''; $('#stage').classList.remove('comparing'); CMP_SHOWN = false; if (VIEW && VIEW.compare) VIEW.compare(); return; } // Look-alikes compares in its own side panel (lookalikes.js)
   const el = $('#cmp'), on = !!S.cmp;
   el.hidden = !on; $('#stage').classList.toggle('comparing', on);
   if (!on) { el.innerHTML = ''; CMP_SHOWN = false; return; }
@@ -92,7 +93,7 @@ function renderCompare() {
   el.innerHTML = `<div class="cmp-in${fresh ? ' cmp-enter' : ''}" role="dialog" aria-modal="false" aria-labelledby="cmp-h">
     <div class="cmp-top"><h2 id="cmp-h">Compare</h2>
       <button class="chip cmp-diff" aria-pressed="${CMP_DIFF}" title="Hide the rows where both countries are the same">Differences only</button>
-      <div class="cmp-seg" role="group" aria-label="Rows to show"><button type="button" data-d="1" aria-pressed="${CMP_DIFF}">Differs · ${nDiff}</button><button type="button" data-d="0" aria-pressed="${!CMP_DIFF}">All · ${nRows}</button></div>
+      <div class="cmp-seg" role="group" aria-label="Rows to show"><button type="button" data-rows="1" aria-pressed="${CMP_DIFF}">Differs · ${nDiff}</button><button type="button" data-rows="0" aria-pressed="${!CMP_DIFF}">All · ${nRows}</button></div>
       <span class="sp"></span><button class="ib" id="cmp-sw" aria-label="Swap the two countries" title="Swap">⇄</button><button class="ib" id="cmp-x" aria-label="Close the comparison" title="Close (Esc)">✕</button></div>
     ${pair ? `<div class="cmp-pair"><span class="kind">Look-alike · ${esc(KIND_LABEL[pair.k] || pair.k)}</span>${esc(pair.t)}</div>` : ''}
     <div class="cmp-grid${CMP_DIFF ? ' only-diff' : ''}"><div class="cmp-row cmp-hd"><div class="cmp-k cmp-sum">${nDiff} of ${nRows} rows differ</div>${head(a, 0)}${head(b, 1)}</div>${rows}</div>
@@ -104,7 +105,7 @@ function renderCompare() {
   $('#cmp-x', el).onclick = closeCompare;
   el.querySelectorAll('.cmp-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true})); // a photo that cannot load
   $('.cmp-diff', el).onclick = () => { CMP_DIFF = !CMP_DIFF; renderCompare(); $('.cmp-diff').focus(); };
-  el.querySelectorAll('.cmp-seg button').forEach((bt) => { bt.onclick = () => { CMP_DIFF = bt.dataset.d === '1'; renderCompare(); $(`.cmp-seg button[data-d="${bt.dataset.d}"]`).focus(); }; });
-  const fold = $('.cmp-fold', el); if (fold) fold.onclick = () => { CMP_DIFF = false; renderCompare(); $('.cmp-seg button[data-d="0"]').focus(); };
+  el.querySelectorAll('.cmp-seg button').forEach((bt) => { bt.onclick = () => { CMP_DIFF = bt.dataset.rows === '1'; renderCompare(); $(`.cmp-seg button[data-rows="${bt.dataset.rows}"]`).focus(); }; });
+  const fold = $('.cmp-fold', el); if (fold) fold.onclick = () => { CMP_DIFF = false; renderCompare(); $('.cmp-seg button[data-rows="0"]').focus(); };
   el.querySelectorAll('.cmp-cell p').forEach((p) => { p.onclick = () => p.classList.toggle('open'); }); // phones show three lines of each note: a tap shows the rest
 }
