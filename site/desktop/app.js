@@ -439,9 +439,10 @@ function readURL() {
   const raw = location.hash.slice(1), qi = raw.indexOf('?');
   const path = qi < 0 ? raw : raw.slice(0, qi), P = new URLSearchParams(qi < 0 ? '' : raw.slice(qi + 1));
   const [v, k] = path.split('/');
-  const vs = (P.get('vs') || '').split(',').map(byCode).filter(Boolean);
-  return {landing: !v || v === 'home', view: VIEWS.some((x) => x[0] === v) ? v : 'globe', sel: byCode(k), q: P.get('q') || '',
-    drive: {l: 'L', r: 'R'}[(P.get('side') || '').toLowerCase()] || null, cmp: vs.length === 2 && vs[0] !== vs[1] ? vs : null};
+  const vs = [...new Set((P.get('vs') || '').split(',').map(byCode).filter(Boolean))].slice(0, 4);
+  const twins = vs.length === 2 && v !== 'look-alikes' && TW.some((t) => vs.includes(t.a.n) && vs.includes(t.b.n)); // an older link to a look-alike pair opens it in Look-alikes
+  return {landing: !v || v === 'home', view: twins ? 'look-alikes' : VIEWS.some((x) => x[0] === v) ? v : 'globe', sel: twins ? null : byCode(k), q: P.get('q') || '',
+    drive: {l: 'L', r: 'R'}[(P.get('side') || '').toLowerCase()] || null, cmp: (v === 'look-alikes' && vs.length) || vs.length === 2 ? vs : null};
 }
 function applyURL() { // put the page in the state the address bar describes (first load, Back, Forward, a pasted link)
   const u = readURL();

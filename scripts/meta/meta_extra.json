@@ -629,6 +629,39 @@
    "Same language. Brazil: Mercosur plates, yellow centre lines, black sign backs, concrete ladder-slot poles. Portugal: EU plates with a blue strip, white centre lines, street names on blue-and-white azulejo tiles."
   ]
  ],
+ "groups": [
+  ["British and Irish", 0, {"Ireland": [0.13, 0], "United Kingdom": [0.47, 0], "Isle of Man": [0.84, 0], "Jersey": [0.3, 1], "Gibraltar": [0.7, 1]}],
+  ["Iberia and Brazil", 0, {"Andorra": [0.25, 0], "Spain": [0.75, 0], "Brazil": [0.25, 1], "Portugal": [0.75, 1], "Paraguay": [0.25, 2]}],
+  ["France and Low Countries", 0, {"Belgium": [0.25, 0], "France": [0.75, 0], "Netherlands": [0.25, 1], "Monaco": [0.75, 1]}],
+  ["Italy and Albania", 0, {"Italy": [0.25, 0], "San Marino": [0.75, 0], "Albania": [0.25, 1], "Kosovo": [0.75, 1]}],
+  ["Nordics", 1, {"Iceland": [0.13, 0], "Greenland": [0.38, 0], "Norway": [0.63, 0], "Åland Islands": [0.87, 0], "Faroe Islands": [0.13, 1], "Denmark": [0.38, 1], "Sweden": [0.63, 1], "Finland": [0.87, 1]}],
+  ["German-speaking", 1, {"Luxembourg": [0.18, 0], "Germany": [0.5, 0], "Switzerland": [0.82, 0], "Austria": [0.5, 1], "Liechtenstein": [0.82, 1]}],
+  ["Balkans", 1, {"Croatia": [0.18, 0], "Slovenia": [0.5, 0], "North Macedonia": [0.82, 0], "Bosnia and Herzegovina": [0.18, 1], "Serbia": [0.5, 1], "Montenegro": [0.82, 1]}],
+  ["Baltics", 2, {"Estonia": [0.18, 0], "Latvia": [0.5, 0], "Lithuania": [0.82, 0]}],
+  ["Central Europe", 2, {"Poland": [0.5, 0], "Czechia": [0.2, 1], "Slovakia": [0.8, 1]}],
+  ["Hungary and Romania", 2, {"Hungary": [0.28, 0], "Romania": [0.72, 0]}],
+  ["Cyrillic", 2, {"Kyrgyzstan": [0.82, 0], "Belarus": [0.18, 1], "Ukraine": [0.5, 1], "Kazakhstan": [0.82, 1], "Bulgaria": [0.18, 2], "Russia": [0.5, 2], "Mongolia": [0.82, 2]}],
+  ["Greek and Malta", 2, {"Greece": [0.18, 0], "Cyprus": [0.5, 0], "Malta": [0.82, 0]}],
+  ["South Asia", null, {"Pakistan": [0.18, 0], "India": [0.5, 0], "Bangladesh": [0.82, 0], "Sri Lanka": [0.18, 1], "Nepal": [0.5, 1], "Bhutan": [0.82, 1]}],
+  ["Mainland Southeast Asia", null, {"Laos": [0.13, 0], "Thailand": [0.38, 0], "Cambodia": [0.63, 0], "Vietnam": [0.87, 0]}],
+  ["Malaysia and neighbours", null, {"Indonesia": [0.18, 0], "Malaysia": [0.5, 0], "Singapore": [0.82, 0]}],
+  ["East Asia", null, {"Japan": [0.5, 0], "South Korea": [0.2, 1], "Taiwan": [0.8, 1]}],
+  ["Hong Kong and Macau", null, {"Hong Kong": [0.28, 0], "Macau": [0.72, 0]}],
+  ["Levant", null, {"Israel": [0.18, 0], "Jordan": [0.5, 0], "Lebanon": [0.82, 0]}],
+  ["Gulf", null, {"Oman": [0.18, 0], "United Arab Emirates": [0.5, 0], "Qatar": [0.82, 0]}],
+  ["Caucasus", null, {"Georgia": [0.28, 0], "Armenia": [0.72, 0]}],
+  ["Southern Africa", null, {"Botswana": [0.3, 0], "Namibia": [0.7, 0], "Eswatini": [0.18, 1], "South Africa": [0.5, 1], "Lesotho": [0.82, 1]}],
+  ["East Africa", null, {"Rwanda": [0.13, 0], "Uganda": [0.38, 0], "Kenya": [0.63, 0], "Tanzania": [0.87, 0]}],
+  ["Ghana and Nigeria", null, {"Ghana": [0.28, 0], "Nigeria": [0.72, 0]}],
+  ["Senegal and Mali", null, {"Senegal": [0.28, 0], "Mali": [0.72, 0]}],
+  ["North America", null, {"Canada": [0.25, 0], "Saint Pierre and Miquelon": [0.68, 0], "United States": [0.25, 1], "Mexico": [0.75, 1]}],
+  ["Guatemala and Caribbean", null, {"Guatemala": [0.14, 0], "Dominican Republic": [0.48, 0], "Puerto Rico": [0.85, 0]}],
+  ["Costa Rica and Panama", null, {"Costa Rica": [0.28, 0], "Panama": [0.72, 0]}],
+  ["Andes", null, {"Colombia": [0.13, 0], "Ecuador": [0.38, 0], "Peru": [0.63, 0], "Bolivia": [0.87, 0]}],
+  ["Southern Cone", null, {"Uruguay": [0.18, 0], "Argentina": [0.5, 0], "Chile": [0.82, 0]}],
+  ["Australia and New Zealand", null, {"New Zealand": [0.25, 0], "Australia": [0.75, 0], "Cocos (Keeling) Islands": [0.25, 1], "Christmas Island": [0.75, 1]}],
+  ["US Pacific", null, {"Northern Mariana Islands": [0.18, 0], "Guam": [0.45, 0], "American Samoa": [0.76, 0]}]
+ ],
  "snapshot": "2026-11-30",
- "_about": "Kept outside the sheet tables: per-country overrides (a sheet export drops a leading apostrophe), camera notes, look-alike pairs."
+ "_about": "Kept outside the sheet tables: per-country overrides (a sheet export drops a leading apostrophe), camera notes, look-alike pairs, and the hand-picked groups the pairs are drawn in (name, column on the Europe view, then each country with its place in the group: left to right 0-1, row)."
 }
