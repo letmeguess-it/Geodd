@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["CC"]={"build":"2026-12-13a","i":[6594,6595],"arcs":[["gmkHc`nDBSWKGm@Cr@Rb@JI","0444440"],["olkHu`nDZTNg@FcA@w@G?Ah@Eb@DXEVKJQKGL","0444444444440"]],"g":[{"type":"MultiPolygon","arcs":[[[6594]],[[6595]]],"properties":{"c":"Cocos (Keeling) Islands","r":332}}]};

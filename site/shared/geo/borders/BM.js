@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["BM"]={"build":"2026-12-13a","i":[2364,2365],"arcs":[["y}{Bo`rGy@_AXMD_@a@H_@WKWW@M]FM^TEYOSIYi@w@]l@Fh@LSXKPZAR_@RVP|@lA^x@v@l@\\APUHw@IFAe@DWKGKXHNB`@INE`@YK","044444444444442424444444434444444444440"],["g~{B_brGHSSAMNVD","04440"]],"g":[{"type":"MultiPolygon","arcs":[[[2364]],[[2365]]],"properties":{"c":"Bermuda","r":141}}]};

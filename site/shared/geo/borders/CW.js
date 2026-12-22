@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["CW"]={"build":"2026-12-13a","i":[7260],"arcs":[["wtwBaudFg@pAETHLVHZBTEZ[x@oAx@c@b@i@`@w@Lo@Fo@PMTCNMNc@`@qBZa@JUD]AsA@k@Fe@K]y@t@UXSb@Kj@KhBIl@g@nAo@l@kCdAORIjAGZYj@","044342444143434434444144424424424324440"]],"g":[{"type":"Polygon","arcs":[[7260]],"properties":{"c":"Curaçao","r":394}}]};

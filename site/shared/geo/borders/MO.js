@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["MO"]={"build":"2026-12-13a","i":[17325,17326],"arcs":[["ip}Hmi{FCPHBBT[TJZFGBd@N@FoAH[ASSIQJ","04444444344340"],["go}Hym{FQTATDZ\\d@BWOu@JKOS","044444440"]],"g":[{"type":"MultiPolygon","arcs":[[[17325]],[[17326]]],"properties":{"c":"Macau","r":1030}}]};

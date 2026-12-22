@@ -49,13 +49,15 @@ node step4_topo.mjs work/units.geojson ../../site/shared/geo/geo.js UNIT_TOPO u 
 node step4_topo.mjs work/world.geojson ../../site/shared/geo/world.js WORLD_TOPO w 2e5 1e-8
 BUILD=2026-11-24a python3 step5_write_site.py   # regions.js, places.js links, clues_world.js, build stamps, ?v= in index.html
 node make_geo_lite.cjs ../../site/shared/geo     # geo_lite.js (countries only, the file the globe starts from); run after step5 so it carries the stamp
+node split_countries.cjs ../../site/shared/geo   # borders/<CC>.js, towns/<CC>.js, places_lite.js: what the page fetches; run last, and after any change to geo.js or places.js
 python3 check_towns.py                # optional: regions named after a town must contain that town (flags need a human look)
 ```
 
 ### Build stamp
 Region numbers in `geo.js` (and town links in `places.js`) point into `regions.js`. Files from two different builds would put one country's regions on another, for example an old `geo.js` still in the browser cache with a new `regions.js` showing Gujarat inside Vietnam. To stop this:
 - `step5_write_site.py` writes one stamp into `geo.js`, `regions.js`, `places.js` and `clues_world.js`, and adds `?v=<stamp>` to the script tags in `index.html`. `make_geo_lite.cjs` copies the stamp from `geo.js` into `geo_lite.js`.
-- `app.js` loads `geo.js`, `regions.js` and `places.js` on demand (`GEO.loadFull`, `loadRegionNames`, `loadPlaces`) with the same `?v=`, and checks that every stamp matches.
+- `split_countries.cjs` copies that stamp into every per-country file. `geo.js` and `places.js` are the masters the scripts read; the page never fetches them.
+- The page loads `borders/<CC>.js`, `regions.js`, `places_lite.js` and `towns/<CC>.js` on demand (`GEO.load`, `loadRegionNames`, `loadPlaces`, `loadTowns`) with the same `?v=`, and checks that every stamp matches.
 - If the stamps differ, it fetches past the cache once. If they still differ, it leaves regions and towns off rather than showing wrong ones.
 - The region tooltip also refuses a region whose country is not the one under the pointer.
 

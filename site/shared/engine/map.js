@@ -2,7 +2,7 @@
    GeoGuessr result map), our countries, regions, searched places and selection drawn on top.
    - Zoomed out it is a clean globe; zoomed in it turns into a flat street map. Colours follow Google Maps (the map GeoGuessr shows), with
      NASA satellite imagery as the base (14 Dec: our own land colours are gone). Countries the search or the Right / Left filter leaves out are greyed.
-   - Our shapes come from the same topology as before (geo_lite.js / geo.js through GEO in app.js), turned into GeoJSON once
+   - Our shapes come from the same topology as before (geo_lite.js / borders/<CC>.js through GEO in globe-view.js), turned into GeoJSON once
      and cut at the date line.
    - If the map tiles cannot be reached (offline), the page still works: our own country shapes are drawn as land on a blue sea.
    - 3D view ("3D view" in the sidebar, off by default): the camera tilts as you zoom in (flat at globe zoom), the ground is raised from
@@ -374,13 +374,13 @@
 
   window.mountMapGlobe = function (host, X) {
     if (!window.maplibregl || !webgl()) return null;
-    const {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace} = X;
+    const {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, placesFor, isMobile, reduceMotion, clamp, immersive, freeSpace} = X;
     host.innerHTML = `<div class="globewrap" id="gwrap"><div class="gmap" id="gmap" role="application" aria-label="Map. Drag to move, scroll or pinch to zoom, click a country to open its Key Card. The search line above the map gives keyboard access."></div>
       <div class="gctl"><button class="ib" id="g-globe" aria-label="Back to the whole globe" title="The whole globe"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.6 7.4h14.8M2.6 12.6h14.8" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="g-out" aria-label="Zoom out" title="Zoom out">−</button><label class="gzs" title="Zoom: drag, or use the arrow keys"><input type="range" id="g-zs" min="0" max="100" step="0.1" value="0" aria-label="Zoom level, in percent"><output id="g-zp" for="g-zs">0%</output></label><button class="ib" id="g-in" aria-label="Zoom in" title="Zoom in">+</button><button class="ib" id="g-eu" aria-label="Back: undo the last step" title="Back (undo the last step)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="ib" id="g-lay" type="button" aria-expanded="false" aria-controls="g-lays" aria-label="Map layers: terrain, 3D, day and night, rivers, biomes" title="Map layers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 2.5 7 10 11l7.5-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m2.5 10.2 7.5 4 7.5-4M2.5 13.4l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><i class="lyr-dot" hidden></i></button><div class="lyrs" id="g-lays" role="group" aria-label="Map layers" hidden><b class="lyrs-h">Map layers</b><button class="ib lyr" id="g-ter" type="button" aria-pressed="true" aria-label="Terrain: shade the mountains" title="Terrain (mountain shading): on"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 7.5 7l3 4.6L13 8l5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.3 9 1.2.9 1.1-1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lyr-n">Terrain</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-3d" type="button" aria-pressed="false" aria-label="3D view: tilt the map as you zoom in, raise mountains and buildings" title="3D view: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.4 6.4v7.2L10 17.2l-6.4-3.6V6.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 6.4 10 10l6.4-3.6M10 10v7.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lyr-n">3D view</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-night" type="button" aria-pressed="false" aria-label="Day and night: the satellite view with the live day and night line and city lights" title="Day and night: off" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.6" cy="5.2" r=".9" fill="currentColor"/><circle cx="16" cy="8.4" r=".7" fill="currentColor"/></svg><span class="lyr-n">Day and night</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-riv" type="button" aria-pressed="false" aria-label="Rivers: the major rivers of the world, with their names" title="Rivers: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5c3 2.2-2.4 4.6.6 7.3 2.6 2.4 7.8.4 8.5 4.4.3 1.6-.6 2.6-1.4 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 3.2c-1.3 1.6-.2 3 1.6 3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="lyr-n">Rivers</span><span class="lyr-sw" aria-hidden="true"></span></button><button class="ib lyr" id="g-bio" type="button" aria-pressed="false" aria-label="Biomes: the world's biomes in colour (forest, savanna, desert, tundra and more)" title="Biomes: off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5V9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 10.4C6.4 10.6 4.2 8.4 4.3 4.6 8 4.4 10.2 6.6 10 10.4zM10 12.6c3.1.1 5.2-1.8 5.3-5.2-3.3-.1-5.3 1.9-5.3 5.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lyr-n">Biomes</span><span class="lyr-sw" aria-hidden="true"></span></button></div><details class="bio-leg" id="g-bioleg" hidden open><summary>Biomes</summary><ul></ul><p>RESOLVE Ecoregions 2017</p></details></div>
       <div class="gmsg hide" id="gmsg" role="status" aria-live="polite"></div></div>`;
     const wrap = $('#gwrap'), msgEl = $('#gmsg');
     const Z_TOP = 16; // the zoom at 100% on the zoom slider
-    let dead = false, msgT = 0, lastSel = null, hrg = null, intent = 0, fallback = false, tilesOK = false;
+    let dead = false, msgT = 0, lastSel = null, hrg = null, intent = 0, intentN = null, fallback = false, tilesOK = false;
     const msg = (t, ms = 5000) => { msgEl.textContent = t; msgEl.classList.remove('hide'); clearTimeout(msgT); msgT = setTimeout(() => msgEl.classList.add('hide'), ms); };
 
     /* ----- data: covered countries, the rest of the world, dots for small countries ----- */
@@ -488,7 +488,7 @@
       if (pin) { const q = pin.getLngLat(); return [q.lng, q.lat]; }
       const sp = selPinLL(); if (sp) return sp; // the pin on the open district, state or country
       const P = S.hp, RG = window.REGIONS, T = window.TOWNS, pts = [];
-      if (P && RG && T) { P.regions.forEach((id) => { const g = GEO.regionGeom(id); if (g) { const [[w, so], [e, n]] = d3.geoBounds(g); pts.push([w, so], [e, n]); } else pts.push([RG[id].x, RG[id].y]); }); P.towns.forEach((id) => pts.push([T.x[id], T.y[id]])); }
+      if (P && RG && (T || !P.towns.length)) { P.regions.forEach((id) => { const g = GEO.regionGeom(id); if (g) { const [[w, so], [e, n]] = d3.geoBounds(g); pts.push([w, so], [e, n]); } else pts.push([RG[id].x, RG[id].y]); }); P.towns.forEach((id) => { if (Number.isFinite(T.x[id])) pts.push([T.x[id], T.y[id]]); }); }
       if (pts.length) { let w = 999, e = -999, so = 90, n = -90; pts.forEach(([x, y]) => { w = Math.min(w, x); e = Math.max(e, x); so = Math.min(so, y); n = Math.max(n, y); }); return [(w + e) / 2, (so + n) / 2]; }
       const one = S.sel || (S.hl && S.hl.size === 1 ? [...S.hl][0] : null), d = one && (byN.get(one) || mkD.find((x) => x.n === one));
       if (d && d.fb && !MICRO[d.n]) { let [[w, so], [e, n]] = d.fb; if (e < w) e += 360; return [((w + e) / 2 + 540) % 360 - 180, (so + n) / 2]; }
@@ -670,9 +670,10 @@
     function buildPlaces() {
       plFor = S.hp; const R = window.REGIONS, T = window.TOWNS;
       plD = {regions: [], towns: []};
-      if (S.hp && R && T) {
+      if (S.hp && R && (T || !S.hp.towns.length)) {
         plD.regions = S.hp.regions.map((id) => { const r = R[id]; return {kind: 'region', id, name: r.n, code: r.c, ll: [r.x, r.y]}; });
         plD.towns = S.hp.towns.map((id) => ({kind: 'town', id, name: T.n[id], code: T.cc[T.c[id]], ll: [T.x[id], T.y[id]], pop: T.p[id]}));
+        const hp = S.hp, w = placesFor(hp); if (w) w.then(() => { if (!dead && plFor === hp) { plFor = undefined; paint(); } }); // outlines or town positions still on their way: drawn again with them
       }
       const feats = [], labs = [], named = new Set();
       plD.regions.forEach((d, i) => {
@@ -683,6 +684,7 @@
         if (!rc || rc[0] !== d.name) labs.push({type: 'Feature', properties: {name: d.name, kind: 'region', k: i}, geometry: {type: 'Point', coordinates: d.ll}}); named.add(d.name);
       });
       plD.towns.forEach((d, i) => {
+        if (!Number.isFinite(d.ll[0])) return;
         feats.push({type: 'Feature', properties: {kind: 'town', i, pop: d.pop}, geometry: {type: 'Point', coordinates: d.ll}});
         if (!named.has(d.name)) labs.push({type: 'Feature', properties: {name: d.name, kind: 'town', k: 1000 + i}, geometry: {type: 'Point', coordinates: d.ll}});
       });
@@ -774,11 +776,11 @@
 
     /* ----- the open country's region lines (once it is big enough on screen) and the hovered region ----- */
     let regFor = null, regOn = false;
-    const regionsWanted = () => { const d = byN.get(S.sel); return !!d && d.own && d.nreg > 1 && GEO.hasRegions() && d.rad * pxPerRad() > REGION_PX; };
+    const regionsWanted = () => { const d = byN.get(S.sel); return !!d && d.own && d.nreg > 1 && GEO.hasRegions(S.sel) && d.rad * pxPerRad() > REGION_PX; };
     function syncRegions() {
       if (!map.getSource('reg')) return;
       const want = regionsWanted();
-      if (want && regFor !== S.sel + (GEO.isLite() ? ':l' : ':f')) { regFor = S.sel + (GEO.isLite() ? ':l' : ':f'); map.getSource('reg').setData({type: 'Feature', properties: {}, geometry: arcLines(GEO.UT, GEO.innerOf(S.sel), GEO.UT.TOP)}); }
+      if (want && regFor !== S.sel) { regFor = S.sel; map.getSource('reg').setData({type: 'Feature', properties: {}, geometry: arcLines(GEO.UT, GEO.innerOf(S.sel), GEO.UT.TOP)}); }
       if (want !== regOn) { regOn = want; map.setLayoutProperty('o-reg', 'visibility', want ? 'visible' : 'none'); if (!want) setRegion(null); }
     }
     function setRegion(q) {
@@ -856,12 +858,12 @@
       if (moving && e.originalEvent.buttons) return;
       const h = hitAt(e.point), cv = map.getCanvas();
       cv.style.cursor = h && h.k !== 'base' ? 'pointer' : '';
-      if (!h || (h.k !== 'mk' && h.k !== 'set')) { clearTimeout(intent); intent = 0; }
+      if (!h || (h.k !== 'mk' && h.k !== 'set')) { clearTimeout(intent); intentN = null; }
       if (!h) { setHover(null); setRegion(null); setDistrictHover(null); hideTip(); return; }
       if (h.k === 'dist') { setHover(null); setRegion(null); setDistrictHover(h.d); showTip(tipDistrict(h.d), e.originalEvent); return; }
       setDistrictHover(null);
       if (h.k === 'mk' || h.k === 'set') {
-        if (!intent) intent = setTimeout(openCountryData, 500); // resting on a country: fetch its region data now
+        if (intentN !== h.d.c.n) { const n = intentN = h.d.c.n; clearTimeout(intent); intent = setTimeout(() => openCountryData(n), 200); } // resting on a country: fetch its region data now
         setHover(h.d.c.n);
         const q = h.k === 'set' ? regionUnder([e.lngLat.lng, e.lngLat.lat], h.d) : null; setRegion(q);
         showTip(tipOf(h.d.c, q), e.originalEvent);
@@ -890,14 +892,14 @@
     function placeAt(c, ll) { // the country under the pin, and its state when it has states
       clearInterval(pendPick);
       const d = byN.get(c.n) || mkD.find((x) => x.n === c.n), hasRegions = !!(d && d.nreg > 1);
-      const ready = () => window.REGIONS && !GEO.isLite();
+      const ready = () => window.REGIONS && !GEO.isLite(c.n);
       const pickState = () => { const q = GEO.regionAt(c.n, ll); if (q && X.pickRegion) { X.pickRegion(q.r); return true; } return false; };
       if (hasRegions && ready() && pickState()) { if (S.sel !== c.n) select(c.n); return; } // the state first, so opening the country does not fly to the whole country
       if (S.hp) X.clearRegion(); // the state picked before (maybe in another country) no longer applies
       if (S.sel !== c.n) { if (hasRegions) { lastSel = c.n; regFor = null; } select(c.n); } // no fly to the whole country while its state is found
       else if (!hasRegions) flyToCountry(c.n);
       if (!hasRegions) return;
-      openCountryData(); const t0 = performance.now();
+      openCountryData(c.n); const t0 = performance.now();
       pendPick = setInterval(() => { // its state shapes are still on their way: the state is picked as soon as they arrive
         if (dead || S.sel !== c.n) { clearInterval(pendPick); return; }
         const late = performance.now() - t0 > 10000;
@@ -906,7 +908,10 @@
         if (late || !pickState()) flyToCountry(c.n); // no state there (a lake, a gap in the shapes): the whole country
       }, 120);
     }
-    map.on('zoom', () => { if (map.getZoom() > 5.5 && GEO.isLite()) GEO.loadFull(); }); // zoomed in far: fetch the finest borders now
+    map.on('moveend', () => { // zoomed in far: fetch the finest borders of the countries in view
+      if (!styleReady || map.getZoom() <= 5.5) return;
+      new Set(map.queryRenderedFeatures({layers: ['o-cov']}).map((f) => f.id)).forEach((i) => { const d = setD[i]; if (d && d.own) GEO.load(d.n); });
+    });
     map.on('render', () => { STAT.last = performance.now(); });
 
     /* ----- tiles unreachable (offline): our own shapes become the land on a blue sea ----- */
@@ -932,8 +937,8 @@
       syncMinZoom(); paint(); buildPlaces();
       if (on3d) add3d();
       window.__globeReady = true;
-      // Fetch every country's region lines and names (1.8 MB, decoded in small slices) before the first click, so a
-      // clicked country draws its borders at once instead of waiting 1-4 s for them:
+      // Fetch the region names (0.4 MB) before the first click. A country's region lines are a small file of their own,
+      // fetched when the pointer rests on it or it is clicked:
       // - desktops and laptops (a mouse or trackpad, and 4 GB of memory or more where the browser says): in the background,
       //   2.5 s after the globe is up;
       // - phones and tablets: on the first touch or drag of the globe (someone turning it is about to pick a country), so a
@@ -941,7 +946,7 @@
       // - Save-Data or a 2g/3g connection: only when a country is opened, as before.
       const cn = navigator.connection, slow = cn && (cn.saveData || /(^|-)2g$|^3g$/.test(cn.effectiveType || ''));
       const desk = window.matchMedia('(pointer: fine)').matches && !(navigator.deviceMemory < 4);
-      const prefetch = () => { if (!dead) X.openCountryData(); };
+      const prefetch = () => { if (!dead) openCountryData(); };
       if (slow) { /* on click only */ }
       else if (desk) setTimeout(() => { const later = window.requestIdleCallback || ((f) => setTimeout(f, 30)); later(prefetch, {timeout: 3000}); }, 2500); // not 'idle': a turning globe or slow tiles may never be idle
       else { const cv = map.getCanvasContainer(), first = () => { cv.removeEventListener('touchstart', first); cv.removeEventListener('pointerdown', first); prefetch(); };
@@ -956,19 +961,21 @@
     };
     PHONE.addEventListener('change', onPhone);
 
-    const onFull = () => { // the finest borders arrived: sharper country outlines, and the region shapes for search results
-      if (dead || !styleReady) return;
-      regionGeo.clear(); regFor = null; plFor = undefined; rnFor = null; viewMode = null; // the state names are rebuilt, now with their shapes to size them by
+    const onFull = (n, finer) => { // a country's finest borders and regions arrived (finer: it and its neighbours along them)
+      if (dead) return;
+      regionGeo.clear(); plFor = undefined;
+      if (n === S.sel) { regFor = null; rnFor = null; viewMode = null; } // the state names are rebuilt, now with their shapes to size them by
       const later = window.requestIdleCallback || ((f) => setTimeout(f, 30));
-      // rebuilt a few countries at a time in idle moments (lag test, 7 Dec: in one go it froze the map for ~300 ms, longer on phones)
-      const feats = []; let i = 0;
+      // rebuilt one country at a time in idle moments (lag test, 7 Dec: all in one go it froze the map, longer on phones)
+      const todo = [...finer].map((x) => covId.get(x)).filter((i) => i != null), diff = [];
       const step = (dl) => {
         if (dead) return; const end = performance.now() + Math.min(8, dl && dl.timeRemaining ? dl.timeRemaining() : 8);
-        while (i < setD.length && performance.now() < end) {
-          const d = setD[i], g = shapeGeo(d.T, d.sh, d.T.TOP); if (g) feats.push({type: 'Feature', id: i, properties: {n: d.n, s: sideOf(d.c)}, geometry: g}); i++;
-        }
-        if (i < setD.length) { later(step); return; }
-        later(() => { if (dead) return; map.getSource('cov').setData({type: 'FeatureCollection', features: feats}); paint(); }); // handing them to the map: a frame of its own
+        do {
+          const i = todo.pop(), d = setD[i], g = d && shapeGeo(d.T, d.sh, d.T.TOP), f = g && COV.features.find((x) => x.id === i);
+          if (f) { f.geometry = g; diff.push({id: i, newGeometry: g}); } // COV too: a style still loading starts from it
+        } while (todo.length && performance.now() < end);
+        if (todo.length) { later(step); return; }
+        later(() => { if (dead || !styleReady) return; if (diff.length) map.getSource('cov').updateData({update: diff}); paint(); }); // handing them to the map: a frame of its own
       };
       later(step);
     };
@@ -1150,17 +1157,20 @@
       const ok = p.ext && p.ext.length === 4 && fitTo([[p.ext[0], p.ext[1]], [p.ext[2], p.ext[3]]], Math.max(p.zoom, 13));
       if (!ok) goTo({center: p.ll, zoom: p.zoom});
     }
-    function focusOn(names, pl) { // turn and zoom so every match is in view: regions and towns when there are some, else countries
+    let focusTok = 0;
+    function focusOn(names, pl, go) { // turn and zoom so every match is in view: regions and towns when there are some, else countries
+      const tok = ++focusTok, wait = go ? null : placesFor(pl);
+      if (wait) { wait.then(() => { if (!dead && tok === focusTok && S.hp === pl) focusOn(names, pl, true); }); return; } // first their countries' files
       const pts = [];
       if (pl) {
         const R = window.REGIONS, T = window.TOWNS;
         pl.regions.forEach((id) => { const g = GEO.regionGeom(id); if (g) { const [[w, so], [e, n]] = d3.geoBounds(g); pts.push([w, so], [e, n], [w, n], [e, so]); } else pts.push([R[id].x, R[id].y]); });
-        pl.towns.forEach((id) => pts.push([T.x[id], T.y[id]]));
+        pl.towns.forEach((id) => { if (Number.isFinite(T.x[id])) pts.push([T.x[id], T.y[id]]); });
       }
       const ds = pts.length ? [] : names.map((n) => byN.get(n) || mkD.find((x) => x.n === n)).filter(Boolean);
       if (!pts.length && !ds.length) { dropPin(null); if (focused) { focused = false; if (!S.sel) home(); } return; }
       focused = true;
-      if (pl && pl.towns.length === 1 && !pl.regions.length) { // one town: close up, with a pin
+      if (pts.length && pl.towns.length === 1 && !pl.regions.length) { // one town: close up, with a pin
         const T = window.TOWNS, id = pl.towns[0], pop = T.p[id] || 0;
         dropPin([T.x[id], T.y[id]], T.n[id]);
         goTo({center: [T.x[id], T.y[id]], zoom: pop >= 1e6 ? 10.5 : pop >= 1e5 ? 11.5 : 13});

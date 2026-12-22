@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["JE"]={"build":"2026-12-13a","i":[14848],"arcs":[["s``EkhxHQTs@b@@TO\\HJFrAZO`@APKXa@ROPLNp@VYn@HGo@PaB?[MEc@T[EUYm@^]O","0434442444434442424444440"]],"g":[{"type":"Polygon","arcs":[[14848]],"properties":{"c":"Jersey","r":861}}]};

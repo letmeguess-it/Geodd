@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["MT"]={"build":"2026-12-13a","i":[17863,17864],"arcs":[["q{qEkdzGNM@qADqADc@JW[c@a@K^n@wANSLc@t@_@PEPAl@e@XOl@C~@DZLMVr@?ZTQd@Et@[n@k@V}@","044442444344244443444244340"],["avqEsozGPSCWDm@qAW[Pc@d@Ud@LPR?\\Vf@Bj@Y","0443344344440"]],"g":[{"type":"MultiPolygon","arcs":[[[17863]],[[17864]]],"properties":{"c":"Malta","r":1082}}]};
