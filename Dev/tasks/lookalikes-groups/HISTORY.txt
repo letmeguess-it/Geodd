@@ -1,0 +1,24 @@
+2026-12-22T17:36:31+00:00  in-development
+2026-12-22T17:40:14+00:00  ready-for-test
+2026-12-22T17:41:04+00:00  tests-passed
+2026-12-22T17:44:32+00:00  in-development
+2026-12-22T17:45:57+00:00  ready-for-test
+2026-12-22T17:46:57+00:00  tests-passed
+2026-12-22T17:54:17+00:00  UI review fail: Keyboard focus is invisible on ticked or pinned flags in the Look-alikes network (WCAG AA), and the tick box and flag names use sizes outside the style guide (Test/ui-reviews/lookalikes-groups_2026-12-22_17-47-05.md)
+2026-12-22T17:54:17+00:00  ui-review-failed
+2026-12-22T17:55:24+00:00  ready-for-test
+2026-12-22T17:56:23+00:00  tests-passed
+2026-12-22T18:02:32+00:00  UI review fail: Focus ring and sizes fixed; Biomes percentages overlap the next column when the comparison panel is narrow (Key Card open, or 1024 px wide) (Test/ui-reviews/lookalikes-groups_2026-12-22_17-56-36.md)
+2026-12-22T18:02:32+00:00  ui-review-failed
+2026-12-22T18:02:51+00:00  ready-for-test
+2026-12-22T18:03:51+00:00  tests-passed
+2026-12-22T18:13:23+00:00  UI review fail: Biome fix confirmed; but under about 1160 px wide with a Key Card open, names (and at 1024 px flags) overlap on the network (Test/ui-reviews/lookalikes-groups_2026-12-22_18-04-01.md)
+2026-12-22T18:13:23+00:00  ui-review-failed
+2026-12-22T18:14:36+00:00  ready-for-test
+2026-12-22T18:15:44+00:00  tests-passed
+2026-12-22T18:16:20+00:00  ready-for-test
+2026-12-22T18:17:28+00:00  tests-passed
+2026-12-22T18:23:13+00:00  UI review pass: No overlaps from 1024 to 1440 px with or without a Key Card; phone ticks in sight; only P2/P3 suggestions (Test/ui-reviews/lookalikes-groups_2026-12-22_18-17-53.md)
+2026-12-22T18:23:13+00:00  ui-review-passed
+2026-12-22T18:25:33+00:00  approved
+2026-12-22T18:25:36+00:00  promoted

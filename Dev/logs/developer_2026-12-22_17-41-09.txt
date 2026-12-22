@@ -1,0 +1,18 @@
+Developer: developer
+Task: lookalikes-groups
+Time: 2026-12-22T17:41:09+00:00
+Status: tests-passed
+
+Summary:
+Data: 31 hand-picked look-alike groups in meta_extra.json, checked by build_data.py; data.js rebuilt.
+
+Files in the task (9):
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/app.js
+  site/desktop/compare.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/mobile/mobile.css
+  site/shared/data/data.js

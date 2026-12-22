@@ -1,0 +1,18 @@
+Developer: developer
+Task: lookalikes-groups
+Time: 2026-12-22T17:40:13+00:00
+Status: in-development
+
+Summary:
+Frontend: grouped network, wider panel, compare up to 4 (2 on phones) in the panel, photo tooltips, old pair links open in Look-alikes.
+
+Files in the task (9):
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/app.js
+  site/desktop/compare.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/mobile/mobile.css
+  site/shared/data/data.js

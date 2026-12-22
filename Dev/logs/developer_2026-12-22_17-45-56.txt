@@ -1,0 +1,18 @@
+Developer: developer
+Task: lookalikes-groups
+Time: 2026-12-22T17:45:56+00:00
+Status: in-development
+
+Summary:
+Fixes: the All switch no longer turns the driving-side filter on (also in main's own Compare on phones); Compare several starts with the country that has the most look-alikes; group places tuned so names never touch from 1024 px up.
+
+Files in the task (9):
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/app.js
+  site/desktop/compare.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/mobile/mobile.css
+  site/shared/data/data.js

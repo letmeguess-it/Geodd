@@ -1,0 +1,18 @@
+Developer: developer
+Task: lookalikes-groups
+Time: 2026-12-22T17:55:23+00:00
+Status: ui-review-failed
+
+Summary:
+UI review fixes: a separate focus ring round every flag, sizes and corners on the style guide's steps, long names shortened when the panel is narrow, ticks and columns in the same order, notes start with a capital.
+
+Files in the task (9):
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/app.js
+  site/desktop/compare.js
+  site/desktop/lookalikes.css
+  site/desktop/lookalikes.js
+  site/mobile/mobile.css
+  site/shared/data/data.js
