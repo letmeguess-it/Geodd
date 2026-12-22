@@ -56,7 +56,7 @@ let CARD_TAB = 'clues'; // remembered while browsing countries
    country are hidden and those that name the picked one come first (pkStates): what is left is that state's and the whole country's. */
 const PK_CATS = [['key', 'Key tips'], ['plate', 'Plates'], ['bollard', 'Bollards'], ['pole', 'Poles'], ['road', 'Road lines'], ['sign', 'Signs'], ['rail', 'Guardrails'],
   ['lang', 'Language'], ['car', 'Car & camera'], ['land', 'Landscape'], ['region', 'Regional'], ['other', 'More']];
-const PK_DESC = {key: 'The tips Plonk It marks as the quickest ways to recognise the country.', plate: 'Licence plates: colours, shapes, formats and any text on them.', bollard: 'Road-side bollards: their shape, colour and reflectors.', pole: 'Utility poles: materials, shapes and how the wires are carried.', road: 'Road markings: line colours, dashes and edge lines.', sign: 'Road signs: shapes, colours, fonts and symbols.', rail: 'Guardrails: their shape, material and posts.', lang: 'Language, scripts and words you can read on signs.', car: 'The car and camera: what the vehicle and the Street View camera look like here.', land: 'Landscape: terrain, vegetation, soil and architecture.', region: 'Clues that tell one region or state of the country from another.', other: 'More clues that do not fit the other groups.'};
+const PK_DESC = {key: 'The quickest ways to recognise the country, says Plonk It.', plate: 'Colours, shapes, formats and text.', bollard: 'Shape, colour and reflectors.', pole: 'Materials, shapes and how the wires are carried.', road: 'Line colours, dashes and edge lines.', sign: 'Shapes, colours, fonts and symbols.', rail: 'Shape, material and posts.', lang: 'Scripts and words on signs.', car: 'What the Street View car and camera look like here.', land: 'Terrain, vegetation, soil and architecture.', region: 'Tells one region or state from another.', other: 'Clues outside the other groups.'};
 const PK_IMG = (path, w) => `https://www.plonkit.net/images/resize/${w}/80/${path.split('/').map(encodeURIComponent).join('/')}`;
 const PK_V = '2026-12-12a'; // version stamp of shared/data/plonkit/<CODE>.js
 let PK_CAT = 'key'; // the sub-tab picked last, kept while browsing countries when the next one has it too
@@ -148,7 +148,7 @@ function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-lin
   P.tips.forEach((r) => { if (r[1] === 'house') return; const w = where(r); if (w < 0) return; if (w === 2) here.add(r); (by[r[1]] = by[r[1]] || []).push(r); if (r[5]) (by.key = by.key || []).push(r); });
   if (here.size) Object.values(by).forEach((a) => a.sort((x, y) => here.has(y) - here.has(x))); // the picked state's own tips first
   const cats = PK_CATS.filter(([k]) => by[k]);
-  const strip = st ? `<div class="pk-st" role="status"><span aria-hidden="true">📍</span><span><b>${esc(st.n)}</b><span class="pk-stl"> · ${here.size ? `${here.size} tip${here.size === 1 ? '' : 's'} for this state first, then` : 'tips for'} the whole of ${esc(c.short)}; other states' tips hidden</span><span class="pk-sts"> · ${here.size ? 'its tips first' : 'and all of ' + esc(c.short)}</span></span><button type="button" class="pk-all" data-pkall="1" aria-label="Show all of ${esc(c.short)}"><span class="pk-stl">Show all of </span><span class="pk-sts">All of </span>${esc(c.short)}</button></div>` : ''; // the short wording (.pk-sts) on phones
+  const strip = st ? `<div class="pk-st" role="status"><span aria-hidden="true">📍</span><span><b>${esc(st.n)}</b><span class="pk-stl"> · ${here.size ? `its ${here.size === 1 ? 'tip' : here.size + ' tips'} first` : 'tips for all of ' + esc(c.short)}, other states hidden</span><span class="pk-sts"> · ${here.size ? 'its tips first' : 'and all of ' + esc(c.short)}</span></span><button type="button" class="pk-all" data-pkall="1" aria-label="Show all of ${esc(c.short)}">All of ${esc(c.short)}</button></div>` : ''; // the short wording (.pk-sts) on phones
   if (!cats.length) return strip;
   const cur = by[PK_CAT] ? PK_CAT : cats[0][0], rows = by[cur], label = (cats.find((x) => x[0] === cur) || [, ''])[1];
   const tabs = cats.map(([k, l]) => `<button type="button" class="pk-c" role="tab" id="pkt-${k}" aria-selected="${k === cur}" aria-controls="pkp" data-pkc="${k}" data-ti="${ti(tp(l + ' · ' + by[k].length + ' photo' + (by[k].length === 1 ? '' : 's'), PK_DESC[k] || ''))}">${esc(l)}<span class="pk-n">${by[k].length}</span></button>`).join('');
@@ -161,8 +161,8 @@ function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-lin
   const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" ${photoLink(url(r))} data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt=""${i < PK_FIRST ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
   const s = cur === 'key' ? '' : pkSummary(c, cur);
   return `${strip}<div class="pk-cs" role="tablist" aria-label="Clues with Plonk It photos">${tabs}</div>
-    <div class="pk-col" id="pkp" role="tabpanel" aria-labelledby="pkt-${cur}"><div class="pk-hd"><b>${esc(label)}</b><span>${rows.length} photo${rows.length === 1 ? '' : 's'}</span><a href="${esc(url(rows[0]))}" target="_blank" rel="noopener noreferrer">On Plonk It ↗</a></div>
-    ${s ? `<p class="pk-sum">${esc(s)}</p>` : ''}<div class="pk-g" tabindex="-1">${grid}</div></div>`;
+    <div class="pk-col" id="pkp" role="tabpanel" aria-labelledby="pkt-${cur}"><div class="pk-hd"><b>${esc(label)}</b><a href="${esc(url(rows[0]))}" target="_blank" rel="noopener noreferrer">On Plonk It ↗</a></div>
+    ${kcFold(s, 'pk-sum')}<div class="pk-g" tabindex="-1">${grid}</div></div>`;
 }
 let PK_DRAWN = null; // {c, st, redraw}: the photos on show, and the state they were narrowed to
 function syncPkToPick() { // refresh(): a state picked or cleared on the map narrows or widens the photos at once
@@ -193,29 +193,33 @@ function wirePk(el, c, ti, tp, have) { // a sub-tab redraws only the photo pane;
     draw(P);
   });
 }
-/* the Key Card's Compare tab (15 Dec, in place of the header button): the country's look-alikes, each opening the side-by-side
-   comparison, and any other country from a list */
-function cmpPane(c) {
-  const tw = twinsOf(c);
-  const pairs = tw.length ? `<div class="cx-k">Its look-alikes</div><div class="cx-l">${tw.map((x) => `<button type="button" class="cx-p" data-cmpw="${esc(x.o.n)}"><span class="fl">${x.o.flag}</span><span class="cx-n"><b>${esc(x.o.short)}</b></span><span class="cx-go" aria-hidden="true">⇄</span></button>`).join('')}</div>` : '';
-  const groups = Object.keys(REGIONS).concat('Other').map((r) => { const cs = C.filter((o) => o !== c && regionOf(o) === r); return cs.length ? `<optgroup label="${esc(r)}">${cs.map((o) => `<option value="${esc(o.n)}">${esc(o.short)}</option>`).join('')}</optgroup>` : ''; }).join('');
-  return `${pairs}<div class="cx-k">Or any other country</div><div class="cx-pick"><select id="kc-cmpsel" aria-label="Country to compare ${esc(c.short)} with"><option value="">Choose a country…</option>${groups}</select><button type="button" class="btn" id="kc-cmpgo" disabled>Compare</button></div>
-    <p class="cx-h">Side by side, the rows where the two differ are marked. Tip: Shift-click a country on the map to compare it with this one.</p>`;
+// long text in the card: its first sentence, with the rest behind More (a fold-out); short text stays a plain line
+function kcFold(t, cls) {
+  t = String(t || '').trim(); if (!t) return '';
+  const whole = (x) => (x.match(/\(/g) || []).length === (x.match(/\)/g) || []).length; // never cut inside brackets
+  const cutAt = (rx) => { for (const m of t.matchAll(rx)) { const h = t.slice(0, m.index + 1); if (h.length >= 28 && whole(h)) return h; } return t; };
+  let head = t;
+  if (t.length > (isMobile() ? 60 : 110)) {
+    head = cutAt(/(?<!\.\.|\bSt|\b\p{Lu})[.!?](?=\s+["(\p{Lu}\d])/gu);
+    if (head.length > 160) head = cutAt(/[:;](?=\s)/g); // one very long sentence: up to its first colon or semicolon
+  }
+  const rest = t.slice(head.length).trim();
+  return rest.length < 25 ? `<p class="${cls}">${esc(t)}</p>` : `<details class="kc-fold ${cls}"><summary>${esc(head)} <span class="kc-more"></span></summary>${esc(rest)}</details>`;
 }
 function routePane(c) {
   const R = (window.ROUTES || {})[c.code];
   const e = esc;
-  const eroad = 'Across Europe, green E-road signs follow one grid: even numbers run east-west, odd numbers north-south.';
+  const eroad = 'Green E-road signs: even numbers run east-west, odd north-south.';
   if (!window.ROUTES) return `<div class="rt-k">Route numbers</div><p class="rt-s">Loading…</p>`; // routes.js arrives just after the first picture
   if (!R) return `<div class="rt-k">Route numbers</div><p class="rt-s">Route numbering for ${e(c.short)} is not drawn yet.</p>`;
   const note = R.n == null ? eroad : R.n; // Europe: E-road grid; elsewhere the entry's own footnote ('' = none)
-  if (R.t) return `<div class="rt-k">Route numbers</div><p class="rt-s">${e(R.t)}</p>${note ? `<p class="rt-n">${e(note)}</p>` : ''}`;
+  if (R.t) return `<div class="rt-k">Route numbers</div>${kcFold(R.t, 'rt-s')}${kcFold(note, 'rt-n')}`;
   const lg = R.g.map(([g, t]) => `<div><span class="rt-sw${g === 'zone' ? ' zone' : ''}"${g === 'zone' ? '' : ` style="background:${ROUTE_COL[g]}"`}></span>${e(t)}</div>`).join('');
   const radial = R.g.some(([g]) => g === 'rad' || g === 'rad2');
   const hubs = R.h.length ? `<div><span class="rt-sw hub"></span>${e(R.h.map((h) => h[0]).join(' and '))}: ${radial ? 'where the numbering starts' : 'capital, for orientation'}</div>` : '';
-  return `<div class="rt-k">How routes are numbered</div><div class="rt-map" aria-label="Schematic map of the main numbered routes in ${e(c.short)}">${routeSvg(R)}</div>
-    <div class="rt-lg">${lg}${hubs}</div><p class="rt-s">${e(R.s)}</p>
-    <p class="rt-n">Simplified: main routes only, drawn as straight lines through the real towns they pass.${note ? ' ' + e(note) : ''}</p>`;
+  return `<div class="rt-k">Route numbers</div><div class="rt-map" aria-label="Schematic map of the main numbered routes in ${e(c.short)}">${routeSvg(R)}</div>
+    <div class="rt-lg">${lg}${hubs}</div>${kcFold(R.s, 'rt-s')}
+    ${kcFold('Simplified map: main routes only.' + (note ? ' ' + note : ''), 'rt-n')}`;
 }
 
 /* ---------- biomes (Phase 3): each country's and region's top three biomes by share of its area, from shared/data/biome_shares.js
@@ -259,7 +263,7 @@ function renderCard() {
   const WL = (window.WELCOME || {})[c.n] || [];
   if (LANG_SEL.n !== c.n) LANG_SEL = {n: c.n, i: 0};
   const L0 = WL[LANG_SEL.i] || WL[0];
-  const letTip = K.letters.length ? `<div class="tlet"><div class="tlet-k">Letters to look for</div><div class="tlet-l">${K.letters.map((ch) => { const cs = CLUES.CH.get(ch) || []; return `<span class="${cs.length <= 3 ? 'gv' : ''}">${esc(ch)}</span>`; }).join('')}</div>${K.letters.some((ch) => (CLUES.CH.get(ch) || []).length <= 3) ? '<div class="tlet-n">Bold: a giveaway, only used here or in two or three countries.</div>' : ''}</div>` : '';
+  const letTip = K.letters.length ? `<div class="tlet"><div class="tlet-k">Letters to look for</div><div class="tlet-l">${K.letters.map((ch) => { const cs = CLUES.CH.get(ch) || []; return `<span class="${cs.length <= 3 ? 'gv' : ''}">${esc(ch)}</span>`; }).join('')}</div>${K.letters.some((ch) => (CLUES.CH.get(ch) || []).length <= 3) ? '<div class="tlet-n">Bold: used in three countries or fewer.</div>' : ''}</div>` : '';
   const RO = window.WELCOME_ROMAN || {};
   const langTipFor = (L) => `${tp(`${c.lang} · ${sc.label}`, strip(c, c.note) || 'Look for these letters and words on signs.')}${L ? `<div class="tlw" dir="auto">${esc(L[1])}</div>` : ''}${L && RO[L[1]] ? `<div class="tp"><b>Say it:</b> <i>${esc(RO[L[1]])}</i> (${esc(L[0])})</div>` : ''}${c.script ? `<div class="tp"><b>On signs:</b> ${esc(c.script)}</div>` : ''}${letTip}`;
   const LT = ti(langTipFor(L0));
@@ -272,18 +276,17 @@ function renderCard() {
     : `<span class="pill kc-lgp" tabindex="0" data-ti="${LT}"><span class="lg-n">${esc(L0 ? L0[0] : c.lang)}</span></span>`;
   // Plonk It photos: at once when the country's file is already loaded, else a placeholder until it arrives (wirePk)
   const PKX = (window.PLONKIT_INDEX || {})[c.code], PKD = (window.PLONKIT || {})[c.code];
-  const pkFoot = PKX ? `<div class="pk-cr">Photos and notes: <a href="https://www.plonkit.net/${esc(PKX[0])}" target="_blank" rel="noopener noreferrer">${esc(c.short)} on Plonk It</a> by Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>. Shown from plonkit.net, not copied.</div>` : '';
-  const pkBody = !PKX ? '' : PKD ? pkPane(c, PKD, ti, tp) + pkFoot : `<div class="pk-load" role="status">Loading photos from the Plonk It guide…</div>${pkFoot}`;
-  el.innerHTML = `<div class="kc-h"><div class="kc-flag" role="img" tabindex="0" data-ti="${ti(tp('Flag of ' + c.short, 'Flags are on road signs and shop fronts less often than you would think, but this is the one to know.'))}" aria-label="Flag of ${esc(c.short)}">${c.flag}</div>
-      <div class="kc-id"><div class="kc-l1"><span class="kc-name" title="${esc(c.short)}">${esc(c.short)}</span><span class="kc-dom" tabindex="0" data-ti="${ti(tp('Web domain ' + c.dom, 'The country-code domain: web addresses, shop signs and adverts here often end in ' + c.dom + '.'))}">${esc(c.dom)}</span></div>
+  const pkFoot = PKX ? `<div class="pk-cr">Photos and notes: <a href="https://www.plonkit.net/${esc(PKX[0])}" target="_blank" rel="noopener noreferrer">Plonk It</a> contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a></div>` : '';
+  const pkBody = !PKX ? '' : PKD ? pkPane(c, PKD, ti, tp) + pkFoot : `<div class="pk-load" role="status">Loading photos…</div>${pkFoot}`;
+  el.innerHTML = `<div class="kc-h"><div class="kc-flag" role="img" tabindex="0" data-ti="${ti(tp('Flag of ' + c.short, 'Rarer on signs and shop fronts than you would think.'))}" aria-label="Flag of ${esc(c.short)}">${c.flag}</div>
+      <div class="kc-id"><div class="kc-l1"><span class="kc-name" title="${esc(c.short)}">${esc(c.short)}</span><span class="kc-dom" tabindex="0" data-ti="${ti(tp('Web domain ' + c.dom, 'Web addresses on shop signs and adverts often end in it.'))}">${esc(c.dom)}</span></div>
       <div class="kc-l2"><span class="pill" tabindex="0" data-ti="${ti(tp(dl))}">${carSvg(c.side === 'L')}${c.side === 'L' ? 'Left' : 'Right'}</span><span class="pill call" tabindex="0" data-ti="${ti(tp('Calling code', 'Phone numbers from abroad start with ' + c.call + '.'))}">☎️ ${esc(c.call)}</span>${lang}</div></div><span class="sp"></span>
       <button class="ib" data-a="close" aria-label="Close Key Card" title="Close (Esc)">✕</button></div>
-    <div class="kc-tabs" role="tablist" aria-label="Key Card sections"><button class="kc-tab" role="tab" data-tab="clues" id="kct-c" aria-controls="kcp-c" data-ti="${ti(tp('Clues', 'Photos and notes from the Plonk It guide: plates, bollards, poles, signs and more.'))}">Clues</button><button class="kc-tab" role="tab" data-tab="routes" id="kct-r" aria-controls="kcp-r" data-ti="${ti(tp('Routes', 'How road numbers are shown here: the shield shapes and the numbering pattern.'))}">Routes</button><button class="kc-tab" role="tab" data-tab="compare" id="kct-x" aria-controls="kcp-x" data-ti="${ti(tp('Compare', 'Set ' + c.short + ' beside a look-alike country, side by side.'))}">Compare</button></div>
-    <div class="kc-x" id="kcp-x" role="tabpanel" aria-labelledby="kct-x" hidden>${cmpPane(c)}</div>
+    <div class="kc-tabs" role="tablist" aria-label="Key Card sections"><button class="kc-tab" role="tab" data-tab="clues" id="kct-c" aria-controls="kcp-c" data-ti="${ti(tp('Clues', 'Plonk It photos and notes: plates, bollards, poles, signs and more.'))}">Clues</button><button class="kc-tab" role="tab" data-tab="routes" id="kct-r" aria-controls="kcp-r" data-ti="${ti(tp('Routes', 'How the main roads are numbered.'))}">Routes</button></div>
     <div class="kc-r" id="kcp-r" role="tabpanel" aria-labelledby="kct-r" hidden>${routePane(c)}</div>
-    <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c">${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : `<p class="kc-nog">No Plonk It guide for ${esc(c.short)} yet, so there are no photos here. Its Compare tab sets it against a look-alike side by side.</p>`}
-      <div class="kc-bio" id="kc-bio" tabindex="0" data-ti="${ti(tp('Biomes', 'Share of the country\'s land in each biome (RESOLVE Ecoregions 2017). Vegetation often tells look-alikes apart. The map\'s Biomes button shows them on the globe.'))}"${BIO.ready() ? '' : ' hidden'}><span class="bio-k">Biomes</span>${BIO.html(BIO.country(c.code))}</div>
-      ${camChip ? `<div class="meta">${camChip}</div>` : ''}</div>`; // (15 Dec: the look-alike lines left the Clues tab; they are in the Compare tab)
+    <div class="kc-b" id="kcp-c" role="tabpanel" aria-labelledby="kct-c">${PKX ? `<section class="kc-pk" id="kc-pk" aria-label="Photos from the Plonk It guide">${pkBody}</section>` : `<p class="kc-nog">No Plonk It guide for ${esc(c.short)} yet, so no photos.</p>`}
+      <div class="kc-bio" id="kc-bio" tabindex="0" data-ti="${ti(tp('Biomes', 'Share of the land (RESOLVE Ecoregions 2017). The Biomes map layer shows them on the globe.'))}"${BIO.ready() ? '' : ' hidden'}><span class="bio-k">Biomes</span>${BIO.html(BIO.country(c.code))}</div>
+      ${camChip ? `<div class="meta">${camChip}</div>` : ''}</div>`;
   el.scrollTop = 0;
   const kb = el.querySelector('.kc-b');
   wirePk(el, c, ti, tp, PKD);
@@ -313,23 +316,18 @@ function renderCard() {
   const setTab = (t) => {
     CARD_TAB = t;
     el.querySelectorAll('.kc-tab').forEach((b) => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    el.querySelector('.kc-b').hidden = t !== 'clues'; el.querySelector('.kc-r').hidden = t !== 'routes'; el.querySelector('.kc-x').hidden = t !== 'compare'; hideTip();
+    el.querySelector('.kc-b').hidden = t !== 'clues'; el.querySelector('.kc-r').hidden = t !== 'routes'; hideTip();
   };
   el.querySelectorAll('.kc-tab').forEach((b) => {
     b.onclick = () => setTab(b.dataset.tab);
-    b.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); const ks = ['clues', 'routes', 'compare'], t = ks[(ks.indexOf(CARD_TAB) + (ev.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; setTab(t); el.querySelector(`.kc-tab[data-tab="${t}"]`).focus(); } };
+    b.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); const t = CARD_TAB === 'clues' ? 'routes' : 'clues'; setTab(t); el.querySelector(`.kc-tab[data-tab="${t}"]`).focus(); } };
   });
-  setTab(CARD_TAB === 'compare' && el.dataset.for === c.n ? 'compare' : CARD_TAB === 'routes' ? 'routes' : 'clues'); // Compare stays open only for the same country; the Photos tab is gone (its photos are the Clues tab's)
+  setTab(CARD_TAB);
   el.dataset.for = c.n;
-  el.querySelectorAll('[data-cmpw]').forEach((b) => { b.onclick = () => { hideTip(); openCompare(c.n, b.dataset.cmpw); }; });
-  const cs = el.querySelector('#kc-cmpsel'), cg = el.querySelector('#kc-cmpgo');
-  if (cs && cg) { cs.onchange = () => { cg.disabled = !cs.value; }; cg.onclick = () => { if (cs.value) openCompare(c.n, cs.value); }; }
-  el.querySelectorAll('[data-go]').forEach((b) => { b.onclick = (e) => { hideTip(); if (e.shiftKey) openCompare(S.sel, b.dataset.go); else select(b.dataset.go); }; });
   el.querySelectorAll('[data-a]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.a; hideTip();
       if (a === 'close') { select(null); return; }
-      if (a === 'cmp') { openCompare(S.sel); return; }
       const i = C.indexOf(BY.get(S.sel));
       select(C[(i + (a === 'next' ? 1 : -1) + C.length) % C.length].n);
     };

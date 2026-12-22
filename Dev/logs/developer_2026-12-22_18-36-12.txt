@@ -1,0 +1,16 @@
+Developer: developer
+Task: keycard-slim
+Time: 2026-12-22T18:36:12+00:00
+Status: tests-failed
+
+Summary:
+Fixed an unescaped quote in keycard.js that broke the script (tests of 18-34); the route footnote uses the readable text colour
+
+Files in the task (7):
+  docs/notes.md
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/keycard.css
+  site/desktop/keycard.js
+  site/desktop/study.js
+  site/mobile/mobile.css
