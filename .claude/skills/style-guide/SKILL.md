@@ -65,6 +65,11 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 - Animate `transform` and `opacity`, not layout sizes, where possible.
 - Every animation and transition has a `@media (prefers-reduced-motion: reduce)` rule that turns it off.
 
+- One exception, the opening screen (`site/shared/opening/`, 23 Dec): a single authored sequence of 1.9 s (1.3 s on a reload,
+  0.9 s when hurried) that ends as the real globe. Its night colours (`#04070f` sky, `#f4f1ea` name, `#cfd6e4` line) and its big
+  serif name are used there only. It is skipped with Reduce motion.
+- The map camera moves only through `glide()` / `goTo()` in `map.js` (a spring with no overshoot); never call `easeTo` for a new control.
+
 ## Contrast and text
 - Text at least 4.5:1 against its background (3:1 for 24 px or 18.66 px bold and up), in light and dark.
   `--muted` measures about 3.9:1 on `--surface` and `--surface-2`, under AA: keep it for counters and hints next to

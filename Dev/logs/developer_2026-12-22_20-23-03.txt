@@ -1,0 +1,20 @@
+Developer: developer
+Task: opening-and-glide
+Time: 2026-12-22T20:23:03+00:00
+Status: in-development
+
+Summary:
+Layer 1: build_opening.py unrolls the NASA day/night tiles into four webp pictures. Layer 2: map.js moves the camera with one spring glide (pin, + and -, slider, wheel, flights in view); destination street tiles fetched at the click; sea-blue background; start spin removed. Layer 3: opening screen (site/shared/opening, index.html). Style guide and CREDITS updated. Tester's task test written and passing on the staged site.
+
+Files in the task (11):
+  CREDITS.md
+  scripts/imagery/build_opening.py
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/day-s.webp
+  site/shared/opening/day.webp
+  site/shared/opening/draw.js
+  site/shared/opening/night-s.webp
+  site/shared/opening/night.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js
