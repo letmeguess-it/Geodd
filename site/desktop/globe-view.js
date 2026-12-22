@@ -12,7 +12,7 @@ const REGION_PX = 40; // a country shows its region lines (and answers region ho
 let GLOBE_SEEN = false; // the spin-in plays on the first visit only
 const flagUri = (c) => 'data:image/svg+xml;utf8,' + encodeURIComponent(c.flag);
 
-/* Geometry. geo.js holds the 2,100 region shapes of the covered countries in ONE topology, so every border is stored once:
+/* Geometry. geo.js (split into borders/<CC>.js for the page) holds the 2,100 region shapes of the covered countries in ONE topology, so every border is stored once:
    countries are merged from their regions, the lines between regions are the arcs two regions share. world.js is the whole world (50 m) underneath.
    Every point also says how coarse a view may still skip it (levels 0 to 4), so a zoomed-out globe draws a few thousand points, not a few hundred thousand.
    The drawing itself is in globe.js (canvas): points are unit vectors made once, a frame only multiplies them by the rotation. */
@@ -20,7 +20,7 @@ const GEO = (() => {
   const FG = window.FastGlobe;
   const UT = new FG.Topo(window.UNIT_TOPO), WT = new FG.Topo(window.WORLD_TOPO), TOP = UT.TOP;
   // geo_lite.js holds countries only (each one's outline, its region count in properties.n); the regions themselves
-  // (geometries and the lines between them) come with geo.js, fetched when a country is opened, the search is used or the view zooms in close
+  // (geometries and the lines between them) come country by country, see load below
   const nat = !!window.UNIT_TOPO.nat;
   const byCountry = new Map(), regsOf = new Map(), byRegion = new Map(), nRegions = new Map();
   const addRegions = (geoms) => {
@@ -81,30 +81,37 @@ const GEO = (() => {
     const rs = rings(UT, sh, TOP); if (!rs.length) return null;
     return {type: 'MultiPolygon', coordinates: rs.map((r) => [r.c])};
   });
-  // the page starts from geo_lite.js (every level but the finest); geo.js, with every point, is fetched once the page is up
-  // (or as soon as the view is zoomed in far enough to need it) and decoded in small slices, then swapped in
-  let lite = !!window.UNIT_TOPO.lite, fullState = 0; const onFull = [];
-  const loadFull = () => {
-    if (!lite || fullState) return; fullState = 1;
-    const build = window.UNIT_TOPO.build, el = document.createElement('script');
-    el.src = 'shared/geo/geo.js?v=' + build;
-    el.onload = () => {
-      const t = window.UNIT_TOPO;
-      if (!t || t.lite || t.build !== build) { fullState = 3; return; }
-      UT.upgrade(t).then(() => {
-        lite = false; fullState = 2; t.arcs = null; // the decoded copy is all the page needs
-        if (nat) addRegions(t.objects.u.geometries);
-        const recap = (sh) => { if (!sh) return; sh.ringCap.forEach((c, i) => c.splice(0, 6, ...UT.capOf(sh.rings[i]))); sh.cap.splice(0, 6, ...UT.capOf(Array.from(sh.border.length ? sh.border : sh.inner))); };
-        cShape.forEach(recap); rShape.forEach(recap); rGeo.clear(); regionLists.clear();
-        onFull.forEach((f) => f());
-      }).catch(() => { fullState = 3; });
-    };
-    el.onerror = () => { fullState = 3; };
-    document.head.appendChild(el);
+  // the page starts from geo_lite.js (every level but the finest). A country's own file, borders/<CC>.js, brings its lines with
+  // every point and its regions: fetched when it is opened, rested on or zoomed in close, decoded in small slices, then swapped in
+  const lite = !!window.UNIT_TOPO.lite, full = new Set(), loads = new Map(), failed = new Set(), onFull = []; // onFull: called with (country, every country whose outline got finer)
+  const isLite = (n) => lite && byCountry.has(n) && !full.has(n);
+  const wants = (n) => isLite(n) && !failed.has(n); // a file that failed (offline) is asked for again after 15 s
+  const arcsOf = (g) => (g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []).flat(2).map((a) => (a < 0 ? ~a : a));
+  let users = null; // line number -> the countries it borders
+  const usersOf = (ids) => {
+    if (!users) { users = new Map(); byCountry.forEach((gs, n) => gs.forEach((g) => arcsOf(g).forEach((a) => { if (!users.has(a)) users.set(a, new Set()); users.get(a).add(n); }))); }
+    const out = new Set(); ids.forEach((a) => { const u = users.get(a); if (u) u.forEach((n) => out.add(n)); }); return out;
+  };
+  const recap = (sh) => { if (!sh) return; sh.ringCap.forEach((c, i) => c.splice(0, 6, ...UT.capOf(sh.rings[i]))); sh.cap.splice(0, 6, ...UT.capOf(Array.from(sh.border.length ? sh.border : sh.inner))); };
+  const load = (n) => { // resolves when the country is in, or when it could not be fetched
+    if (!wants(n)) return Promise.resolve();
+    if (!loads.has(n)) {
+      const cc = BY.get(n).code, file = () => (window.BORDERS || {})[cc];
+      loads.set(n, loadStamped(`shared/geo/borders/${cc}.js`, () => !!file() && file().build === BUILD).then(() => {
+        const b = file(); delete window.BORDERS[cc]; // the decoded copy is all the page needs
+        return UT.patch(b.i, b.arcs).then(() => {
+          full.add(n); addRegions(b.g);
+          b.g.forEach((g) => rGeo.delete(g.properties.r)); regionLists.delete(n);
+          const finer = usersOf(b.i); finer.forEach((m) => recap(cShape.get(m)));
+          return finer;
+        });
+      }).then((finer) => { loads.delete(n); onFull.forEach((f) => f(n, finer)); }, () => { loads.delete(n); failed.add(n); setTimeout(() => failed.delete(n), 15000); }));
+    }
+    return loads.get(n);
   };
   return {
-    UT, WT, TOP, info, countryShape, countryGeoms: (n) => byCountry.get(n) || [], baseGeoms: (i) => [worldGeoms[i]], regionShape, baseShape, regionGeom, innerOf, loadFull, onFull, isLite: () => lite,
-    levelFor: (rpx) => UT.levelFor(rpx), hasRegions: () => byRegion.size > 0,
+    UT, WT, TOP, info, countryShape, countryGeoms: (n) => byCountry.get(n) || [], baseGeoms: (i) => [worldGeoms[i]], regionShape, baseShape, regionGeom, innerOf, load, wants, onFull, isLite,
+    levelFor: (rpx) => UT.levelFor(rpx), hasRegions: (name) => regsOf.has(name),
     regionCount: (name) => nRegions.get(name) || 0,
     world: () => worldGeoms.map((g, i) => ({i, n: g.properties.n})),
     warm: (done) => { // build the coarser copies of the points while the page is idle, one per tick
@@ -130,7 +137,7 @@ const GEO = (() => {
 // the globe: the real map (map.js, MapLibre) where WebGL works, else the canvas globe below
 function mountGlobe(host) {
   if (window.mountMapGlobe) {
-    const X = {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, isMobile, reduceMotion, clamp, immersive, freeSpace, resetAll, goBack, onHover: pkHover, onCam: (k) => { if (histCur && !restoring) histCur.cam = k; }, pickRegion: (id) => { if (searchRegion) searchRegion(id); },
+    const X = {$, esc, GEO, C, BY, BYC, S, MICRO, LABEL_AT, GLOBE_HOME, MICRO_AREA, REGION_PX, CARD_W, CLUES, sideOf, level, pick, select, hideTip, showTip, openCountryData, placesFor, isMobile, reduceMotion, clamp, immersive, freeSpace, resetAll, goBack, onHover: pkHover, onCam: (k) => { if (histCur && !restoring) histCur.cam = k; }, pickRegion: (id) => { if (searchRegion) searchRegion(id); },
       clearRegion: clearPickedState, // the map's pin left the picked state
       get seen() { return GLOBE_SEEN; }, set seen(v) { GLOBE_SEEN = v; }};
     try { const v = window.mountMapGlobe(host, X); if (v) return v; } catch (e) { console.warn('Map failed, using the canvas globe', e); } }
@@ -204,9 +211,10 @@ function mountCanvasGlobe(host) {
   function buildPlaces() {
     plFor = S.hp; const R = window.REGIONS, T = window.TOWNS;
     plD = {regions: [], towns: []};
-    if (S.hp && R && T) {
+    if (S.hp && R && (T || !S.hp.towns.length)) {
       plD.regions = S.hp.regions.map((id) => { const r = R[id]; return {kind: 'region', id, name: r.n, code: r.c, ll: [r.x, r.y], sh: GEO.regionShape(id)}; });
-      plD.towns = S.hp.towns.map((id) => ({kind: 'town', id, name: T.n[id], code: T.cc[T.c[id]], ll: [T.x[id], T.y[id]], pop: T.p[id]}));
+      plD.towns = S.hp.towns.map((id) => ({kind: 'town', id, name: T.n[id], code: T.cc[T.c[id]], ll: [T.x[id], T.y[id]], pop: T.p[id]})).filter((d) => Number.isFinite(d.ll[0])); // a town without its position yet joins when its country's file is in
+      const hp = S.hp, w = placesFor(hp); if (w) w.then(() => { if (!dead && plFor === hp) { plFor = undefined; schedule(); } });
     }
   }
 
@@ -225,7 +233,6 @@ function mountCanvasGlobe(host) {
     const moving = dragging || pinch || t0 - lastWheel < 180;
     const fast = moving || t0 - lastAnim < 60; // the globe is moving: one sharp frame follows once it stops
     const L = Math.max(0, GEO.levelFor(s) - (moving ? 1 : 0)); // the level of detail the zoom needs (one coarser while moving)
-    if (GEO.levelFor(s) >= GEO.TOP && GEO.isLite()) GEO.loadFull(); // zoomed in far: fetch the finest borders now
     const UT = GEO.UT, WT = GEO.WT, VU = UT.lev(L), VW = WT.lev(L);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, GW, GH);
@@ -243,6 +250,7 @@ function mountCanvasGlobe(host) {
     const groups = new Map();
     for (const d of setD) {
       if (!FG.capVis(F, d.sh.cap)) continue;
+      if (d.own && !fast && GEO.levelFor(s) >= GEO.TOP) GEO.load(d.n); // zoomed in far: the finest borders of the countries in view
       const a = d.off ? 0.2 : d.wk ? 0.5 : 1, key = (sideOf(d.c) === 'L' ? 'L' : 'R') + a;
       if (!groups.has(key)) groups.set(key, {col: '#cfe6d3', a, list: []});
       groups.get(key).list.push([d, null, d.own ? VU : VW]);
@@ -253,7 +261,7 @@ function mountCanvasGlobe(host) {
     }
     ctx.globalAlpha = 1;
     // region lines: only for the open country, once it is big enough on screen (faint); then country borders, thicker (1.5) around a country showing its regions
-    const lined = (d) => d.own && d.n === S.sel && d.nreg > 1 && d.rad * s > REGION_PX && GEO.hasRegions();
+    const lined = (d) => d.own && d.n === S.sel && d.nreg > 1 && d.rad * s > REGION_PX && GEO.hasRegions(d.n);
     const pr = FG.newPass();
     strokeWith(COL.surface, 0.55, 0.6, () => { for (const g of groups.values()) for (const [d] of g.list) if (lined(d)) FG.arcLines(UT, VU, F, GEO.innerOf(d.n), ctx, pr); });
     for (const a of [1, 0.5, 0.2]) for (const w of [0.8, 1.5]) {
@@ -434,15 +442,15 @@ function mountCanvasGlobe(host) {
     return null;
   }
   const local = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  let lastHit = null, intent = 0;
+  let lastHit = null, intent = 0, intentN = null;
   cv.addEventListener('pointermove', (e) => {
     if (dragging || pinch || e.pointerType === 'touch') return;
     const [x, y] = local(e), h = hitAt(x, y); lastHit = h;
     cv.classList.toggle('pt', !!h && h.k !== 'base');
-    if (!h || (h.k !== 'mk' && h.k !== 'set')) { clearTimeout(intent); intent = 0; }
+    if (!h || (h.k !== 'mk' && h.k !== 'set')) { clearTimeout(intent); intentN = null; }
     if (!h) { setHover(null); setRegion(null); hideTip(); return; }
     if (h.k === 'mk' || h.k === 'set') {
-      if (!intent) intent = setTimeout(openCountryData, 500); // resting on a country: fetch the region data now, so it is there when it is opened
+      if (intentN !== h.d.c.n) { const n = intentN = h.d.c.n; clearTimeout(intent); intent = setTimeout(() => openCountryData(n), 200); } // resting on a country: fetch its region data now, so it is there when it is opened
       setHover(h.d.c.n);
       const q = h.k === 'set' ? regionUnder(h.ll, h.d) : null; setRegion(q);
       if (e.pointerType === 'mouse') showTip(tipOf(h.d.c, q), e);
@@ -475,7 +483,7 @@ function mountCanvasGlobe(host) {
   }
 
   GEO.warm(() => dead); // the finer and coarser copies of the map are made quietly once the page is up
-  const onFull = () => { if (!dead) { plFor = undefined; paint(); } }; GEO.onFull.push(onFull); // region shapes for searched regions arrive with geo.js
+  const onFull = () => { if (!dead) { plFor = undefined; paint(); } }; GEO.onFull.push(onFull); // region shapes for searched regions arrive with their country's file
   // arrival: spin in from the Americas on the first visit
   shiftTarget = wantShift(); shift = {x: shiftTarget.x, y: shiftTarget.y};
   if (!GLOBE_SEEN && !S.sel && !reduceMotion()) { rot = [95, -12, 0]; K = 0.9; render(); fly(-GLOBE_HOME[0], -GLOBE_HOME[1], 1, 1900); }
@@ -484,12 +492,15 @@ function mountCanvasGlobe(host) {
   let ro = null;
   if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (wrap.clientWidth !== lastW || wrap.clientHeight !== lastH) { layout(); shiftTarget = wantShift(); shift = {x: shiftTarget.x, y: shiftTarget.y}; render(); } }); ro.observe(wrap); }
   let focused = false; // true while the globe is zoomed to fit search results
-  function focusOn(names, pl) { // turn and zoom so every match is in view: regions and towns when there are some, else countries
+  let focusTok = 0;
+  function focusOn(names, pl, go) { // turn and zoom so every match is in view: regions and towns when there are some, else countries
+    const tok = ++focusTok, w = go ? null : placesFor(pl);
+    if (w) { w.then(() => { if (!dead && tok === focusTok && S.hp === pl) focusOn(names, pl, true); }); return; } // first their countries' files
     const pts = [];
     if (pl) {
       const R = window.REGIONS, T = window.TOWNS;
       pl.regions.forEach((id) => { const g = GEO.regionGeom(id); if (g) { const [[w, so], [e, n]] = d3.geoBounds(g); pts.push([w, so], [e, n], [w, n], [e, so]); } else pts.push([R[id].x, R[id].y]); });
-      pl.towns.forEach((id) => pts.push([T.x[id], T.y[id]]));
+      pl.towns.forEach((id) => { if (Number.isFinite(T.x[id])) pts.push([T.x[id], T.y[id]]); });
     }
     const ds = pts.length ? [] : names.map((n) => byN.get(n) || mkD.find((x) => x.n === n)).filter(Boolean);
     if (!pts.length && !ds.length) { if (focused) { focused = false; if (!S.sel) home(); } return; }

@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["UM"]={"build":"2026-12-13a","i":[18466,18467],"arcs":[["ozAw|hGZTEUQQK@FN","044440"],["}{Ay|hG??","00"]],"g":[{"type":"MultiPolygon","arcs":[[[18466]],[[18467]]],"properties":{"c":"Midway Atoll","r":1116}}]};

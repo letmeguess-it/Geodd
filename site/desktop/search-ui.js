@@ -90,6 +90,7 @@ function mountSearch() {
     if (quiet && S.view !== 'globe') return;
     clearTimeout(ft); ft = setTimeout(() => { if (VIEW && VIEW.focusOn) VIEW.focusOn(focus, pl); }, 350);
   }
+  const isArea = (e) => ['state', 'county'].includes(e.pt) || ['island', 'archipelago', 'state', 'province', 'region', 'territory'].includes(e.ov);
   // a state, province, territory or island from the map search that is one of our regions: which one (by name, else by where it is)
   function regionFor(e, c) {
     const RG = window.REGIONS; if (!RG || !c) return -1;
@@ -97,14 +98,21 @@ function mountSearch() {
     RG.forEach((r, i) => { if (r.c === code) mine.push(i); });
     const byName = mine.find((i) => { const r = RG[i]; return [r.n, r.n.replace(/ \(.*\)$/, ''), ...(r.a || '').split('|')].some((x) => x && CLUES.fold(x) === nk); });
     if (byName != null) return byName;
-    if (['state', 'county'].includes(e.pt) || ['island', 'archipelago', 'state', 'province', 'region', 'territory'].includes(e.ov)) { const q = GEO.regionAt(c.n, e.ll); if (q) return q.r; }
+    if (isArea(e)) { const q = GEO.regionAt(c.n, e.ll); if (q) return q.r; }
     return -1;
   }
   const remember = (e) => { if (window.RECENT && e && ['map', 'country', 'region', 'town'].includes(e.type)) RECENT.add(e); }; // recent searches (recent.js)
-  function choosePlace(e) { // a place from the map search: a country or a state is selected; anything else gets a pin, close up
-    remember(e);
+  let placeTok = 0;
+  function choosePlace(e, go) { // a place from the map search: a country or a state is selected; anything else gets a pin, close up
+    if (!go) remember(e);
+    const tok = ++placeTok;
     const c0 = e.cs.length ? BYC.get(e.cs[0]) : null;
     if (c0 && (e.pt === 'country' || e.ov === 'country')) { inp.value = ''; S.q = ''; xb.hidden = true; closeSug(); S.hp = null; S.hl = null; res.hidden = true; select(c0.n); return; }
+    if (c0 && !go && GEO.wants(c0.n) && isArea(e)) { // which of our states it is may need their outlines: fetched first (at most 3 s)
+      inp.value = e.k; closeSug(); const text = inp.value;
+      Promise.race([Promise.all([loadRegionNames(), GEO.load(c0.n)]), new Promise((ok) => setTimeout(ok, 3000))]).then(() => { if (tok === placeTok && inp.value === text) choosePlace(e, true); });
+      return;
+    }
     const ri = c0 && e.pt !== 'house' && e.pt !== 'street' ? regionFor(e, c0) : -1;
     if (ri >= 0 && searchRegion) { closeSug(); searchRegion(ri); if (S.sel !== c0.n) select(c0.n); return; }
     inp.value = e.k; xb.hidden = false; S.q = e.k; closeSug();
@@ -166,7 +174,7 @@ function mountSearch() {
   searchRegion = (id) => { // a state or province clicked on the map
     const r = window.REGIONS && window.REGIONS[id]; if (!r) return;
     const c = BYC.get(r.c) || (r.c === 'GB' ? BYC.get('UK') : null);
-    loadPlaces(); picked = null; shown = null; inp.value = ''; closeSug(); xb.hidden = true; S.q = '';
+    picked = null; shown = null; inp.value = ''; closeSug(); xb.hidden = true; S.q = '';
     showPick({kind: 'region', id, name: r.n.replace(/ \(.*\)$/, ''), sub: c ? c.short : '', code: c ? c.code : r.c}, true, true);
     res.innerHTML += '<button class="ib sclr" data-clr="1" aria-label="Clear the state" title="Clear">✕</button>';
   };
@@ -213,8 +221,9 @@ function mountSearch() {
   document.addEventListener('pointerdown', (e) => { if (!ul.hidden && !e.target.closest('#sbox')) closeSug(); }, true);
   res.addEventListener('click', (e) => { if (e.target.closest('[data-clr]')) { setText(''); return; } const b = e.target.closest('[data-n]'); if (b) pick(b.dataset.n); });
 }
-// Region names (regions.js, 1 MB) and towns (places.js, 4 MB) are only fetched when needed: region names when a country is
-// opened (its region hover names them), both as soon as the search line is used (they feed its index). geo.js comes with them.
-// Every map file carries the same build stamp. Region numbers in geo.js point into regions.js and places.js, so files from
+// Region names (regions.js, 1 MB) and town names (places_lite.js, 3 MB) are only fetched when needed: region names when a country is
+// opened (its region hover names them), both as soon as the search line is used (they feed its index). Outlines and town
+// positions come country by country (borders/<CC>.js, towns/<CC>.js).
+// Every map file carries the same build stamp. Region numbers in the borders and towns point into regions.js, so files from
 // two different builds (an old one still in the browser cache, say) would put one country's regions on another. If the
 // stamps differ, fetch again past the cache once; if they still differ, leave regions and towns off rather than show wrong ones.

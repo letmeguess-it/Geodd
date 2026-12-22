@@ -360,7 +360,7 @@ function syncChrome() {
 function select(name, opts = {}) {
   if (opts.toggle && name && S.sel === name) name = null; // clicking the open country again closes its card
   S.sel = name;
-  if (name) { openCountryData(); S.landing = false; }
+  if (name) { openCountryData(name); S.landing = false; }
   syncURL(true);
   renderCard();
   refresh();
@@ -451,7 +451,7 @@ function applyURL() { // put the page in the state the address bar describes (fi
     S.drive = u.drive;
     if (u.view !== S.view || !VIEW) { S.view = u.view; mountView(); }
     if (searchSet && (u.q || '') !== ($('#sq').value || '').trim()) searchSet(u.q);
-    if (u.sel !== S.sel) { S.sel = u.sel; if (u.sel) openCountryData(); renderCard(); }
+    if (u.sel !== S.sel) { S.sel = u.sel; if (u.sel) openCountryData(u.sel); renderCard(); }
     S.cmp = u.cmp; renderCompare();
     S.landing = false; // 17 Dec: the start screen (welcome and suggested activities) is parked; the Globe opens straight away (see Dev/IDEAS.md, start-screen)
     if (S.landing && VIEW && VIEW.home) VIEW.home();
@@ -524,13 +524,36 @@ function loadRegionNames() {
   return regionsP || (regionsP = loadStamped('shared/geo/regions.js', () => window.REGIONS_BUILD === BUILD && extraFresh())
     .catch(() => { console.warn('Map files are from different builds; regions and towns are switched off.'); window.REGIONS = undefined; }));
 }
-function openCountryData() { GEO.loadFull(); loadRegionNames(); } // a country was opened: its region lines and names
+function openCountryData(n) { loadRegionNames(); if (n) GEO.load(n); } // a country was opened (n): its region names and lines
+// The search line's index: region names, and every town's name, other names, country and size (places_lite.js). Where the towns
+// are comes country by country (towns/<CC>.js), when one is shown: see placesFor.
 function loadPlaces() {
   if (placesStarted) return; placesStarted = true;
-  Promise.all([loadRegionNames(), loadStamped('shared/geo/places.js', () => window.TOWNS_BUILD === BUILD).catch(() => { window.TOWNS = undefined; })]).then(() => {
-    if (!window.REGIONS || !window.TOWNS) { window.REGIONS = undefined; window.TOWNS = undefined; return; }
-    return CLUES.attachAsync(window.REGIONS, window.TOWNS).then(() => { if (searchReapply) searchReapply(); });
-  }).catch(() => {}).then(() => GEO.loadFull());
+  Promise.all([loadRegionNames(), loadStamped('shared/geo/places_lite.js', () => window.TOWNS_BUILD === BUILD).catch(() => { window.TOWNS = undefined; })]).then(() => {
+    const T = window.TOWNS;
+    if (!window.REGIONS || !T) { window.REGIONS = undefined; window.TOWNS = undefined; return; }
+    T.x = new Float64Array(T.n.length).fill(NaN); T.y = new Float64Array(T.n.length).fill(NaN); // not known yet
+    return CLUES.attachAsync(window.REGIONS, T).then(() => { if (searchReapply) searchReapply(); });
+  }).catch(() => {});
+}
+const TOWN_P = new Map(), townFailed = new Set(); // country code -> its towns' positions, on their way
+function loadTowns(cc) { // resolves when they are in, or when they could not be fetched (asked for again after 15 s)
+  if (!TOWN_P.has(cc)) {
+    const file = () => (window.TOWN_XY || {})[cc];
+    TOWN_P.set(cc, loadStamped(`shared/geo/towns/${cc}.js`, () => !!file() && file().build === BUILD).then(() => {
+      const T = window.TOWNS, k = T.cc.indexOf(cc), {x, y} = file(); let j = 0; // in the order of the town numbers
+      T.c.forEach((c, id) => { if (c === k) { T.x[id] = x[j]; T.y[id] = y[j++]; } });
+      delete window.TOWN_XY[cc];
+    }).catch(() => { townFailed.add(cc); setTimeout(() => { townFailed.delete(cc); TOWN_P.delete(cc); }, 15000); }));
+  }
+  return TOWN_P.get(cc);
+}
+// What the map still needs to draw or frame these places ({regions, towns}): null when it has everything, else a promise (at most 6 s)
+function placesFor(pl) {
+  const R = window.REGIONS, T = window.TOWNS, w = []; if (!pl) return null;
+  if (R) new Set(pl.regions.map((id) => R[id].c)).forEach((cc) => { const c = BYC.get(cc); if (c && GEO.wants(c.n)) w.push(GEO.load(c.n)); });
+  if (T) new Set(pl.towns.filter((id) => !Number.isFinite(T.x[id])).map((id) => T.cc[T.c[id]])).forEach((cc) => { if (!townFailed.has(cc)) w.push(loadTowns(cc)); });
+  return w.length ? Promise.race([Promise.all(w), new Promise((ok) => setTimeout(ok, 6000))]) : null;
 }
 
 

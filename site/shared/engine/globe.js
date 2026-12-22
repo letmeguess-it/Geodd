@@ -46,30 +46,39 @@
     let p = 0;
     for (let i = 0; i < n; i++) p = decodeArc(t, i, p, xyz, lv, off, sk, ek, cap);
     off[n] = p;
-    Object.assign(this, {n, N, xyz, lv, off, sk, ek, cap, levelW: t.levels || [0], objects: t.objects});
+    Object.assign(this, {n, N, xyz, lv, off, sk, ek, cap, levelW: t.levels || [0], objects: t.objects, transform: t.transform});
     this.TOP = this.levelW.length - 1; this.L = [];
   }
-  // swap in a finer copy of the same topology (same arcs, more points), decoding a slice of arcs per idle moment; resolves when done
-  Topo.prototype.upgrade = function (t) {
-    const n = this.n, arcs = t.arcs;
-    if (!arcs || arcs.length !== n) return Promise.reject(new Error('topology does not match'));
-    return new Promise((done) => {
-      let N = 0; for (let i = 0; i < n; i++) N += arcs[i][1].length;
-      const xyz = new Float32Array(3 * N), lv = new Uint8Array(N), off = new Uint32Array(n + 1), sk = new Float64Array(n), ek = new Float64Array(n), cap = new Float64Array(6 * n);
-      let i = 0, p = 0;
-      const later = (f) => (window.requestIdleCallback ? requestIdleCallback(f, {timeout: 300}) : setTimeout(f, 16));
+  // swap in finer copies of some arcs (ids: their numbers; arcs: as in the file), decoded a slice per idle moment; resolves when done.
+  // One patch at a time: each one moves the points of the arcs after it
+  Topo.prototype.patch = function (ids, arcs) {
+    const n = this.n, m = ids.length;
+    if (!arcs || arcs.length !== m || ids.some((i) => !(i >= 0 && i < n))) return Promise.reject(new Error('lines do not match the topology'));
+    const job = () => new Promise((done) => {
+      let M = 0; for (let k = 0; k < m; k++) M += arcs[k][1].length;
+      const t = {transform: this.transform, arcs}, X = new Float32Array(3 * M), V = new Uint8Array(M), O = new Uint32Array(m + 1), S = new Float64Array(m), E = new Float64Array(m), Q = new Float64Array(6 * m);
+      let k = 0, p = 0;
+      const later = (f) => (window.requestIdleCallback ? requestIdleCallback(f, {timeout: 60}) : setTimeout(f, 16));
       const step = () => {
         const end = performance.now() + 6;
-        while (i < n && performance.now() < end) for (let k = 0; k < 300 && i < n; k++, i++) p = decodeArc(t, i, p, xyz, lv, off, sk, ek, cap);
-        if (i < n) { later(step); return; }
-        off[n] = p;
-        Object.assign(this, {N, xyz, lv, off, sk, ek, cap, levelW: t.levels || this.levelW});
-        this.TOP = this.levelW.length - 1;
-        this.L = []; // every level is made again from the new points (a countries-only start file has no lines inside countries at any level)
+        while (k < m && performance.now() < end) for (let j = 0; j < 100 && k < m; j++, k++) p = decodeArc(t, k, p, X, V, O, S, E, Q);
+        if (k < m) { later(step); return; }
+        O[m] = p;
+        const at = new Int32Array(n).fill(-1), o0 = this.off; ids.forEach((i, j) => { at[i] = j; });
+        let N = 0; for (let i = 0; i < n; i++) N += at[i] < 0 ? o0[i + 1] - o0[i] : O[at[i] + 1] - O[at[i]];
+        const xyz = new Float32Array(3 * N), lv = new Uint8Array(N), off = new Uint32Array(n + 1); let q = 0;
+        for (let i = 0; i < n; i++) {
+          const j = at[i], fine = j >= 0, s = fine ? O[j] : o0[i], e = fine ? O[j + 1] : o0[i + 1];
+          off[i] = q; xyz.set((fine ? X : this.xyz).subarray(3 * s, 3 * e), 3 * q); lv.set((fine ? V : this.lv).subarray(s, e), q); q += e - s;
+          if (fine) { this.sk[i] = S[j]; this.ek[i] = E[j]; for (let c = 0; c < 6; c++) this.cap[6 * i + c] = Q[6 * j + c]; }
+        }
+        off[n] = q;
+        Object.assign(this, {N, xyz, lv, off, L: []}); // every level is made again from the new points
         done();
       };
       later(step);
     });
+    const r = (this.queue || Promise.resolve()).then(job); this.queue = r.catch(() => {}); return r;
   };
   // points kept at level L (a coarser copy of the arcs), with buffers for one frame's screen positions
   Topo.prototype.lev = function (L) {
