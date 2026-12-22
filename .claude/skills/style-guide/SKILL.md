@@ -79,7 +79,7 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 - One exception, the opening screen (`site/shared/opening/`, 23 Dec): a Blender film of four travellers (2.4 s, repeating while the
   site loads, then 1.6 s of finding the place) and a map that curls into the real globe (2 s; 1.1 s when hurried by a click or key).
   A reload in the same visit skips the first part. Used there only: teal night `#0d373b` to `#1a5f61`, "Geodd" `#ffc53d`, "Odd" and the pen
-  stroke `#ff8068`, "Adventure" `#a5c9c6`, text `#fff3dc` and `#e6efe9`, and the big serif sizes. It is skipped with Reduce motion.
+  stroke `#ff917c`, "Adventure" `#a5c9c6`, text `#fff3dc` and `#e6efe9`, and the big serif sizes. It is skipped with Reduce motion.
 - The map camera moves only through `glide()` / `goTo()` in `map.js` (a spring with no overshoot); never call `easeTo` for a new control.
 
 ## Contrast and text

@@ -1,0 +1,32 @@
+Developer: developer
+Task: opening-and-glide
+Time: 2026-12-22T22:09:34+00:00
+Status: ui-review-failed
+
+Summary:
+After the UI review: lighter coral for Odd and a quieter sky behind the words (contrast measured on six sizes); the words fade out at take-off instead of snapping.
+
+Files in the task (23):
+  CREDITS.md
+  scripts/imagery/build_opening.py
+  scripts/opening/build_films.py
+  scripts/opening/build_map.cjs
+  scripts/opening/travellers.py
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/day-s.webp
+  site/shared/opening/day.webp
+  site/shared/opening/draw.js
+  site/shared/opening/map.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js
+  site/shared/opening/tall-act.mp4
+  site/shared/opening/tall-act.webm
+  site/shared/opening/tall-loop.mp4
+  site/shared/opening/tall-loop.webm
+  site/shared/opening/tall.webp
+  site/shared/opening/wide-act.mp4
+  site/shared/opening/wide-act.webm
+  site/shared/opening/wide-loop.mp4
+  site/shared/opening/wide-loop.webm
+  site/shared/opening/wide.webp

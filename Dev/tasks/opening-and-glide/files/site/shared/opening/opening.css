@@ -3,6 +3,7 @@
 html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-index:200;overflow:hidden;background:#0f4247;cursor:pointer;touch-action:none}
 #opening.go,#opening.out{background:none}
 .op-s{position:absolute;inset:0;background:linear-gradient(#0d373b,#0d373b 30%,#1a5f61);transform-origin:62% 48%;transition:transform 1.5s cubic-bezier(.45,0,.3,1)}
+#opening.wide .op-s::after{content:"";position:absolute;inset:0;background:radial-gradient(44% 52% at 14% 26%,rgba(6,34,38,.62) 30%,#0000)} /* a quieter sky behind the words */
 #opening.act .op-s{transform:scale(1.03)}
 .op-s video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 35%}
 #opening.fit .op-s video{object-fit:contain;object-position:100% 100%;-webkit-mask-image:linear-gradient(#0000 calc(100% - 56.25vw),#000 calc(100% - 48vw));mask-image:linear-gradient(#0000 calc(100% - 56.25vw),#000 calc(100% - 48vw))} /* a squarer window: the whole picture at the bottom, melting into the sky above */
@@ -20,15 +21,15 @@ html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-
 .op-n{font:700 clamp(1.45rem,min(2.9vw,7vh),3.4rem)/1.2 var(--serif);margin-top:.5em!important;white-space:nowrap;color:#fff3dc}
 .op-n del,.op-n ins{display:inline-block;position:relative;text-decoration:none}
 .op-n del{color:#a5c9c6;margin-right:.18em}
-.op-n del::after{content:"";position:absolute;left:-.1em;right:-.1em;top:56%;height:.085em;border-radius:1em;background:#ff8068;transform:rotate(-3deg) scaleX(0);transform-origin:0 50%}
-.op-n b{color:#ff8068;font-weight:inherit}
+.op-n del::after{content:"";position:absolute;left:-.1em;right:-.1em;top:56%;height:.085em;border-radius:1em;background:#ff917c;transform:rotate(-3deg) scaleX(0);transform-origin:0 50%}
+.op-n b{color:#ff917c;font-weight:inherit}
 .op-l{font:400 clamp(1.05rem,min(1.55vw,4vh),1.7rem)/1.4 var(--serif);max-width:21em;margin-top:.75em!important;color:#e6efe9;text-wrap:balance}
 /* the words arrive once: the name, "Adventure", the pen stroke through it, "Oddventure", the line below */
-#opening:not(.again) .op-t{animation:op-in .6s ease both}
-#opening:not(.again) .op-n del{animation:op-in .5s ease .3s both}
+#opening:not(.again) .op-t{animation:op-in .6s ease backwards}
+#opening:not(.again) .op-n del{animation:op-in .5s ease .3s backwards}
 .op-n del::after{animation:op-pen .32s cubic-bezier(.6,0,.3,1) .95s both}
-#opening:not(.again) .op-n ins{animation:op-odd .5s cubic-bezier(.2,.8,.3,1) 1.25s both}
-#opening:not(.again) .op-l{animation:op-in .6s ease 1.6s both}
+#opening:not(.again) .op-n ins{animation:op-odd .5s cubic-bezier(.2,.8,.3,1) 1.25s backwards}
+#opening:not(.again) .op-l{animation:op-in .6s ease 1.6s backwards}
 #opening.again .op-n del::after{animation-duration:.01s;animation-delay:0s}
 @keyframes op-in{from{opacity:0}}
 @keyframes op-pen{to{transform:rotate(-3deg) scaleX(1)}}

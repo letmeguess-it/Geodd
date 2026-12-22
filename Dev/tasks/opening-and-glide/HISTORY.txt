@@ -7,3 +7,11 @@
 2026-12-22T20:33:05+00:00  tests-passed
 2026-12-22T20:39:49+00:00  UI review pass: Dark-mode sky, sun on every shape and style guide are good; in light mode the name still dips for about 0.1 s (P3); nothing blocking (Test/ui-reviews/opening-and-glide_2026-12-22_20-34-44.md)
 2026-12-22T20:39:49+00:00  ui-review-passed
+2026-12-22T21:58:28+00:00  ready-for-test
+2026-12-22T21:59:57+00:00  tests-passed
+2026-12-22T22:07:34+00:00  UI review fail: Coral 'Odd' on the opening is 2.7:1 against the hill on common laptop windows (needs 3:1); lighten it or darken the film behind the words. Rest is good. (Test/ui-reviews/opening-and-glide_2026-12-22_22-00-39.md)
+2026-12-22T22:07:34+00:00  ui-review-failed
+2026-12-22T22:09:37+00:00  ready-for-test
+2026-12-22T22:11:07+00:00  tests-passed
+2026-12-22T22:12:28+00:00  ready-for-test
+2026-12-22T22:13:53+00:00  tests-passed
