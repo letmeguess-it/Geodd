@@ -1,0 +1,20 @@
+Developer: developer
+Task: matching-corners
+Time: 2026-12-22T20:02:15+00:00
+Status: tests-failed
+
+Summary:
+Fixed test_corners: the phone More menu now ends on the 10px line (the first edit had not applied)
+
+Files in the task (11):
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/lookalikes.css
+  site/desktop/practice.css
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/study.css
+  site/desktop/topbar.css
+  site/mobile/mobile.css

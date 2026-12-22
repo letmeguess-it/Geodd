@@ -16,12 +16,12 @@ div.cmp-ph,div.pl-ph,div.cmp-ph img,div.pl-ph img{cursor:default}
 .pl-q{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px 18px;min-width:0}
 .pl-kind{font-size:var(--fs-xs);font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--s1)}
 .pl-ask{font-family:var(--serif);font-weight:600;font-size:var(--fs-xl);margin:2px 0 10px}
-.pl-ph{display:block;width:min(100%,640px,66vh);margin:0 auto;aspect-ratio:4/3;border-radius:var(--r-lg);overflow:hidden;background:var(--surface-3);position:relative}
+.pl-ph{display:block;width:min(100%,640px,66vh);margin:0 auto;aspect-ratio:4/3;border-radius:var(--r-md);overflow:hidden;background:var(--surface-3);position:relative}
 .pl-ph img{width:100%;height:100%;object-fit:contain;display:block}
 .pl-ph.bad img{display:none}
 .pl-ph.bad::after,.pl-ph.none{display:grid;place-items:center;font-size:var(--fs-sm);color:var(--muted)}
 .pl-ph.bad::after{content:"Photo unavailable";position:absolute;inset:0}
-.pl-ph.none{aspect-ratio:4/3;border-radius:var(--r-lg);background:var(--surface-3);text-align:center;padding:0 10px}
+.pl-ph.none{aspect-ratio:4/3;border-radius:var(--r-md);background:var(--surface-3);text-align:center;padding:0 10px}
 .pl-phcr{width:min(100%,640px,66vh);margin:3px auto 0;font-size:var(--fs-sm);line-height:1.3;color:var(--muted);text-align:right} /* the question photo's credit, plain text */
 .pl-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .pl-opts.six{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -38,7 +38,7 @@ div.cmp-ph,div.pl-ph,div.cmp-ph img,div.pl-ph img{cursor:default}
 .pl-o.bad::after{content:"\2717";color:var(--bad)} /* a mark as well as the colour, for people who can't tell red from green */
 .pl-o.dim{opacity:.55}
 .pl-o:disabled{cursor:default}
-.pl-fb{margin-top:14px;border-radius:var(--r-lg);padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
+.pl-fb{margin-top:14px;border-radius:var(--r-md);padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
 .pl-fb.ok{border-left:4px solid var(--ok)}
 .pl-fb.bad{border-left:4px solid var(--bad)}
 .pl-fb.mini{padding:8px 12px}
@@ -58,7 +58,7 @@ div.cmp-ph,div.pl-ph,div.cmp-ph img,div.pl-ph img{cursor:default}
 .pl-side{display:flex;flex-direction:column;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;font-size:var(--fs-sm)}
 /* Practice on desktop (14 Dec): filters, stats and reset in a left column; the question and, beside it, the answer panel fill
    the screen, the panel scrolling on its own when the comparison is open. Phones keep one column (rail contents, question, stats). */
-html:not([data-ui="mobile"]) .pl.pl-pr{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;max-width:none;height:100%;box-sizing:border-box;padding:14px 18px}
+html:not([data-ui="mobile"]) .pl.pl-pr{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;max-width:none;height:100%;box-sizing:border-box;padding:12px}
 html:not([data-ui="mobile"]) .pl-rail{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding-right:2px}
 html:not([data-ui="mobile"]) .pl-rail .pl-head h2{font-size:var(--fs-lg)}
 html:not([data-ui="mobile"]) .pl-rail .pl-head p{font-size:var(--fs-sm);margin:0}

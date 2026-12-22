@@ -1,0 +1,106 @@
+/* photos open on a tap or click and show large while held (app.js): no text selection or system menu on them */
+:is(a.pk-ph,.cmp-ph,a.tw-ph,.pl-ph),:is(a.pk-ph,.cmp-ph,a.tw-ph,.pl-ph) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+div.cmp-ph,div.pl-ph,div.cmp-ph img,div.pl-ph img{cursor:default}
+.cmp-phw .pl-phcr{width:100%;font-size:var(--fs-xs);margin:2px 0 0}
+.pl-qph,.pl-qph img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none} /* a Practice question's photo: no link (no peeking at the answer), still held to see it large */
+@media (hover: none){:is(a.pk-ph,.cmp-ph,a.tw-ph,.pl-ph,.pl-qph) img{pointer-events:none;-webkit-user-drag:none}} /* the press lands on the link, not the picture: no "save image" menu */
+/* ---------- Practice (desktop/play.js, 15 Dec): real Plonk It photos, every answer a guess ---------- */
+.pl{max-width:1180px;margin:0 auto;padding:16px 18px 40px}
+.pl-head h2{font-family:var(--serif);font-size:var(--fs-xl);margin:0 0 4px}
+.pl-head p{margin:0 0 12px;color:var(--text-2);max-width:760px;line-height:1.45}
+.pl-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.pl-filters .chip{cursor:pointer;font-size:var(--fs-sm);min-height:32px;padding:4px 11px}
+.pl-filters .chip[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+.pl-filters select{font:inherit;font-size:var(--fs-sm);padding:5px 8px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+.pl-top{display:inline-flex;gap:6px;align-items:center;font-size:var(--fs-sm);color:var(--text-2)}
+.pl-q{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px 18px;min-width:0}
+.pl-kind{font-size:var(--fs-xs);font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--s1)}
+.pl-ask{font-family:var(--serif);font-weight:600;font-size:var(--fs-xl);margin:2px 0 10px}
+.pl-ph{display:block;width:min(100%,640px,66vh);margin:0 auto;aspect-ratio:4/3;border-radius:var(--r-md);overflow:hidden;background:var(--surface-3);position:relative}
+.pl-ph img{width:100%;height:100%;object-fit:contain;display:block}
+.pl-ph.bad img{display:none}
+.pl-ph.bad::after,.pl-ph.none{display:grid;place-items:center;font-size:var(--fs-sm);color:var(--muted)}
+.pl-ph.bad::after{content:"Photo unavailable";position:absolute;inset:0}
+.pl-ph.none{aspect-ratio:4/3;border-radius:var(--r-md);background:var(--surface-3);text-align:center;padding:0 10px}
+.pl-phcr{width:min(100%,640px,66vh);margin:3px auto 0;font-size:var(--fs-sm);line-height:1.3;color:var(--muted);text-align:right} /* the question photo's credit, plain text */
+.pl-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.pl-opts.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pl-o{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-md);text-align:left;cursor:pointer}
+.pl-o:hover:not(:disabled){border-color:var(--text-2)}
+.pl-o:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pl-o .fl{width:26px;height:17px;flex:none}
+.pl-o>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-key{font-size:var(--fs-sm);color:var(--muted);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 5px;font-variant-numeric:tabular-nums;flex:none}
+.pl-o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface));font-weight:600}
+.pl-o.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.pl-o.ok::after,.pl-o.bad::after{flex:none;margin-left:auto;font-weight:700}
+.pl-o.ok::after{content:"\2713";color:var(--ok)}
+.pl-o.bad::after{content:"\2717";color:var(--bad)} /* a mark as well as the colour, for people who can't tell red from green */
+.pl-o.dim{opacity:.55}
+.pl-o:disabled{cursor:default}
+.pl-fb{margin-top:14px;border-radius:var(--r-md);padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
+.pl-fb.ok{border-left:4px solid var(--ok)}
+.pl-fb.bad{border-left:4px solid var(--bad)}
+.pl-fb.mini{padding:8px 12px}
+.pl-fb>b{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pl-fb .fl,.pl-fig figcaption .fl,.pl-cmp summary .fl,.pl-chips .fl{display:inline-block;width:20px;height:13px;vertical-align:-2px;margin-right:4px}
+.pl-you{display:block;margin-top:3px;color:var(--text-2);font-size:var(--fs-sm)}
+.pl-note{margin:6px 0 0;color:var(--text-2);font-size:var(--fs-sm);line-height:1.45}
+.pl-fbph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.pl-fig{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pl-fig figcaption{font-size:var(--fs-sm);font-weight:600;color:var(--text)}
+.pl-fig .pl-ph{width:100%}
+.pl-cmp{margin-top:12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2)}
+.pl-cmp summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:var(--fs-sm)}
+.pl-cmp .cmp-grid{margin:0;padding:0 8px 8px}
+.pl-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pl-acts .btn .fl{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:5px}
+.pl-side{display:flex;flex-direction:column;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;font-size:var(--fs-sm)}
+/* Practice on desktop (14 Dec): filters, stats and reset in a left column; the question and, beside it, the answer panel fill
+   the screen, the panel scrolling on its own when the comparison is open. Phones keep one column (rail contents, question, stats). */
+html:not([data-ui="mobile"]) .pl.pl-pr{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;max-width:none;height:100%;box-sizing:border-box;padding:12px}
+html:not([data-ui="mobile"]) .pl-rail{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding-right:2px}
+html:not([data-ui="mobile"]) .pl-rail .pl-head h2{font-size:var(--fs-lg)}
+html:not([data-ui="mobile"]) .pl-rail .pl-head p{font-size:var(--fs-sm);margin:0}
+html:not([data-ui="mobile"]) .pl-rail .pl-filters{display:grid;grid-template-columns:1fr 1fr;margin:0;gap:5px}
+html:not([data-ui="mobile"]) .pl-rail .pl-filters .chip{justify-content:center;width:100%;min-height:30px;padding:3px 8px;font-size:var(--fs-sm)}
+html:not([data-ui="mobile"]) .pl-rail .pl-filters select,html:not([data-ui="mobile"]) .pl-rail .pl-top{grid-column:1/-1}
+html:not([data-ui="mobile"]) .pl-rail .pl-filters select{width:100%;margin-top:4px}
+html:not([data-ui="mobile"]) .pl-rail .pl-top{padding:2px 2px 0}
+html:not([data-ui="mobile"]) .pl-rail .pl-side{padding:12px}
+html:not([data-ui="mobile"]) .pl-pr .pl-q{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:18px;min-height:0;overflow:hidden;align-content:start}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>:not(.pl-fbx){grid-column:1}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-paused,html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-wait,html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-empty{grid-column:1/-1}
+html:not([data-ui="mobile"]) .pl-pr .pl-opts{align-self:start}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-ph{width:min(100%,calc((100vh - 330px) * 4 / 3));margin:0}
+html:not([data-ui="mobile"]) .pl-pr .pl-q>.pl-phcr{width:min(100%,calc((100vh - 330px) * 4 / 3));margin:3px 0 0}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx{grid-column:2;grid-row:1/-1;overflow:auto;min-height:0;max-height:100%}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx>.pl-fb{margin-top:0}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx:empty{display:grid;place-items:center;border:1px dashed var(--line-2);border-radius:var(--r-lg);color:var(--muted);font-size:var(--fs-sm);text-align:center;padding:20px}
+html:not([data-ui="mobile"]) .pl-pr .pl-fbx:empty::before{content:"Pick a country (keys 1 to 4). The answer, both photos and the comparison appear here."}
+html:not([data-ui="mobile"]) .pl-pr .pl-fb .pl-acts{position:sticky;bottom:0;background:var(--surface);padding:8px 0 2px}
+html[data-ui="mobile"] .pl-rail{display:contents}
+html[data-ui="mobile"] .pl-pr{display:flex;flex-direction:column}
+html[data-ui="mobile"] .pl-pr .pl-head{order:1}
+html[data-ui="mobile"] .pl-pr .pl-filters{order:2}
+html[data-ui="mobile"] .pl-pr .pl-q{order:3}
+html[data-ui="mobile"] .pl-pr .pl-side{order:4;margin-top:14px}
+.pl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl-stats div{display:flex;flex-direction:column}
+.pl-stats .pl-wide{grid-column:1/-1}
+.pl-stats b{font-size:var(--fs-xl);font-variant-numeric:tabular-nums;line-height:1.1}
+.pl-stats b small{font-size:var(--fs-sm);color:var(--muted)}
+.pl-stats span{color:var(--muted);font-size:var(--fs-sm)}
+.pl-k{font-weight:600;margin:2px 0 6px;font-size:var(--fs-sm)}
+.pl-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pl-chips .chip{font-size:var(--fs-sm);min-height:28px;padding:2px 9px;cursor:pointer}
+.pl-cr{font-size:var(--fs-sm);color:var(--muted);margin:14px 0 0}
+.pl-wait,.pl-empty{padding:30px 10px;text-align:center;color:var(--text-2)}
+.pl-off{padding:12px 0;color:var(--text-2)}
+.pl-off p{margin:0 0 10px;max-width:46ch}
+.pl-paused{padding:40px 10px;display:grid;justify-items:center;text-align:center;gap:6px}
+html[data-ui="mobile"] .pl{padding:10px 10px 30px}
+html[data-ui="mobile"] .pl-q{padding:12px}
+html[data-ui="mobile"] .pl-opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-ui="mobile"] .pl-fbph{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.wb .pl-o .fl{display:inline-block;width:20px;height:13px;vertical-align:-2px;margin-right:4px}

@@ -1,0 +1,33 @@
+2026-12-22T19:31:38+00:00  in-development
+2026-12-22T19:40:05+00:00  ready-for-test
+2026-12-22T19:41:24+00:00  tests-failed
+2026-12-22T19:41:33+00:00  ready-for-test
+2026-12-22T19:42:48+00:00  tests-passed
+2026-12-22T19:50:09+00:00  UI review pass: Corners, edges and Expand Pill are consistent; no blocking problems. Small alignment leftovers from main: search button 1px high, About panel and sideways Key Card 8px from the edge. (Test/ui-reviews/matching-corners_2026-12-22_19-43-07.md)
+2026-12-22T19:50:09+00:00  ui-review-passed
+2026-12-22T19:50:46+00:00  ready-for-test
+2026-12-22T19:52:09+00:00  tests-passed
+2026-12-22T20:00:18+00:00  UI review pass: Second review: no blocking problems. Two fixes are partial: sideways open credits still end 17px in, and the Globe pill still skips most of its growth. (Test/ui-reviews/matching-corners_2026-12-22_20-00-17.md)
+2026-12-22T20:00:18+00:00  ui-review-passed
+2026-12-22T20:00:48+00:00  ready-for-test
+2026-12-22T20:02:10+00:00  tests-failed
+2026-12-22T20:02:16+00:00  ready-for-test
+2026-12-22T20:03:37+00:00  tests-failed
+2026-12-22T20:03:57+00:00  ready-for-test
+2026-12-22T20:05:27+00:00  tests-passed
+2026-12-22T20:06:54+00:00  tests-passed
+2026-12-22T20:12:48+00:00  UI review pass: Third review: opened credits and More menu end on the 10px line (388px with the Key Card open), tab marking same as main's, no regressions (Test/ui-reviews/matching-corners_2026-12-22_20-12-47.md)
+2026-12-22T20:12:48+00:00  ui-review-passed
+2026-12-22T20:21:21+00:00  ready-for-test
+2026-12-22T20:22:43+00:00  tests-failed
+2026-12-22T20:23:38+00:00  ready-for-test
+2026-12-22T20:26:03+00:00  ready-for-test
+2026-12-22T20:30:08+00:00  tests-passed
+2026-12-22T20:36:22+00:00  UI review fail: Phone bottom tabs: with reduced motion the open pill still fades in over 0.3 s (reduced-motion selector too weak in mobile.css); everything else checked is right (Test/ui-reviews/matching-corners_2026-12-22_20-30-34.md)
+2026-12-22T20:36:22+00:00  ui-review-failed
+2026-12-22T20:37:15+00:00  ready-for-test
+2026-12-22T20:38:39+00:00  tests-passed
+2026-12-22T20:44:02+00:00  UI review pass: Reduced motion now switches the phone pill at once; no blocking problems. P3: the open pill covers a bit of the focus ring of the tab to its left (Test/ui-reviews/matching-corners_2026-12-22_20-38-49.md)
+2026-12-22T20:44:02+00:00  ui-review-passed
+2026-12-22T20:51:30+00:00  approved
+2026-12-22T20:51:31+00:00  promoted

@@ -1,0 +1,8 @@
+Test: test_corners
+Test file: Test/tasks/matching-corners/test_corners.py
+Task: matching-corners
+Time: 2026-12-22_20-02-16
+Result: FAILED
+
+Problems (1):
+- Key Card and About do not end on the 12px line

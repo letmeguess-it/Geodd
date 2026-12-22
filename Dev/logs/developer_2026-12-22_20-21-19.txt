@@ -1,0 +1,20 @@
+Developer: developer
+Task: matching-corners
+Time: 2026-12-22T20:21:19+00:00
+Status: ui-review-passed
+
+Summary:
+Owner's request: the upright phone's bottom tabs use the same Expand Pill as the desktop top bar (open tab a pill with its name, the others round icons, 0.4 s); the sideways rail keeps its names; tests added
+
+Files in the task (11):
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/lookalikes.css
+  site/desktop/practice.css
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/study.css
+  site/desktop/topbar.css
+  site/mobile/mobile.css

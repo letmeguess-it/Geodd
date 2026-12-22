@@ -1,0 +1,20 @@
+Developer: tester
+Task: matching-corners
+Time: 2026-12-22T20:23:37+00:00
+Status: tests-failed
+
+Summary:
+test_corners: the earlier wait was not enough; measured that the desktop Key Card waits off-screen up to 7 s on a busy machine before it slides in, always ending at 12px. The test now waits for it to arrive
+
+Files in the task (11):
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/lookalikes.css
+  site/desktop/practice.css
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/study.css
+  site/desktop/topbar.css
+  site/mobile/mobile.css

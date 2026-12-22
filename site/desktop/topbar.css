@@ -1,7 +1,7 @@
 /* no top bar: a sidebar on the left (search, driving-side filter, views, then sign-in, GeoGuessr and About at the bottom); the title sits above the globe */
 h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-xl);margin:0;letter-spacing:-.01em;white-space:nowrap}
 .side{flex:none;width:264px;display:flex;flex-direction:column;gap:14px;padding:12px 10px;border-right:1px solid var(--line);background:var(--surface);position:relative;z-index:50;overflow:visible}
-.abt{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:6px 6px;border-radius:var(--r-md);cursor:pointer;color:var(--text-2);font-size:var(--fs-sm);text-align:left}
+.abt{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:6px 6px;border-radius:50%;cursor:pointer;color:var(--text-2);font-size:var(--fs-sm);text-align:left}
 .abt:hover{background:var(--surface-2);color:var(--text)}
 .abt[aria-expanded="true"]{background:var(--surface-2);color:var(--text)}
 .home{color:inherit;text-decoration:none;border-radius:var(--r-sm);padding:2px 4px;margin:0 -4px}
@@ -56,7 +56,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-xl);margin:0;lett
 .about[hidden]{display:none}
 .about p{margin:0 0 6px}
 .about p:last-child{margin:0}
-.lay-sw{font:inherit;font-size:var(--fs-sm);color:inherit;background:none;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;cursor:pointer}
+.lay-sw{font:inherit;font-size:var(--fs-sm);color:inherit;background:none;border:1px solid var(--line-2);border-radius:var(--r-md);padding:4px 12px;cursor:pointer}
 .lay-sw:hover{background:var(--line)}
 /* the title, centred above the globe (and over the view when the Key Card is open) */
 .ttl{display:none;position:absolute;left:0;right:0;top:0;height:56px;margin:0;align-items:center;justify-content:center;font-size:1.6rem;line-height:1;transition:right .22s ease;z-index:2;pointer-events:none}
@@ -81,7 +81,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-xl);margin:0;lett
 .sres{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:var(--fs-sm);color:var(--text-2);min-width:0;padding:0 2px}
 .sres[hidden]{display:none}
 .sres .fls{display:flex;gap:4px;align-items:center}
-.sres .fls button{border:0;background:transparent;padding:0;cursor:pointer;line-height:0;border-radius:3px}
+.sres .fls button{border:0;background:transparent;padding:0;cursor:pointer;line-height:0;border-radius:var(--r-xs)}
 .sres .fls .fl{width:22px;height:15px}
 .sres .more{color:var(--muted);font-size:var(--fs-sm)}
 .sres .nt{overflow-wrap:anywhere}
@@ -108,7 +108,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-xl);margin:0;lett
 :where(html[data-ui="mobile"]) .mslide::-webkit-scrollbar{display:none}
 :where(html[data-ui="mobile"]) .tabs{flex:none;flex-direction:row;gap:2px}
 :where(html[data-ui="mobile"]) .tab,:where(html[data-ui="mobile"]) .mslide>.sgn,:where(html[data-ui="mobile"]) .mslide>.abt{flex:none;scroll-snap-align:start}
-:where(html[data-ui="mobile"]) .tab{padding:9px 12px 11px;font-size:var(--fs-md);gap:7px;border-radius:9px 9px 0 0}
+:where(html[data-ui="mobile"]) .tab{padding:9px 12px 11px;font-size:var(--fs-md);gap:7px;border-radius:var(--r-md) var(--r-md) 0 0}
 :where(html[data-ui="mobile"]) .tab svg{display:block;width:17px;height:17px}
 :where(html[data-ui="mobile"]) .tab[aria-selected="true"]{background:transparent;box-shadow:none}
 :where(html[data-ui="mobile"]) .tab[aria-selected="true"]::before{left:10px;right:10px;top:auto;bottom:0;width:auto;height:3px;border-radius:3px 3px 0 0}
@@ -159,25 +159,34 @@ html[data-ui="desktop"] .side{width:auto;height:52px;flex-direction:row;align-it
 html[data-ui="desktop"] .side>.ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;height:auto;margin:0;font-size:var(--fs-base);opacity:1;visibility:visible;pointer-events:auto;white-space:nowrap;z-index:1} /* the title in the middle of the bar */
 html[data-ui="desktop"] .side>.ttl .home{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 6px;border-radius:var(--r-md)} /* no glass pill in the bar, also with a country open */
 html[data-ui="desktop"] .sbar{position:relative;flex:0 1 calc(50% - 250px);max-width:440px;min-width:150px;margin-left:auto} /* search on the right, before Sign in and About */
-html[data-ui="desktop"] .sres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-md);padding:5px 8px;box-shadow:var(--shadow);z-index:31}
+html[data-ui="desktop"] .sres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);padding:5px 8px;box-shadow:var(--shadow);z-index:31}
 html[data-ui="desktop"] .sbar:has(.sug:not([hidden])) .sres{display:none} /* the suggestions list takes that spot while open */
 html[data-ui="desktop"] .sbar:not(:focus-within) .sres{display:none} /* only while searching: it would cover the Key Card */
 html[data-ui="desktop"] .sug{left:auto;right:0;top:calc(100% + 6px);width:min(520px,calc(100vw - 24px))} /* opens leftwards from the right-hand search box */
 html[data-ui="desktop"] .fgrp{display:none} /* desktop: the filter is a button on the map (#gfilt) */
 html[data-ui="desktop"] .dchips{flex:none}
 html[data-ui="desktop"] .dchip{flex:none;padding:3px 9px}
-html[data-ui="desktop"] .tabs{flex-direction:row;gap:2px;flex:none;padding:3px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface-2)} /* 15 Dec: the six views grouped in one control */
-html[data-ui="desktop"] .tab{padding:0;width:40px;height:36px;justify-content:center;gap:0;border-radius:var(--r-md)}
-html[data-ui="desktop"] .tab:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
-html[data-ui="desktop"] .tab[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.18)} /* the open view: a raised segment */
-html[data-ui="desktop"] .tab>span,html[data-ui="desktop"] .sgn-t,html[data-ui="desktop"] .abt-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* hidden on screen, still read out */
-html[data-ui="desktop"] .tab svg,html[data-ui="desktop"] .tab[aria-selected="true"] svg{width:30px;height:30px;padding:5px;border-radius:var(--r-md)} /* the view icons are the labels now: a size up */
+/* "Expand Pill" (owner, 23 Dec): the open view is a filled pill with its name, the others are round icons. The group keeps one width,
+   so nothing beside it moves while one pill opens and the other closes. */
+html[data-ui="desktop"] .tabs{flex-direction:row;gap:2px;flex:none;width:344px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2)}
+html[data-ui="desktop"] .tab{flex:1 1 auto;display:grid;grid-template-columns:30px 0fr;justify-content:center;align-items:center;gap:0;height:36px;padding:0 3px;border-radius:999px;font-size:var(--fs-sm);font-weight:600;transition:grid-template-columns .4s cubic-bezier(.2,.8,.2,1),flex-grow .4s cubic-bezier(.2,.8,.2,1),background-color .3s ease,color .3s ease}
+html[data-ui="desktop"] .tab:not([aria-selected="true"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+html[data-ui="desktop"] .tab[aria-selected="true"],html[data-ui="desktop"] .tab-link:is(:hover,:focus-visible){grid-template-columns:30px 1fr;flex-grow:0} /* GitHub is a link, never the open view: it shows its name while pointed at */
+html[data-ui="desktop"] .tab[aria-selected="true"]{background:color-mix(in srgb,var(--ic) 72%,var(--text));color:var(--surface)} /* text at least 4.5:1, light and dark */
+html[data-ui="desktop"] .tab>.tab-n{min-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:opacity .25s ease}
+html[data-ui="desktop"] .tab>.tab-n::before{content:"";display:inline-block;width:2px}html[data-ui="desktop"] .tab>.tab-n::after{content:"";display:inline-block;width:8px}
+html[data-ui="desktop"] .tab[aria-selected="true"]>.tab-n,html[data-ui="desktop"] .tab-link:is(:hover,:focus-visible)>.tab-n{opacity:1}
+html[data-ui="desktop"] .tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){html[data-ui="desktop"] .tab,html[data-ui="desktop"] .tab>.tab-n,html[data-ui="desktop"] .tab svg{transition:none}}
+html[data-ui="desktop"] .tab>.ext,html[data-ui="desktop"] .sgn-t,html[data-ui="desktop"] .abt-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* hidden on screen, still read out */
+html[data-ui="desktop"] .tab svg,html[data-ui="desktop"] .tab[aria-selected="true"] svg{width:30px;height:30px;padding:5px;border-radius:50%;transition:background-color .3s ease,color .3s ease}
+html[data-ui="desktop"] .tab[aria-selected="true"] svg{background:transparent;color:inherit}
 html[data-ui="desktop"] .tab[aria-selected="true"]::before{display:none}
 html[data-ui="desktop"] .sgn{margin:0;position:relative;flex:none}
 html[data-ui="desktop"] .sgn-b{width:36px;height:36px;padding:0;border-radius:50%;gap:0}
 html[data-ui="desktop"] .sgn-pop{left:auto;right:0;top:calc(100% + 8px);bottom:auto}
-html[data-ui="desktop"] .abt{flex:none;padding:4px;position:relative}
-html[data-ui="desktop"] .about{left:auto;right:8px;top:calc(100% + 6px);bottom:auto;max-height:min(70vh,640px);overflow:auto;z-index:70}
+html[data-ui="desktop"] .abt{flex:none;padding:4px;margin-right:-4px;position:relative} /* its circle ends 12px from the edge, like everything below it */
+html[data-ui="desktop"] .about{left:auto;right:12px;top:calc(100% + 6px);bottom:auto;max-height:min(70vh,640px);overflow:auto;z-index:70}
 html[data-ui="desktop"] .side{position:relative} /* the About panel hangs from the bar */
 html[data-ui="mobile"] .fgrp{display:none} /* the Right / Left chips gave way to the map's filter button */
 @media (max-width: 1100px){ html[data-ui="desktop"] .sbar{flex-basis:calc(50% - 140px)} } /* narrow: a shorter search box */
@@ -186,10 +195,10 @@ html[data-ui="mobile"] .fgrp{display:none} /* the Right / Left chips gave way to
    Search and filter leave the bar and float at the top left of the Globe: a round search button that stretches into a bar on hover
    or focus, and a round filter button beside it. Search is only for the Globe; other views have none. ---------- */
 html[data-ui="desktop"] .side>.ttl{position:static;transform:none;order:-3;margin:0 auto 0 0;flex:0 0 auto;min-width:0;overflow:visible;justify-content:flex-start}
-html[data-ui="desktop"] .side>.ttl .home{padding:4px 8px 4px 2px}
+html[data-ui="desktop"] .side>.ttl .home{padding:4px 8px 4px 4px}
 html[data-ui="desktop"] .side>.ttl .hn{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
 html[data-ui="desktop"] .body:has(.stage:not(.on-globe)) .sbar{display:none}
-html[data-ui="desktop"] .sbar{position:absolute;z-index:55;top:calc(100% + 12px);left:12px;flex:none;width:40px;max-width:none;min-width:0;margin:0;transition:width .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="desktop"] .sbar{position:absolute;z-index:55;top:calc(100% + 13px);left:12px;flex:none;width:40px;max-width:none;min-width:0;margin:0;transition:width .26s cubic-bezier(.2,.8,.2,1)}
 html[data-ui="desktop"] .sbar:is(:hover,:focus-within),html[data-ui="desktop"] .sbar:has(.sin:not(:placeholder-shown)){width:min(380px,calc(100vw - 640px))}
 html[data-ui="desktop"] .sbar .sin{height:40px;border-radius:999px;background:var(--pop);box-shadow:var(--shadow);padding-left:40px}
 html[data-ui="desktop"] .sbar .sico{left:14px;top:20px;color:var(--text-2)}

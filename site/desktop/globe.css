@@ -4,7 +4,7 @@
 .gmap .maplibregl-canvas{outline:none}
 .gpin{display:flex;flex-direction:column;align-items:center;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .gpin svg{width:27px;height:41px;order:2}
-.gpin span{order:1;margin-bottom:3px;background:#fff;color:#202124;font:600 12px/1.3 system-ui,sans-serif;padding:2px 7px;border-radius:var(--r-sm);white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.gpin span{order:1;margin-bottom:3px;background:#fff;color:#202124;font:600 12px/1.3 system-ui,sans-serif;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 /* the red pin where the map was clicked to open a district, state or country (map.js syncSelPin): it drops in at each new spot */
 .gpin.spin svg{width:22px;height:33px}
 .gpin.spin.drop{animation:pinDrop .32s cubic-bezier(.3,1.4,.6,1)}
@@ -26,7 +26,10 @@
 .hl.sel{stroke-width:3}
 .lab{fill:var(--text);font-weight:600;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--surface);stroke-linejoin:round;opacity:.92}
 .lab.off{opacity:.3}
-.gctl{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+.gctl{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+html[data-ui="desktop"] .gctl>.ib{width:32px;height:32px} /* one size for every round map button, so their centres line up */
+html[data-ui="desktop"] .gzs{height:32px}
+html[data-ui="desktop"] .maplibregl-ctrl-bottom-right{right:2px;bottom:2px} /* plus MapLibre's own 10px: the credits end on the 12px line too */
 .gmsg{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:var(--pop);border:1px solid var(--line-2);font-size:var(--fs-sm);color:var(--text-2);box-shadow:var(--shadow);transition:opacity .5s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .gmsg.hide{opacity:0}
 .cn.wk,.mk.wk{opacity:.5}
@@ -50,11 +53,11 @@
 :where(html[data-ui="mobile"]) .gmsg{bottom:88px} /* above the map's credit line */
 /* map controls: Terrain sits just above the whole-globe button, so the row stays short */
 /* the map toggles live in one Layers panel (2026-12-14): the button sits on top of the zoom row, the panel opens above it */
-#g-lay{position:absolute;left:0;bottom:calc(100% + 6px);width:34px;height:34px}
+#g-lay{position:absolute;left:0;bottom:calc(100% + 6px);width:32px;height:32px}
 #g-lay .lyr-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px var(--surface)}
 #g-lay .lyr-dot[hidden]{display:none}
 #g-lay[aria-expanded="true"]{background:var(--surface-3);border-color:var(--text-2)}
-.lyrs{position:absolute;left:0;bottom:calc(100% + 46px);min-width:210px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;display:grid;gap:1px;z-index:6}
+.lyrs{position:absolute;left:0;bottom:calc(100% + 44px);min-width:210px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;display:grid;gap:1px;z-index:6}
 .lyrs[hidden]{display:none}
 .lyrs-h{font-size:var(--fs-xs);color:var(--muted);font-weight:600;padding:4px 8px 4px;text-transform:uppercase;letter-spacing:.04em}
 .gctl .lyr{width:auto;height:auto;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:7px 8px;border:0;background:none;border-radius:var(--r-md);font:inherit;font-size:var(--fs-sm);color:var(--text);text-align:left}
@@ -63,17 +66,17 @@
 .gctl .lyr[aria-pressed="true"]{background:none;border:0}
 .gctl .lyr[aria-pressed="true"]:hover{background:var(--surface-2)}
 .lyr-n{flex:1}
-.lyr-sw{width:30px;height:18px;border-radius:var(--r-md);background:var(--line-2);position:relative;flex:none;transition:background .15s}
+.lyr-sw{width:30px;height:18px;border-radius:999px;background:var(--line-2);position:relative;flex:none;transition:background .15s}
 .lyr-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
 .lyr[aria-pressed="true"] .lyr-sw{background:var(--s1)}
 .lyr[aria-pressed="true"] .lyr-sw::after{transform:translateX(12px)}
 @media (prefers-reduced-motion: reduce){.lyr-sw,.lyr-sw::after{transition:none}}
-.bio-leg{position:absolute;left:42px;bottom:calc(100% + 6px);max-height:calc(600% + 36px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);padding:5px 8px;font-size:var(--fs-sm);color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.12);min-width:150px} /* beside the button column, shown while Biomes is on */
+.bio-leg{position:absolute;left:40px;bottom:calc(100% + 6px);max-height:calc(600% + 36px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);padding:5px 8px;font-size:var(--fs-sm);color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.12);min-width:150px} /* beside the button column, shown while Biomes is on */
 .bio-leg[hidden]{display:none}
 .bio-leg summary{cursor:pointer;font-weight:600;color:var(--text)}
 .bio-leg ul{list-style:none;margin:4px 0 2px;padding:0;display:grid;gap:2px}
 .bio-leg li{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.bio-leg i{width:11px;height:11px;border-radius:3px;flex:none;opacity:.8;outline:1px solid rgba(0,0,0,.08)}
+.bio-leg i{width:11px;height:11px;border-radius:var(--r-xs);flex:none;opacity:.8;outline:1px solid rgba(0,0,0,.08)}
 .bio-leg p{margin:2px 0 0;color:var(--muted);font-size:var(--fs-sm)}
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .gctl{gap:4px}
 :where(html[data-ui="mobile"]) .gzs input[type=range]{width:56px}
@@ -91,7 +94,7 @@ html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;t
 html[data-ui="mobile"] .stage.on-globe .gfilt{display:block;position:absolute;top:10px;left:10px;z-index:30} /* 15 Dec: phones too, under the search line */
 html[data-ui] .stage.landing.on-globe .gfilt{display:none} /* not over the start screen */
 html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
-.gfilt-b{width:36px;height:36px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--pop);color:var(--text-2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);position:relative}
+.gfilt-b{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:var(--pop);color:var(--text-2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);position:relative}
 .gfilt-b svg{width:18px;height:18px}
 .gfilt-b:hover{color:var(--text)}
 .gfilt-b[aria-pressed="true"]{color:var(--s1);border-color:var(--s1)}

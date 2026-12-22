@@ -43,11 +43,11 @@
 .stage.study3.shrink #view{right:0}
 .sd3{display:grid;grid-template-columns:260px minmax(0,1fr) 537px;height:100%}
 .sd3-left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--surface)}
-.sd3-left h2{font-family:var(--serif);font-weight:600;font-size:1.35rem;line-height:1.15;margin:0;padding:16px 16px 6px}
-.sd3-prog{display:flex;align-items:center;gap:10px;padding:0 16px 12px;font-size:var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+.sd3-left h2{font-family:var(--serif);font-weight:600;font-size:1.35rem;line-height:1.15;margin:0;padding:16px 12px 6px}
+.sd3-prog{display:flex;align-items:center;gap:10px;padding:0 12px 12px;font-size:var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
 .sd3-lv .sd-sc{color:var(--text-2)} /* 21 Dec: the left pane's counters in --text-2, not --muted (4.3:1, under WCAG AA on the light theme) */
 .sd3-prog .prog-track{flex:1}
-.sd3-lvs{overflow:auto;padding:12px 10px 24px;display:flex;flex-direction:column;align-items:stretch}
+.sd3-lvs{overflow:auto;padding:12px 6px 24px;display:flex;flex-direction:column;align-items:stretch}
 .sd3-lv h3{display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:0 6px;font-size:var(--fs-base)}
 .sd3-lv.on .sd-sn{background:var(--s1);border-color:var(--s1);color:#fff}
 .sd3-lv.full .sd-sn{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -65,7 +65,7 @@
 .sd3-mid li{margin:0 0 8px}
 .sd3-mid .sd-done{margin-left:0}
 .stage.study3.shrink .sd3-right{visibility:hidden}
-.sd3-right{margin:8px;border:1px dashed var(--line-2);border-radius:var(--r-lg);display:grid;place-items:center;color:var(--muted);font-size:var(--fs-sm);text-align:center;padding:16px}
+.sd3-right{margin:12px 12px 12px 4px;border:1px dashed var(--line-2);border-radius:var(--r-lg);display:grid;place-items:center;color:var(--muted);font-size:var(--fs-sm);text-align:center;padding:16px}
 @media (max-width: 1180px){ .sd3{grid-template-columns:220px minmax(0,1fr) 537px} .sd3-mid{padding:18px 18px 40px} }
 /* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .sd-stages{flex-direction:column;align-items:stretch}
 :where(html[data-ui="mobile"]) .sd-arr{transform:rotate(90deg);height:22px}
