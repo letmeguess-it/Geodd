@@ -30,7 +30,8 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 | `--sea`, `--ctx` | | | map sea and countries outside the selection |
 
 - Each view has its own icon colour (`--ic` on `.tab`): globe blue, study amber, look-alikes pink, practice red.
-  Use it only for that view's icon tile, at 15% (24% when selected) with `color-mix(in srgb, var(--ic) 15%, transparent)`.
+  Use it for that view's round icon, at 15% with `color-mix(in srgb, var(--ic) 15%, transparent)`, and for the open view's
+  pill in the desktop top bar: `color-mix(in srgb, var(--ic) 72%, var(--text))` with `--surface` text (4.5:1 in both themes).
 - Tints: mix a variable with `color-mix(in srgb, var(--s1) N%, var(--surface))`; do not invent new colours.
 - Dark mode comes free when only variables are used. Any typed colour must also get a dark value, and needs the lead.
 - No gradients on text or bars, and no purple or violet accents (the UI review's detector flags them as "AI colour palette").
@@ -45,8 +46,16 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 
 ## Spacing and corners
 - Gaps and padding on a 2 px grid, mostly 4, 6, 8, 10, 12 px; panels 10 to 12 px inside.
-- Corners only from `--r-sm` 6px, `--r-md` 9px (buttons, tabs), `--r-lg` 12px (cards, pop-ups), `--r-xl` 16px (sheets);
-  `999px` for pills and chips.
+- Screen edges: everything that touches the side of a view starts and ends on one line, 12px from the edge on desktop
+  (top bar, panels, Key Card, map buttons) and 10px on the phone.
+- Corners, one shape per kind of item, the same on every screen:
+  - circle (`50%`): buttons that hold only an icon (close, zoom, layers, filter, About, sign-in), all the same size within a group;
+  - pill (`999px`): small choices, tags and labels (chips, clue types, counts, search box, sliders, switches);
+  - `--r-md` 9px: buttons with words, photos, and boxes inside a panel;
+  - `--r-lg` 12px: panels, cards, menus, lists, pop-ups, tooltips; a two-part switch is 12px outside and 9px inside;
+  - `--r-xl` 16px: only the top of a sheet that slides up on the phone;
+  - `--r-sm` 6px: tick boxes, number keys, small rows and fields; `--r-xs` 3px: flags, colour squares, thin bars.
+  The one exception: the phone Key Card's Drives / Call / Language boxes hold two lines, so they are 9px, not pills.
 
 ## Controls
 - Button (`.btn`): 1px `--line-2` border, `--surface` background, `--r-md` corners, 7px 14px padding, at least 38 px
@@ -60,6 +69,8 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
   `outline: 2px solid var(--focus); outline-offset: 2px` on `:focus-visible`.
 
 ## Motion
+- "Expand Pill" (desktop top bar, `.tabs`): the open view grows into a pill with its name while the last one closes, 0.4 s
+  `cubic-bezier(.2,.8,.2,1)`; the group keeps one width. The only longer motion, and only here.
 - Short and calm: 0.15 to 0.26 s. Easing `ease` or `cubic-bezier(.2,.8,.2,1)`. No bounce or elastic overshoot,
   no endless animation on controls or text.
 - Animate `transform` and `opacity`, not layout sizes, where possible.

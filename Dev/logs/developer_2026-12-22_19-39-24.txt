@@ -1,0 +1,20 @@
+Developer: developer
+Task: matching-corners
+Time: 2026-12-22T19:39:24+00:00
+Status: in-development
+
+Summary:
+Frontend: one shared set of corners on every screen (new --r-xs), one edge line per layout (12px desktop, 10px phone), equal round map buttons, and the desktop tabs as an Expand Pill that shows the open view's name; style guide updated
+
+Files in the task (11):
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/lookalikes.css
+  site/desktop/practice.css
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/study.css
+  site/desktop/topbar.css
+  site/mobile/mobile.css

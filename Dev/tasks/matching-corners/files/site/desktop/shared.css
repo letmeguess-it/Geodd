@@ -1,0 +1,103 @@
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhone/iPad Safari and Chrome enlarge small text in landscape (the map credits turned huge); keep our sizes */
+:root{
+  color-scheme: light;
+  --surface:#fcfcfb; --surface-2:#f3f2ee; --surface-3:#e9e7e1; --line:#dedcd5; --line-2:#c9c7bf;
+  --text:#0b0b0b; --text-2:#52514e; --muted:#7a7972;
+  --s1:#2a78d6; --s2:#eb6834;
+  --sea:#eef3f7; --ctx:#e3e1da; --focus:#0b0b0b;
+  --pop:#ffffff; --shadow:0 8px 28px rgb(0 0 0 / .16);
+  --glass-a:60%; /* how solid the glass panels are: 40% see-through */ --glass-hi:rgb(255 255 255 / .7); --glass-edge:rgb(255 255 255 / .55);
+  --brand:#e8323b; /* the red of the GeoGuessr pin, for the link to the official game */
+  --ok:#1f8a4c; --bad:#c33a32; /* right / done and wrong: one green and one red everywhere */
+  /* design system (Dec 16): every text size and corner comes from these few steps, so screens look like one family.
+     Nothing under 11px: --fs-xs is only for short UPPERCASE labels and counters; normal text starts at --fs-sm (12px) */
+  --fs-xs:.8rem; --fs-sm:.86rem; --fs-md:.93rem; --fs-base:1rem; --fs-lg:1.15rem; --fs-xl:1.4rem;
+  --r-xs:3px; --r-sm:6px; --r-md:9px; --r-lg:12px; --r-xl:16px;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface:#1a1a19; --surface-2:#232322; --surface-3:#2d2c2a; --line:#383734; --line-2:#4a4944;
+    --text:#f0efec; --text-2:#c3c2b7; --muted:#97968d;
+    --s1:#3987e5; --s2:#d95926;
+    --sea:#1f2327; --ctx:#2a2a28; --focus:#f0efec;
+    --pop:#2a2927; --shadow:0 8px 28px rgb(0 0 0 / .5);
+    --glass-hi:rgb(255 255 255 / .08); --glass-edge:rgb(255 255 255 / .12);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface:#1a1a19; --surface-2:#232322; --surface-3:#2d2c2a; --line:#383734; --line-2:#4a4944;
+  --text:#f0efec; --text-2:#c3c2b7; --muted:#97968d;
+  --s1:#3987e5; --s2:#d95926;
+  --sea:#1f2327; --ctx:#2a2a28; --focus:#f0efec;
+  --pop:#2a2927; --shadow:0 8px 28px rgb(0 0 0 / .5);
+  --glass-hi:rgb(255 255 255 / .08); --glass-edge:rgb(255 255 255 / .12);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--surface);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,.t:focus-visible,.chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.body{flex:1;min-height:0;display:flex;position:relative}
+.ib{width:28px;height:28px;border:1px solid var(--line-2);background:var(--surface);border-radius:50%;cursor:pointer;display:inline-grid;place-items:center;line-height:1;padding:0;flex:none}
+.ib:hover{background:var(--surface-3)}
+.ib[aria-pressed="true"]{background:var(--surface-3);border-color:var(--text-2)}
+/* stage: the view fills it, the Key Card floats on top */
+.stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.stage.on-globe #view{top:56px}
+#view{position:absolute;inset:0;overflow:auto;transition:right .22s ease}
+#view.fill{overflow:hidden}
+.stage.shrink #view{right:537px}
+.fl{display:inline-block;width:20px;height:13px;border-radius:var(--r-xs);overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none;vertical-align:middle}
+.fl svg{width:100%;height:100%;display:block}
+.muted{color:var(--muted)}
+/* tooltip */
+.tip{position:fixed;z-index:70;pointer-events:none;background:var(--pop);border:1px solid var(--line-2);box-shadow:var(--shadow);border-radius:var(--r-lg);padding:8px 10px;width:max-content;max-width:260px;font-size:var(--fs-sm);line-height:1.38;color:var(--text-2)}
+.tip[hidden]{display:none}
+.tip .h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);font-size:var(--fs-sm)}
+.tip .tt{font-weight:700;color:var(--text);margin-bottom:3px;font-size:var(--fs-sm)}
+.tip .tt .fl{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:5px}
+.tip .big{display:flex;justify-content:center;margin:5px 0}
+.tip .tp{margin-top:3px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:1px 9px;font-size:var(--fs-sm);color:var(--text-2);cursor:help}
+.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-md);padding:7px 14px;min-height:38px;cursor:pointer;font-size:var(--fs-sm)}
+.btn:hover{border-color:var(--text-2)}
+.btn.pri{background:var(--text);color:var(--surface);border-color:var(--text)}
+.btn.pri .muted{color:inherit;opacity:.6;font-size:var(--fs-sm);margin-left:4px}
+.prog-track{height:6px;border-radius:var(--r-xs);background:var(--surface-3);overflow:hidden;margin-top:3px}
+.prog-track i{display:block;height:100%;background:var(--ok);border-radius:var(--r-xs)}
+.prog-track i.s{background:var(--s1)}
+/* phones: one tab at a time. A row of tabs that slides sideways (views, GitHub, Sign in, GeoGuessr, About), then one line with
+   the search and the driving-side switch; the rest of the screen is the open view, with the Key Card as a sheet at the bottom */
+/* mobile layout (data-ui, set by shared/engine/layout.js) */
+:where(html[data-ui="mobile"]) .body{flex-direction:column;overflow-x:hidden}
+:where(html[data-ui="mobile"]) .stage.on-globe #view{top:0}
+:where(html[data-ui="mobile"]) .stage.shrink #view{right:0}
+.body.immersive .stage.on-globe #view{top:0}
+.bio-k{font-weight:600;color:var(--text);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.04em}
+.bio-bar{display:flex;flex:1 1 100%;height:6px;border-radius:var(--r-xs);overflow:hidden;background:var(--line);order:3}
+.bio-bar i{display:block;height:100%;opacity:.85}
+.bio-t{display:flex;flex-wrap:wrap;gap:2px 10px}
+.bio-t>span{display:inline-flex;align-items:center;gap:4px}
+.bio-t>span>i,.bio-tp>i{width:9px;height:9px;border-radius:var(--r-xs);display:inline-block;opacity:.85;flex:none}
+.bio-tp>i{margin-right:4px;vertical-align:-1px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.tip .tlw{margin-top:5px;font-size:var(--fs-sm);color:var(--text)}
+.tip.tip-ph{width:340px;max-width:min(340px,calc(100vw - 12px));padding:0;overflow:hidden} /* a photo's tooltip: large, beside the card */
+.tip.tip-ph .tph{background:var(--surface-3);aspect-ratio:3/2;display:flex;align-items:center;justify-content:center}
+.tip.tip-ph .tph img{width:100%;height:100%;object-fit:contain;display:block}
+.tip.tip-ph .tt{margin:9px 12px 2px;font-size:var(--fs-xs);letter-spacing:.04em;text-transform:uppercase;color:var(--s1)}
+.tip.tip-ph .tp{margin:4px 12px 0;font-size:var(--fs-sm);color:var(--text)}
+.tip.tip-ph .tmore{color:var(--muted);font-size:var(--fs-sm)}
+.tip.tip-ph .tcr{margin:8px 12px 10px;font-size:var(--fs-sm);color:var(--muted)}
+/* desktop: the side panel is one row across the top (2026-12-13), so the views get the full width. Left to right: the title
+   (home), search, the driving-side switch, the views as icons (names in their tooltips and for screen readers), then Sign in and
+   About as icons whose panels drop down. app.js (placeChrome) moves the title into the bar; phones keep their own layout above */
+html[data-ui="desktop"] .body{flex-direction:column}
+html[data-ui="desktop"] .stage.on-globe #view{top:0} /* no title band over the globe: the title is in the bar */
+.pk-down{position:fixed;left:50%;bottom:calc(12px + var(--nav-h, env(safe-area-inset-bottom, 0px)));transform:translateX(-50%);z-index:1000;width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-lg);background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:var(--fs-sm);line-height:1.35}
+.pk-down[hidden]{display:none}
+.pk-down-x{border:0;background:none;font-size:var(--fs-lg);line-height:1;cursor:pointer;color:inherit;padding:0 2px}
