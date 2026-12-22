@@ -1,0 +1,20 @@
+Developer: developer
+Task: matching-corners
+Time: 2026-12-22T19:41:31+00:00
+Status: tests-failed
+
+Summary:
+Fixed test_corners: two hand-typed corners left in topbar.css now use the shared set; open-tab colour darkened a touch for 4.5:1 contrast
+
+Files in the task (11):
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/lookalikes.css
+  site/desktop/practice.css
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/study.css
+  site/desktop/topbar.css
+  site/mobile/mobile.css

@@ -1,0 +1,113 @@
+{
+ "task": [
+  {
+   "antipattern": "bounce-easing",
+   "name": "Bounce or elastic easing",
+   "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly \u2014 use exponential easing (ease-out-quart/quint/expo) instead.",
+   "severity": "advisory",
+   "category": "slop",
+   "file": "site/desktop/globe.css",
+   "line": 10,
+   "snippet": "cubic-bezier(.3, 1.4, .6, 1)",
+   "advisory": true
+  },
+  {
+   "antipattern": "clipped-overflow-container",
+   "name": "Positioned child clipped by overflow container",
+   "description": "A clipping container (overflow hidden or clip) wrapping an absolutely-positioned child cuts off tooltips, menus, and popovers that need to escape. Let the overflow be visible, or move the positioned layer out of the clip.",
+   "severity": "advisory",
+   "category": "quality",
+   "file": "site/index.html",
+   "line": 56,
+   "snippet": "main.stage clips positioned div.gfilt-m",
+   "advisory": true
+  },
+  {
+   "antipattern": "overused-font",
+   "name": "Overused font",
+   "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "site/index.html",
+   "line": 0,
+   "snippet": "Primary font: roboto"
+  },
+  {
+   "antipattern": "pulsing-dot",
+   "name": "Pulsing status dot",
+   "description": "Small pulsing status dots simulate liveness decoratively. Reserve pulse animation for indicators tied to genuinely live, changing data; a static indicator with clear labeling is honest and calmer.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "site/index.html",
+   "line": 0,
+   "snippet": ".maplibregl-user-location-dot:before \u2014 15x15px dot with infinite \"maplibregl-user-location-dot-pulse\" animation"
+  },
+  {
+   "antipattern": "bounce-easing",
+   "name": "Bounce or elastic easing",
+   "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly \u2014 use exponential easing (ease-out-quart/quint/expo) instead.",
+   "severity": "advisory",
+   "category": "slop",
+   "file": "site/mobile/mobile.css",
+   "line": 156,
+   "snippet": "cubic-bezier(.2, .9, .25, 1.2)",
+   "advisory": true
+  }
+ ],
+ "main": [
+  {
+   "antipattern": "bounce-easing",
+   "name": "Bounce or elastic easing",
+   "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly \u2014 use exponential easing (ease-out-quart/quint/expo) instead.",
+   "severity": "advisory",
+   "category": "slop",
+   "file": "site/desktop/globe.css",
+   "line": 10,
+   "snippet": "cubic-bezier(.3, 1.4, .6, 1)",
+   "advisory": true
+  },
+  {
+   "antipattern": "clipped-overflow-container",
+   "name": "Positioned child clipped by overflow container",
+   "description": "A clipping container (overflow hidden or clip) wrapping an absolutely-positioned child cuts off tooltips, menus, and popovers that need to escape. Let the overflow be visible, or move the positioned layer out of the clip.",
+   "severity": "advisory",
+   "category": "quality",
+   "file": "site/index.html",
+   "line": 56,
+   "snippet": "main.stage clips positioned div.gfilt-m",
+   "advisory": true
+  },
+  {
+   "antipattern": "overused-font",
+   "name": "Overused font",
+   "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "site/index.html",
+   "line": 0,
+   "snippet": "Primary font: roboto"
+  },
+  {
+   "antipattern": "pulsing-dot",
+   "name": "Pulsing status dot",
+   "description": "Small pulsing status dots simulate liveness decoratively. Reserve pulse animation for indicators tied to genuinely live, changing data; a static indicator with clear labeling is honest and calmer.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "site/index.html",
+   "line": 0,
+   "snippet": ".maplibregl-user-location-dot:before \u2014 15x15px dot with infinite \"maplibregl-user-location-dot-pulse\" animation"
+  },
+  {
+   "antipattern": "bounce-easing",
+   "name": "Bounce or elastic easing",
+   "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly \u2014 use exponential easing (ease-out-quart/quint/expo) instead.",
+   "severity": "advisory",
+   "category": "slop",
+   "file": "site/mobile/mobile.css",
+   "line": 142,
+   "snippet": "cubic-bezier(.2, .9, .25, 1.2)",
+   "advisory": true
+  }
+ ],
+ "added": []
+}

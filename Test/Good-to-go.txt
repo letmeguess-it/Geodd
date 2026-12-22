@@ -574,3 +574,24 @@ Files going to main:
   site/desktop/globe-view.js
   site/desktop/keycard.js
   site/shared/engine/map.js
+========================================================================
+Task: matching-corners
+Time: 2026-12-22T20:51:30+00:00
+Confirmed by: Ajeeth
+Confirmation message:
+  Approve it (option picked on the decision card "Approve the matching corners and tab motion for the live site?")
+Passing test report: Test/reports/matching-corners_2026-12-22_20-37-15.md
+UI review: Test/ui-reviews/matching-corners_2026-12-22_20-38-49.md
+main at approval: 3232c5c
+Files going to main:
+  site/desktop/app.js
+  site/desktop/compare.css
+  site/desktop/globe.css
+  site/desktop/keycard.css
+  site/desktop/lookalikes.css
+  site/desktop/practice.css
+  site/desktop/shared.css
+  site/desktop/start.css
+  site/desktop/study.css
+  site/desktop/topbar.css
+  site/mobile/mobile.css
