@@ -43,3 +43,26 @@ Once an idea is developed, tested and live on `main`, it is removed from this fi
 - **Known problem:** the owner reports bugs; none are listed yet. To do: collect them, then fix before turning it back on.
 - **Phone notes:** the new phone Globe (floating search circle, filter button) was built with the start screen switched off.
   When it returns, check that it does not hide the search circle, and that its "Start typing" button opens the search.
+
+## round-review: show which clues a player missed in a GeoGuessr game
+- **Status:** parked (2026-12-22) by the owner, after a feasibility check and mock-ups
+- **Owner's words:** "How about after a round on geoguessr, the player can take their stats from that round and verify it against
+  our dashboard? If they paste that link on a tab in our dashboard, our dashboard should show what all they missed from the
+  metas that they saw in that round?"
+- **Restated:** after a GeoGuessr game, Geodd shows, round by round, the clues that would have given the country away, and
+  sends the missed ones to Practice.
+- **Checked on 2026-12-22 (test requests without a login, made-up game ids):**
+  - The game, results and duel addresses answer "401, log in first", with no header letting other websites read them. So a
+    pasted result link alone can't work on a static site, and Geodd must never ask for a player's GeoGuessr login.
+  - Published scripts that run on geoguessr.com read each round's real and guessed coordinates, so a bookmark button could
+    probably do the same (not tried). GeoGuessr's terms (updated 1 December 2026, section 7) restrict automatic programs and
+    scripts, so ask GeoGuessr before building one.
+- **Suggested design:** "Review a game" inside Practice. Per round the player picks the real and the guessed country; Geodd shows
+  the clues that tell the two apart (existing look-alike notes and Plonk It photos); the player marks each one "I missed it",
+  "I noticed it" or "Not in my round"; missed ones go to Practice. An optional Google Maps link adds region clues and a way
+  back to the spot. Mock-ups: `/mnt/project-files/round-review/`.
+- **Pros:** works on phones and computers, needs no backend, login or permission, reuses today's data.
+- **Cons:** the player types in up to five rounds; some won't bother.
+- **Risks:** Geodd can't see the photo, so it can only suggest likely clues; the player has to confirm them.
+- **Open questions:** Would GeoGuessr allow a one-click import? What does the Maps link from its results screen look like (check
+  with a real game)? What to show when the country was right but the region was wrong?
