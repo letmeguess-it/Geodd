@@ -86,7 +86,7 @@ async function phone(b) {
   await view(p, 'look-alikes'); need(near((await box(p, '.tw-item')).l, 10), 'phone look-alikes: panels are not on the 10px line');
   await view(p, 'study'); need((await radius(p, '.sd-stage')) === '9px', 'phone study: stages are not 9px');
   await view(p, 'globe'); await card(p);
-  need(await p.evaluate(() => [...document.querySelectorAll('.mn, .mn svg, .mn>span')].every((e) => getComputedStyle(e).transitionProperty === 'none')), 'reduced motion: the phone tabs still animate');
+  need(await p.evaluate(() => [...document.querySelectorAll('.mn, .mn svg, .mn>span')].every((e) => getComputedStyle(e).transitionProperty === 'none') && [...document.querySelectorAll('.mn')].every((e) => getComputedStyle(e, '::before').transitionProperty === 'none')), 'reduced motion: the phone tabs still animate');
   const a = await box(p, '.card .kc-l2>.pill'), c = await box(p, '.card .pk-c');
   need(near(a.l, c.l), 'phone Key Card: facts and clue types do not share a left edge');
   need((await radius(p, '.card')) === '16px 16px 0px 0px', 'phone Key Card: top corners are not 16px');

@@ -23,3 +23,7 @@
 2026-12-22T20:23:38+00:00  ready-for-test
 2026-12-22T20:26:03+00:00  ready-for-test
 2026-12-22T20:30:08+00:00  tests-passed
+2026-12-22T20:36:22+00:00  UI review fail: Phone bottom tabs: with reduced motion the open pill still fades in over 0.3 s (reduced-motion selector too weak in mobile.css); everything else checked is right (Test/ui-reviews/matching-corners_2026-12-22_20-30-34.md)
+2026-12-22T20:36:22+00:00  ui-review-failed
+2026-12-22T20:37:15+00:00  ready-for-test
+2026-12-22T20:38:39+00:00  tests-passed

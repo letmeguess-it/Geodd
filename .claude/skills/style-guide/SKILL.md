@@ -31,7 +31,7 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 
 - Each view has its own icon colour (`--ic` on `.tab`): globe blue, study amber, look-alikes pink, practice red.
   Use it for that view's round icon, at 15% with `color-mix(in srgb, var(--ic) 15%, transparent)`, and for the open view's
-  pill in the desktop top bar: `color-mix(in srgb, var(--ic) 72%, var(--text))` with `--surface` text (4.5:1 in both themes).
+  pill in the desktop top bar and the phone's bottom tabs: `color-mix(in srgb, var(--ic) 72%, var(--text))` with `--surface` text (4.5:1 in both themes).
 - Tints: mix a variable with `color-mix(in srgb, var(--s1) N%, var(--surface))`; do not invent new colours.
 - Dark mode comes free when only variables are used. Any typed colour must also get a dark value, and needs the lead.
 - No gradients on text or bars, and no purple or violet accents (the UI review's detector flags them as "AI colour palette").
