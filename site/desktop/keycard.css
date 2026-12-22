@@ -70,9 +70,14 @@
 .kc-tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line-2)}
 .kc-tab:focus-visible{outline:2px solid var(--text-2);outline-offset:1px}
 .kc-r{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;flex:0 1 auto;min-height:0;overflow:auto}
-.kc-b[hidden],.kc-r[hidden],.kc-x[hidden]{display:none}
-/* the Key Card's Compare tab: look-alikes to compare with, then any country from a list */
-.kc-x{padding:8px 10px 12px;display:flex;flex-direction:column;gap:7px;flex:0 1 auto;min-height:0;overflow:auto}
+.kc-b[hidden],.kc-r[hidden]{display:none}
+/* long text: its first sentence, the rest behind More */
+.kc-fold>summary{list-style:none;cursor:pointer;min-height:24px}
+.kc-fold>summary::-webkit-details-marker{display:none}
+.kc-fold>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.kc-more{font-weight:600;color:var(--text-2);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.kc-more::after{content:"More"}
+.kc-fold[open] .kc-more::after{content:"Less"}
 .rt-map svg{width:100%;height:auto;max-height:330px;display:block;font-family:inherit}
 .rt-lg{display:flex;flex-direction:column;gap:3px;font-size:var(--fs-sm);color:var(--text-2)}
 .rt-lg div{display:flex;align-items:center;gap:7px;line-height:1.3}
@@ -80,7 +85,7 @@
 .rt-sw.zone{width:12px;height:12px;border-radius:50%;border:1px dashed var(--muted);background:transparent;margin:0 3px}
 .rt-sw.hub{width:7px;height:7px;border-radius:50%;background:var(--text);margin:0 5.5px}
 .rt-s{font-size:var(--fs-sm);line-height:1.42;color:var(--text);margin:0}
-.rt-n{font-size:var(--fs-sm);line-height:1.38;color:var(--muted);margin:0;border-top:1px solid var(--line);padding-top:6px}
+.rt-n{font-size:var(--fs-sm);line-height:1.38;color:var(--text-2);margin:0;border-top:1px solid var(--line);padding-top:6px}
 .rt-k{font-size:var(--fs-xs);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
 /* the Key Card never takes more than about half the screen, so the selected country stays in view above it; longer cards scroll inside */
 :where(html[data-ui="mobile"]) .card{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:55vh;max-height:55dvh;border-radius:16px 16px 0 0;transform:translateY(105%);z-index:40}
@@ -121,7 +126,7 @@
 .kc-l2 .pill{flex:none;font-size:var(--fs-sm);padding:0 8px 0 5px;line-height:1.55}
 .kc-l2 .pill svg{width:18px;height:11px}
 .kc-l2 .pill.call{padding:0 8px}
-/* Key Card (14 Dec): 40% wider; language and Compare in the header; Plonk It photos as sub-tabs in the Clues tab */
+/* Key Card (14 Dec): 40% wider; language in the header; Plonk It photos as sub-tabs in the Clues tab */
 .kc-l2{flex-wrap:wrap;align-items:center;row-gap:4px}
 .kc-h .kc-lg{position:static}
 .kc-l2 .kc-lg{display:flex} /* laid out like the two pills beside it, so all three sit on one line */
@@ -145,7 +150,6 @@
 .pk-col{min-width:0;display:flex;flex-direction:column;gap:6px}
 .pk-hd{display:flex;align-items:baseline;gap:8px}
 .pk-hd b{font-size:var(--fs-md);color:var(--text)}
-.pk-hd span{font-size:var(--fs-sm);color:var(--muted)}
 .pk-hd a{margin-left:auto;font-size:var(--fs-sm);color:var(--s1);text-decoration:none}
 .pk-hd a:hover{text-decoration:underline}
 .pk-sum{margin:0;font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)}

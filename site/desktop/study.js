@@ -30,7 +30,7 @@ const STEPS = [
     pts: ['Material and cross-section: wood, round or square concrete, steel.', 'Holes and slots: holey Hungary and Romania, slotted Poland, ladder poles in Brazil.', 'Stripes and paint: Japan, Taiwan and South Korea stripe theirs differently.'],
     ex: () => C.filter((c) => isTop50(c) && c.po && c.pO.none !== 'yes')},
   {lv: 'Pro', t: 'Look-alike pairs, continent by continent', why: 'Most lost points come from neighbours that share a language, plates or roads.',
-    pts: ['Go through one continent at a time in Look-alikes; each pair says what splits it.', 'Open both Key Cards of a pair (⇄ Compare) and look at the Plonk It photos side by side.', 'Watch for driving side flips between neighbours (Thailand and Laos, Uganda and Rwanda).'],
+    pts: ['Go through one continent at a time in Look-alikes; each pair says what splits it.', 'Press Compare on a pair to see its Plonk It photos side by side.', 'Watch for driving side flips between neighbours (Thailand and Laos, Uganda and Rwanda).'],
     ex: () => [], go: {view: 'look-alikes', label: 'Open Look-alikes'}},
   {lv: 'Pro', t: 'Every country, every clue', why: 'Small territories and rare countries decide close games.',
     pts: ['Go beyond the 50 most-played countries: the small territories and rare countries.', 'Take one continent at a time and open each country\'s Key Card.', 'Click a state on the map: the Key Card narrows its clues to that state.'],
