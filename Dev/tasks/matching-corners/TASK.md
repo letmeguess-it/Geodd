@@ -27,7 +27,9 @@ Working copies live in `files/`, at their repository path (files/site/desktop/ap
   are all one size, with their centres in line.
 - Desktop top bar, "Expand Pill" (owner's reel): the open view is a filled pill with its icon and name; the others are round
   icons; switching grows one pill while the other closes, in 0.4 s, and the group keeps its width. GitHub shows its name while
-  pointed at. Reduced motion switches at once. The phone's bottom tabs already show their names and do not change.
+  pointed at. Reduced motion switches at once. 
+  The upright phone's bottom tabs move the same way
+  (owner, 23 Dec); sideways, the rail at the left keeps its names under the icons, because a pill would not fit.
 - The style guide lists the shapes, the edge line and the new motion.
 
 ## Task-specific tests the Tester should add

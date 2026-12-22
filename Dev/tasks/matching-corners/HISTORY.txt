@@ -18,3 +18,8 @@
 2026-12-22T20:06:54+00:00  tests-passed
 2026-12-22T20:12:48+00:00  UI review pass: Third review: opened credits and More menu end on the 10px line (388px with the Key Card open), tab marking same as main's, no regressions (Test/ui-reviews/matching-corners_2026-12-22_20-12-47.md)
 2026-12-22T20:12:48+00:00  ui-review-passed
+2026-12-22T20:21:21+00:00  ready-for-test
+2026-12-22T20:22:43+00:00  tests-failed
+2026-12-22T20:23:38+00:00  ready-for-test
+2026-12-22T20:26:03+00:00  ready-for-test
+2026-12-22T20:30:08+00:00  tests-passed

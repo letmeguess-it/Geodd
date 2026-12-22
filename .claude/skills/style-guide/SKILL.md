@@ -69,8 +69,8 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
   `outline: 2px solid var(--focus); outline-offset: 2px` on `:focus-visible`.
 
 ## Motion
-- "Expand Pill" (desktop top bar, `.tabs`): the open view grows into a pill with its name while the last one closes, 0.4 s
-  `cubic-bezier(.2,.8,.2,1)`; the group keeps one width. The only longer motion, and only here.
+- "Expand Pill" (desktop top bar, `.tabs`; upright phone's bottom tabs, `.mnav`): the open view grows into a pill with its name while the last one closes, 0.4 s
+  `cubic-bezier(.2,.8,.2,1)`; the group keeps one width. The only longer motion, and only in these two.
 - Short and calm: 0.15 to 0.26 s. Easing `ease` or `cubic-bezier(.2,.8,.2,1)`. No bounce or elastic overshoot,
   no endless animation on controls or text.
 - Animate `transform` and `opacity`, not layout sizes, where possible.

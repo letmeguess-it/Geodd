@@ -33,6 +33,20 @@ html[data-ui="mobile"] .mn svg,html[data-ui="mobile"] .mm svg{width:28px;height:
 html[data-ui="mobile"] .mn[aria-current="page"],html[data-ui="mobile"] .mn-more.on{color:var(--text);font-weight:600}
 html[data-ui="mobile"] .mn[aria-current="page"] svg,html[data-ui="mobile"] .mn-more.on svg{background:var(--ic, var(--text-2));color:#fff} /* the open tab stands out: a solid tile, not a slightly darker tint */
 html[data-ui="mobile"] .mn[aria-current="page"]::before,html[data-ui="mobile"] .mn-more.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--ic, var(--s1))}
+/* Upright phone, "Expand Pill" as in the desktop top bar: the open view is a filled pill with its name, the others are round icons.
+   The whole height of the bar stays tappable; ::before draws the pill. Sideways (the left rail) the names stay under the icons. */
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mnav{padding-left:10px;padding-right:10px}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn{flex:1 1 auto;display:grid;grid-template-columns:40px 0fr;justify-content:center;align-items:center;gap:0;padding:0;font-weight:600;isolation:isolate;transition:grid-template-columns .4s cubic-bezier(.2,.8,.2,1),flex-grow .4s cubic-bezier(.2,.8,.2,1),color .3s ease}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn[aria-current="page"]{grid-template-columns:40px 1fr;flex-grow:0;color:var(--surface)}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn::before,html[data-ui="mobile"]:not([data-orient="landscape"]) .mn[aria-current="page"]::before{content:"";position:absolute;z-index:-1;top:9px;bottom:9px;left:0;right:0;height:auto;border-radius:999px;background:transparent;transition:background-color .3s ease}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn[aria-current="page"]::before{background:color-mix(in srgb,var(--ic) 72%,var(--text))} /* text at least 4.5:1, light and dark */
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn svg{width:32px;height:32px;padding:5px;margin:0 4px;transition:background-color .3s ease,color .3s ease}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn[aria-current="page"] svg{background:transparent;color:inherit}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn>span{min-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:opacity .25s ease}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn>span::after{content:"";display:inline-block;width:14px}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn[aria-current="page"]>span{opacity:1}
+html[data-ui="mobile"]:not([data-orient="landscape"]) .mn-more[aria-expanded="true"] svg{background:color-mix(in srgb,var(--text-2) 30%,transparent)}
+@media (prefers-reduced-motion: reduce){html[data-ui="mobile"]:not([data-orient="landscape"]) .mn,html[data-ui="mobile"]:not([data-orient="landscape"]) .mn::before,html[data-ui="mobile"]:not([data-orient="landscape"]) .mn svg,html[data-ui="mobile"]:not([data-orient="landscape"]) .mn>span{transition:none}}
 html[data-ui="mobile"] .mn:focus-visible,html[data-ui="mobile"] .mm:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r-md)}
 html[data-ui="mobile"] .mnav-more:not([hidden]){display:flex;flex-direction:column;gap:2px;position:fixed;right:10px;bottom:calc(var(--nav-h) + 8px);z-index:61;min-width:220px;padding:6px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow)}
 html[data-ui="mobile"] .mm{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:var(--r-md);background:none;color:var(--text);font:inherit;font-size:var(--fs-md);text-align:left;text-decoration:none;cursor:pointer}

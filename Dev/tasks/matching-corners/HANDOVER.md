@@ -1,6 +1,6 @@
 # Hand-over to testing: matching-corners
 
-Time: 2026-12-22T20:03:57+00:00
+Time: 2026-12-22T20:26:03+00:00
 main: 3232c5c
 
 ## Expected result
@@ -11,7 +11,9 @@ main: 3232c5c
   are all one size, with their centres in line.
 - Desktop top bar, "Expand Pill" (owner's reel): the open view is a filled pill with its icon and name; the others are round
   icons; switching grows one pill while the other closes, in 0.4 s, and the group keeps its width. GitHub shows its name while
-  pointed at. Reduced motion switches at once. The phone's bottom tabs already show their names and do not change.
+  pointed at. Reduced motion switches at once. 
+  The upright phone's bottom tabs move the same way
+  (owner, 23 Dec); sideways, the rail at the left keeps its names under the icons, because a pill would not fit.
 - The style guide lists the shapes, the edge line and the new motion.
 
 ## Tests asked for
@@ -39,4 +41,7 @@ main: 3232c5c
 - `Dev/logs/developer_2026-12-22_19-50-45.txt`
 - `Dev/logs/developer_2026-12-22_20-00-47.txt`
 - `Dev/logs/developer_2026-12-22_20-02-15.txt`
+- `Dev/logs/developer_2026-12-22_20-21-19.txt`
 - `Dev/logs/tester_2026-12-22_20-03-56.txt`
+- `Dev/logs/tester_2026-12-22_20-23-37.txt`
+- `Dev/logs/tester_2026-12-22_20-26-02.txt`
