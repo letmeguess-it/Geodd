@@ -6,7 +6,7 @@
 - **Language Clues:** language, sample words and look-alike note;
 - **Visual Clue Sources:** the pole, bollard, architecture and road-line text.
 
-`meta_extra.json` holds what is not in those tables: camera notes, look-alike pairs, and a few per-country overrides (a sheet export drops a leading apostrophe).
+`meta_extra.json` holds what is not in those tables: camera notes, look-alike pairs, the groups those pairs are drawn in (hand-picked; the build stops if a paired country is in no group or in two), and a few per-country overrides (a sheet export drops a leading apostrophe).
 
 `americas_2026_11.py` holds the North and South American clue text added on 2026-11-19 and writes it into the tables. Its header lists the sources. The same values went into the Google Sheet.
 
