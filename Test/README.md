@@ -29,6 +29,7 @@ It also runs by itself on every push to `dev-test` that touches `Dev/tasks/` or 
 | 1 data | `test_dataset_csv` | tables are rectangular; the 5 country tables list the same 143 countries once each; driving side, calling code and domain look right; other tables only name real countries |
 | 1→2 | `test_data_build_sync` | `site/shared/data/data.js` is exactly what `build_data.py` makes from the tables |
 | 2 | `test_geo_release_set` | the map files that ship together share one build stamp, and `index.html` loads them with it |
+| 2 | `test_country_split` | the per-country map files (`borders/`, `towns/`, `places_lite.js`) are exactly what `split_countries.cjs` makes from `geo.js` and `places.js` |
 | 2/3 | `test_js_syntax` | every hand-written script parses (`node --check`) |
 | 3 | `test_page_references` | `index.html` points only at files that exist; every file it loads gets the right automatic `?v=` stamp from `scripts/stamp_versions.py` (before that script is on `main`: a changed file has a new hand-typed `?v=`) |
 | 3 | `test_page_smoke` | the page opens in headless Chromium (desktop and phone) and visits Study, Look-alikes, Practice and Globe without a script error |
