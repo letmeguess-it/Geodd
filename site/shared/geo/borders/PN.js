@@ -1,0 +1,1 @@
+window.BORDERS=window.BORDERS||{};window.BORDERS["PN"]={"build":"2026-12-13a","i":[20669,20670,20671,20672],"arcs":[["qcu@waqCQXTBNSSI","04440"],["c|z@q~qC??","00"],["mbw@_trCAhAJb@T]VaAHeAUg@]VMfA","043443440"],["imt@qssC??","00"]],"g":[{"type":"MultiPolygon","arcs":[[[20669]],[[20670]],[[20671]],[[20672]]],"properties":{"c":"Pitcairn Islands","r":1383}}]};
