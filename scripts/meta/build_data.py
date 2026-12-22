@@ -32,7 +32,11 @@ for n, a in AC.items():
         if v: c[k] = v
     c.update(extra['override'].get(n, {}))
     out.append(c)
+# every country of a look-alike pair sits in exactly one group (the Look-alikes network draws the groups)
+grouped, paired = [n for g in extra['groups'] for n in g[2]], {n for t in extra['twins'] for n in t[:2]}
+if len(grouped) != len(set(grouped)) or set(grouped) != paired:
+    sys.exit('look-alike groups: listed twice, missing or unknown: %s' % sorted({n for n in grouped if grouped.count(n) > 1} | (set(grouped) ^ paired)))
 snap = sys.argv[1] if len(sys.argv) > 1 else extra['snapshot']
-D = {'countries': out, 'cam': extra['cam'], 'twins': extra['twins'], 'snapshot': snap}
+D = {'countries': out, 'cam': extra['cam'], 'twins': extra['twins'], 'groups': extra['groups'], 'snapshot': snap}
 open(os.path.join(ROOT, 'site', 'shared', 'data', 'data.js'), 'w').write('window.GEO_DATA=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';')
 print('countries', len(out))
