@@ -12,7 +12,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPhone/iPad Safari 
   /* design system (Dec 16): every text size and corner comes from these few steps, so screens look like one family.
      Nothing under 11px: --fs-xs is only for short UPPERCASE labels and counters; normal text starts at --fs-sm (12px) */
   --fs-xs:.8rem; --fs-sm:.86rem; --fs-md:.93rem; --fs-base:1rem; --fs-lg:1.15rem; --fs-xl:1.4rem;
-  --r-sm:6px; --r-md:9px; --r-lg:12px; --r-xl:16px;
+  --r-xs:3px; --r-sm:6px; --r-md:9px; --r-lg:12px; --r-xl:16px;
   --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,.t:focus-visible,.chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app{height:100vh;height:100dvh;display:flex;flex-direction:column}
 .body{flex:1;min-height:0;display:flex;position:relative}
-.ib{width:28px;height:28px;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-md);cursor:pointer;display:inline-grid;place-items:center;line-height:1;padding:0;flex:none}
+.ib{width:28px;height:28px;border:1px solid var(--line-2);background:var(--surface);border-radius:50%;cursor:pointer;display:inline-grid;place-items:center;line-height:1;padding:0;flex:none}
 .ib:hover{background:var(--surface-3)}
 .ib[aria-pressed="true"]{background:var(--surface-3);border-color:var(--text-2)}
 /* stage: the view fills it, the Key Card floats on top */
@@ -51,11 +51,11 @@ button:focus-visible,input:focus-visible,.t:focus-visible,.chip:focus-visible{ou
 #view{position:absolute;inset:0;overflow:auto;transition:right .22s ease}
 #view.fill{overflow:hidden}
 .stage.shrink #view{right:537px}
-.fl{display:inline-block;width:20px;height:13px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none;vertical-align:middle}
+.fl{display:inline-block;width:20px;height:13px;border-radius:var(--r-xs);overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none;vertical-align:middle}
 .fl svg{width:100%;height:100%;display:block}
 .muted{color:var(--muted)}
 /* tooltip */
-.tip{position:fixed;z-index:70;pointer-events:none;background:var(--pop);border:1px solid var(--line-2);box-shadow:var(--shadow);border-radius:var(--r-md);padding:8px 10px;width:max-content;max-width:260px;font-size:var(--fs-sm);line-height:1.38;color:var(--text-2)}
+.tip{position:fixed;z-index:70;pointer-events:none;background:var(--pop);border:1px solid var(--line-2);box-shadow:var(--shadow);border-radius:var(--r-lg);padding:8px 10px;width:max-content;max-width:260px;font-size:var(--fs-sm);line-height:1.38;color:var(--text-2)}
 .tip[hidden]{display:none}
 .tip .h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);font-size:var(--fs-sm)}
 .tip .tt{font-weight:700;color:var(--text);margin-bottom:3px;font-size:var(--fs-sm)}
@@ -67,8 +67,8 @@ button:focus-visible,input:focus-visible,.t:focus-visible,.chip:focus-visible{ou
 .btn:hover{border-color:var(--text-2)}
 .btn.pri{background:var(--text);color:var(--surface);border-color:var(--text)}
 .btn.pri .muted{color:inherit;opacity:.6;font-size:var(--fs-sm);margin-left:4px}
-.prog-track{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin-top:3px}
-.prog-track i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.prog-track{height:6px;border-radius:var(--r-xs);background:var(--surface-3);overflow:hidden;margin-top:3px}
+.prog-track i{display:block;height:100%;background:var(--ok);border-radius:var(--r-xs)}
 .prog-track i.s{background:var(--s1)}
 /* phones: one tab at a time. A row of tabs that slides sideways (views, GitHub, Sign in, GeoGuessr, About), then one line with
    the search and the driving-side switch; the rest of the screen is the open view, with the Key Card as a sheet at the bottom */
@@ -78,11 +78,11 @@ button:focus-visible,input:focus-visible,.t:focus-visible,.chip:focus-visible{ou
 :where(html[data-ui="mobile"]) .stage.shrink #view{right:0}
 .body.immersive .stage.on-globe #view{top:0}
 .bio-k{font-weight:600;color:var(--text);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.04em}
-.bio-bar{display:flex;flex:1 1 100%;height:6px;border-radius:3px;overflow:hidden;background:var(--line);order:3}
+.bio-bar{display:flex;flex:1 1 100%;height:6px;border-radius:var(--r-xs);overflow:hidden;background:var(--line);order:3}
 .bio-bar i{display:block;height:100%;opacity:.85}
 .bio-t{display:flex;flex-wrap:wrap;gap:2px 10px}
 .bio-t>span{display:inline-flex;align-items:center;gap:4px}
-.bio-t>span>i,.bio-tp>i{width:9px;height:9px;border-radius:2px;display:inline-block;opacity:.85;flex:none}
+.bio-t>span>i,.bio-tp>i{width:9px;height:9px;border-radius:var(--r-xs);display:inline-block;opacity:.85;flex:none}
 .bio-tp>i{margin-right:4px;vertical-align:-1px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 .tip .tlw{margin-top:5px;font-size:var(--fs-sm);color:var(--text)}

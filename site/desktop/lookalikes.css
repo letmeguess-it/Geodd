@@ -24,7 +24,7 @@
 .edge.quiet.near,.edge.quiet.on{stroke-opacity:1}
 /* look-alikes by continent */
 .twv{position:absolute;inset:0;display:flex;flex-direction:column}
-.tw-bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 6px}
+.tw-bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 6px}
 .tw-bar .chip{cursor:pointer;font-size:var(--fs-sm);min-height:32px;padding:4px 11px;gap:6px}
 .tw-bar .chip .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}
 .tw-bar .chip[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
@@ -38,7 +38,7 @@
 @container (min-width:651px) and (max-width:900px){.tw-gh .tw-st{display:none}}
 .nodeg.pair .ring{stroke:var(--s1);stroke-width:3}
 .tw-list{position:relative;overflow:auto;border-left:1px solid var(--line);background:var(--surface-2)}
-.tw-gh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.tw-gh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
 .tw-gh h3{margin:0;font-size:var(--fs-md);font-weight:600;min-width:0}
 .tw-st{display:flex;flex:none;gap:4px}
 .tw-st .fl{width:22px;height:15px}
@@ -59,7 +59,7 @@
 .tw-tx{margin:6px 0 8px;font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)}
 /* the comparison, in the same panel */
 .tw-cv{min-height:100%;background:var(--surface)}
-.tw-ct{padding:10px 14px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.tw-ct{padding:10px 12px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
 .tw-cl{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
 .tw-cl h2{margin:0;font:600 var(--fs-lg)/1.2 var(--sans)}
 .tw-seg{display:flex;gap:4px;margin-left:auto;padding:4px;border-radius:var(--r-lg);background:var(--surface-3)}
@@ -72,16 +72,16 @@
 .tw-tk[aria-checked="true"]{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 12%,var(--surface));font-weight:600}
 .tw-tk[aria-checked="true"] .bx{border-color:var(--s1);background:var(--s1)}
 .tw-tk[aria-disabled]{color:var(--text-2);cursor:default}
-.tw-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:0 14px}
+.tw-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:0 12px}
 .tw-hd{position:sticky;top:0;z-index:2;padding-top:6px;padding-bottom:6px;background:var(--surface);border-bottom:1px solid var(--line-2)}
 .tw-hc{display:flex;align-items:center;gap:6px;min-width:0;min-height:28px;padding:0 5px;border:0;background:none;color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:600;text-align:left;cursor:pointer}
 .tw-hc>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tw-hc:hover{color:var(--s1)}
 .tw-hc .fl{width:22px;height:15px;flex:none}
-.tw-pt,.tw-same{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)}
+.tw-pt,.tw-same{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)}
 .tw-same b{color:var(--text);font-weight:600}
 .tw-rw{padding:10px 0 12px;border-bottom:1px solid var(--line)}
-.tw-rh{display:flex;align-items:center;gap:10px;min-height:26px;padding:0 14px 6px}
+.tw-rh{display:flex;align-items:center;gap:10px;min-height:26px;padding:0 12px 6px}
 .tw-rh h3{margin:0;font-size:var(--fs-md);font-weight:600}
 .tw-nt{min-height:24px;padding:0 2px;border:0;background:none;color:var(--text-2);font:inherit;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tw-nt:hover,.tw-nt[aria-expanded="true"]{color:var(--text)}
@@ -103,16 +103,18 @@
 :where(html[data-ui="mobile"]) .tw-list{border-left:0;border-top:1px solid var(--line)}
 :where(html[data-ui="mobile"]) .tw-bar{padding:8px 10px 4px}
 /* phones: one row of countries that slides sideways, "Differs / All" on its own line */
-html[data-ui="mobile"] .tw-gh{gap:8px;padding:8px 12px}
+html[data-ui="mobile"] .tw-gh{gap:8px;padding:8px 10px}
+html[data-ui="mobile"] .tw-item{margin-left:10px;margin-right:10px}
+html[data-ui="mobile"] :is(.tw-pt,.tw-same){padding-left:10px;padding-right:10px}
 html[data-ui="mobile"] .tw-st .fl:nth-child(n+3),html[data-ui="mobile"] .tw-row .kind{display:none}
 html[data-ui="mobile"] .tw-list .btn{min-height:36px}
-html[data-ui="mobile"] .tw-ct{padding:10px 12px}
-html[data-ui="mobile"] .tw-tks{flex-wrap:nowrap;margin:0 -12px;padding:2px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+html[data-ui="mobile"] .tw-ct{padding:10px}
+html[data-ui="mobile"] .tw-tks{flex-wrap:nowrap;margin:0 -10px;padding:2px 10px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 html[data-ui="mobile"] .tw-tks::-webkit-scrollbar{display:none}
 html[data-ui="mobile"] .tw-tk{flex:none;min-height:36px}
 html[data-ui="mobile"] .tw-tk[aria-checked="true"]{order:-1} /* the two ticked countries stay in sight at the start of the row */
 html[data-ui="mobile"] .tw-seg{flex:1 0 100%;margin:0}
-html[data-ui="mobile"] .tw-cells,html[data-ui="mobile"] .tw-rh{padding-left:12px;padding-right:12px}
+html[data-ui="mobile"] .tw-cells,html[data-ui="mobile"] .tw-rh{padding-left:10px;padding-right:10px}
 html[data-ui="mobile"] .tw-c .cmp-ph,html[data-ui="mobile"] .tw-noph{aspect-ratio:16/10}
 /* 15 Dec: under each pair, its two Plonk It photos for the clue that splits it, then Compare */
 .tw-phs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
