@@ -4,7 +4,7 @@
 .card{position:absolute;top:8px;right:8px;width:min(521px,calc(100% - 16px));bottom:auto;height:auto;max-height:calc(100% - 16px);overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);z-index:20;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
 .card.open{transform:none;opacity:1;pointer-events:auto}
 .kc-h{display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
-.kc-flag{width:30px;height:20px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none}
+.kc-flag{width:30px;height:20px;border-radius:var(--r-xs);overflow:hidden;box-shadow:0 0 0 1px var(--line-2);flex:none}
 .kc-flag svg{width:100%;height:100%;display:block}
 .kc-name{font-weight:700;font-size:var(--fs-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .kc-dom{color:var(--muted);font-weight:500;margin-left:-3px}
@@ -29,10 +29,10 @@
 .lg-s{font-size:var(--fs-md);font-weight:700;line-height:1.25;color:var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;min-height:30px;align-content:center}
 .dd>summary{list-style:none;cursor:pointer;user-select:none}
 .dd>summary::-webkit-details-marker{display:none}
-.lg-b{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:1px 4px 1px 7px}
+.lg-b{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:1px 4px 1px 7px}
 .lg-b:hover,.lg-b:focus-visible,.lg[open] .lg-b{border-color:var(--s1)}
 .lg-b .lg-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg-st{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:600;color:var(--s1);background:color-mix(in srgb,var(--s1) 12%,transparent);border-radius:var(--r-sm);padding:0 5px}
+.lg-st{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:600;color:var(--s1);background:color-mix(in srgb,var(--s1) 12%,transparent);border-radius:999px;padding:0 5px}
 @keyframes lgFlash{0%{color:var(--s1)}100%{color:inherit}}
 .lg-s.lg-flash{animation:lgFlash 1.2s ease-out}
 @media (prefers-reduced-motion:reduce){.lg-s.lg-flash{animation:none}}
@@ -40,10 +40,10 @@
 .rv{width:12px;height:12px;flex:none;color:var(--muted);transition:transform .15s}
 .dd[open] .rv{transform:rotate(180deg)}
 /* the floating list: lines up with the card's edges and covers what is below it */
-.dd-p{position:absolute;left:10px;right:10px;margin-top:4px;z-index:6;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;cursor:default;animation:ddIn .12s ease}
+.dd-p{position:absolute;left:10px;right:10px;margin-top:4px;z-index:6;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;cursor:default;animation:ddIn .12s ease}
 @keyframes ddIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .lg-p{max-height:17rem;padding:4px;display:flex;flex-direction:column;gap:1px}
-.lg-o{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:0;text-align:left;border:0;background:none;border-radius:var(--r-sm);padding:5px 8px;cursor:pointer;color:var(--text);font:inherit}
+.lg-o{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:0;text-align:left;border:0;background:none;border-radius:var(--r-md);padding:5px 8px;cursor:pointer;color:var(--text);font:inherit}
 /* left: the welcome line and how to say it; right, past a thin rule: the language and where it is spoken */
 .lg-l,.lg-r{display:flex;flex-direction:column;gap:1px;min-width:0}
 .lg-l{padding-right:10px}
@@ -65,8 +65,8 @@
 .tlet-l span.gv{font-weight:800;border-color:var(--line-2);background:var(--surface)}
 .tlet-n{margin-top:4px;font-size:var(--fs-sm);color:var(--muted)}
 /* Key Card tabs and route numbering */
-.kc-tabs{display:flex;gap:2px;margin:6px 10px 0;background:var(--surface-2);padding:2px;border-radius:var(--r-md);border:1px solid var(--line);flex:none}
-.kc-tab{flex:1;border:0;background:transparent;padding:3px 8px;border-radius:var(--r-sm);cursor:pointer;color:var(--text-2);font:inherit;font-size:var(--fs-sm);font-weight:500}
+.kc-tabs{display:flex;gap:2px;margin:6px 10px 0;background:var(--surface-2);padding:2px;border-radius:var(--r-lg);border:1px solid var(--line);flex:none}
+.kc-tab{flex:1;border:0;background:transparent;padding:3px 8px;border-radius:var(--r-md);cursor:pointer;color:var(--text-2);font:inherit;font-size:var(--fs-sm);font-weight:500}
 .kc-tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line-2)}
 .kc-tab:focus-visible{outline:2px solid var(--text-2);outline-offset:1px}
 .kc-r{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;flex:0 1 auto;min-height:0;overflow:auto}
@@ -81,14 +81,14 @@
 .rt-map svg{width:100%;height:auto;max-height:330px;display:block;font-family:inherit}
 .rt-lg{display:flex;flex-direction:column;gap:3px;font-size:var(--fs-sm);color:var(--text-2)}
 .rt-lg div{display:flex;align-items:center;gap:7px;line-height:1.3}
-.rt-sw{flex:none;width:18px;height:3px;border-radius:2px}
+.rt-sw{flex:none;width:18px;height:3px;border-radius:var(--r-xs)}
 .rt-sw.zone{width:12px;height:12px;border-radius:50%;border:1px dashed var(--muted);background:transparent;margin:0 3px}
 .rt-sw.hub{width:7px;height:7px;border-radius:50%;background:var(--text);margin:0 5.5px}
 .rt-s{font-size:var(--fs-sm);line-height:1.42;color:var(--text);margin:0}
 .rt-n{font-size:var(--fs-sm);line-height:1.38;color:var(--text-2);margin:0;border-top:1px solid var(--line);padding-top:6px}
 .rt-k{font-size:var(--fs-xs);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
 /* the Key Card never takes more than about half the screen, so the selected country stays in view above it; longer cards scroll inside */
-:where(html[data-ui="mobile"]) .card{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:55vh;max-height:55dvh;border-radius:16px 16px 0 0;transform:translateY(105%);z-index:40}
+:where(html[data-ui="mobile"]) .card{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:55vh;max-height:55dvh;border-radius:var(--r-xl) var(--r-xl) 0 0;transform:translateY(105%);z-index:40}
 :where(html[data-ui="mobile"]) .card.open{transform:none}
 /* ---------- liquid glass: a country open on the globe (desktop) ----------
    The map fills the whole page; the sidebar, the Key Card and the title float over it as frosted glass,
@@ -100,7 +100,9 @@
   box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);
 }
 .kc-h{background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.body.immersive .card{top:10px;right:10px;max-height:calc(100% - 20px);border-radius:var(--r-xl)}
+/* desktop: 12px from the edges on every view, the same line as the top bar, the search button and the map buttons */
+html[data-ui="desktop"] .card{top:12px;right:12px;max-height:calc(100% - 24px)}
+.body.immersive .card{top:12px;right:12px;max-height:calc(100% - 24px);border-radius:var(--r-lg)}
 @media (prefers-reduced-transparency: reduce){.card,.body.immersive .ttl .home{--glass-a:100%}}
 .kc-nog{margin:10px 2px 8px;font-size:var(--fs-sm);line-height:1.45;color:var(--text-2)} /* a country without a Plonk It guide: one line, no clues */
 .kc-bio{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 2px;font-size:var(--fs-sm);color:var(--text-2);cursor:help} /* Key Card biome line (Phase 3) */
@@ -141,7 +143,7 @@
 .kc-pk{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
 .pk-cs{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:6px;border-bottom:1px solid var(--line)} /* the sub-tabs: they wrap, so the card has one scroll only (up and down) */
 /* each sub-tab in the plate tile's look: a tinted tile with a bold, spaced, upper-case label in the accent blue */
-.pk-c{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);color:var(--s1);font:inherit;font-size:var(--fs-xs);font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.pk-c{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--s1);font:inherit;font-size:var(--fs-xs);font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .pk-c:hover{border-color:color-mix(in srgb,var(--s1) 55%,var(--line))}
 .pk-c[aria-selected="true"]{border-color:var(--s1);background:color-mix(in srgb,var(--s1) 18%,var(--surface-2));color:var(--s1)}
 .pk-c:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -160,7 +162,7 @@
 .pk-all:hover{border-color:var(--s1)}
 .pk-all:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .pk-ph.here .pk-im{box-shadow:0 0 0 2px var(--s1)}
-.pk-in{display:inline-block;margin-right:4px;padding:0 5px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--s1) 18%,transparent);color:var(--s1);font-style:normal;font-weight:700;font-size:var(--fs-xs)}
+.pk-in{display:inline-block;margin-right:4px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--s1) 18%,transparent);color:var(--s1);font-style:normal;font-weight:700;font-size:var(--fs-xs)}
 .pk-ph{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text-2);min-width:0;border-radius:var(--r-md)}
 .pk-ph:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .pk-im{display:block;aspect-ratio:4/3;border-radius:var(--r-md);overflow:hidden;background:var(--surface-3)}
