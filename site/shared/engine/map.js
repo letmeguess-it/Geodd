@@ -99,6 +99,39 @@
   // above the land and sea colours and the terrain tint, below our greyed countries, roads, borders and every name; it fades out
   // between zoom 5.5 and 7.5, where the street map takes over (the imagery is about 10 km a pixel at zoom 4)
   const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', paint: {'raster-fade-duration': 250, 'raster-resampling': 'linear'}}; // the base: right above the background, under the hill shading, water, roads and names
+  // the sharp photo (24 Dec): Sentinel-2 cloudless 2021 by EOX, about 10 m a pixel, streamed for the area on screen. It fades in over
+  // Blue Marble between zoom 3 and 4.5 (nothing is fetched before zoom 3), which stays underneath: a tile still on its way, or a
+  // service that is down, shows today's softer photo. Not with Day and night on (the photo would cover the night side)
+  const SHARP_URL = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2021_3857/default/g/', SHARP_SEA_Z = 8;
+  let sharpGot = false, sharpBad = 0, sharpReg = false, sharpDown = null; // sharpDown: set by the map, drops the layer when the service does not answer
+  const sharpWanted = () => satAllowed() && !nightOn && !(sharpBad >= 6 && !sharpGot);
+  // its open sea is a flat dark blue: up to tile zoom 8 (closer in, the street map's own water covers it) each sea pixel, told by
+  // its strong blue, is moved to Blue Marble's lighter blue at the same depth (a straight-line fit over six sea tiles)
+  function sharpSea(d) {
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2], s = Math.min(1, (b / (g || 1) - 1.35) * 5, (b / (r || 1) - 1.7) * 2, (140 - b) / 30);
+      if (s <= 0) continue;
+      d[i] = r + (Math.max(0, 0.85 * b - 51) - r) * s; d[i + 1] = g + (Math.max(8, 2.12 * b - 104) - g) * s; d[i + 2] = b + (Math.max(40, 3.35 * b - 139) - b) * s;
+    }
+  }
+  const sharpProtocol = () => {
+    if (sharpReg) return; sharpReg = true;
+    maplibregl.addProtocol('sharp', async (q, ac) => {
+      const [z, x, y] = q.url.slice(8).split('/');
+      let buf;
+      try {
+        const r = await fetch(SHARP_URL + z + '/' + y + '/' + x + '.jpg', {signal: ac && ac.signal}); if (!r.ok) throw new Error('tile ' + r.status);
+        buf = await r.arrayBuffer(); sharpGot = true;
+      } catch (e) { if (e.name !== 'AbortError' && ++sharpBad === 6 && !sharpGot && sharpDown) sharpDown(); throw e; }
+      if (+z > SHARP_SEA_Z) return {data: buf};
+      const im = await createImageBitmap(new Blob([buf])), c = Object.assign(document.createElement('canvas'), {width: im.width, height: im.height}), g = c.getContext('2d', {willReadFrequently: true});
+      g.drawImage(im, 0, 0); im.close(); const px = g.getImageData(0, 0, c.width, c.height); sharpSea(px.data); g.putImageData(px, 0, 0);
+      return {data: await createImageBitmap(c)};
+    });
+  };
+  const sharpSource = () => (sharpProtocol(), {type: 'raster', tiles: ['sharp://{z}/{x}/{y}'], tileSize: 256, minzoom: 0, maxzoom: 14, attribution: window.CREDITS ? CREDITS.attr('s2cloudless') : 'EOxCloudless https://cloudless.eox.at'});
+  const SHARP_LAYER = {id: 'b-sharp', type: 'raster', source: 'sharp', minzoom: 3, paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 4.5, 1], 'raster-brightness-min': 0.05, 'raster-fade-duration': 250}};
+  const sharpNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('s2cloudless'); };
   const satNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('bluemarble'); };
   // relief at globe zoom (Phase 1): hill shading on land and a depth tint at sea from NOAA ETOPO1 (scripts/imagery/build_relief.py),
   // drawn above the water and fading out by zoom 3.5, where the AWS terrain shading (from 2.5) has taken over. Part of Terrain:
@@ -164,11 +197,12 @@
   const demSource = () => ({type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium',
     tileSize: 512, maxzoom: 11, // 512: one 256 px tile covers a 512 px square, a quarter of the downloads; past zoom 11 the zoom-11 tiles are stretched
     attribution: 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen, AWS Open Data)'});
+  const hillX = () => (sharpWanted() ? Z(2.5, 0, 3.2, 0.5, 5, 0.25, 12, 0.2) : Z(2.5, 0, 3.2, 0.5, 8, 0.6, 12, 0.55)); // lighter over the sharp photo, which has its own shadows
   const terrainLayers = () => [ // height as a soft tint (lowlands left alone, highlands tan, high peaks pale), faded out by zoom 10 where the
     // vegetation tiles take over; shading for the relief from zoom 2.5 on
     // strong colour by height: foothills tan, highlands brown, high ground grey-brown, snow peaks white (lowlands keep the land colours)
     {id: 'b-hill', type: 'hillshade', source: 'dem', minzoom: 2.5,
-      paint: {'hillshade-exaggeration': Z(2.5, 0, 3.2, 0.5, 8, 0.6, 12, 0.55), 'hillshade-shadow-color': 'rgba(50,36,22,0.7)', 'hillshade-highlight-color': 'rgba(255,255,255,0.45)',
+      paint: {'hillshade-exaggeration': hillX(), 'hillshade-shadow-color': 'rgba(50,36,22,0.7)', 'hillshade-highlight-color': 'rgba(255,255,255,0.45)',
         'hillshade-accent-color': 'rgba(0,0,0,0)', 'hillshade-illumination-anchor': 'viewport'}}];
   // 3D view: its own elevation source for the raised ground (finer tiles than the shading's, fetched only while 3D is on),
   // buildings stood up from their OpenMapTiles heights, and a sky with an atmosphere round the globe
@@ -306,7 +340,7 @@
           'symbol-sort-key': ['get', 'k'], 'text-max-width': 9, 'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport'},
         paint: {'text-color': P.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 2}}
     ];
-    if (satOn && satAllowed()) { L.splice(1, 0, SAT_LAYER); satNoted(); } // right above the background
+    if (satOn && satAllowed()) { L.splice(1, 0, SAT_LAYER, ...(sharpWanted() ? [SHARP_LAYER] : [])); satNoted(); if (sharpWanted()) sharpNoted(); } // right above the background
     if (window.LAYERS && LAYERS.has('debug-grid')) L.push({id: 'dbg-grid', type: 'raster', source: 'dbg', paint: {'raster-fade-duration': 0, 'raster-resampling': 'nearest'}}); // ?debug=grid: the tile test grid, on top
     return {
       version: 8, glyphs: GLYPHS,
@@ -316,6 +350,7 @@
         omt: {type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'},
         ...(terrainOn ? {dem: demSource()} : {}),
         ...(satOn && satAllowed() ? {sat: satSource()} : {}),
+        ...(sharpWanted() ? {sharp: sharpSource()} : {}),
         ...(window.LAYERS && LAYERS.has('debug-grid') ? {dbg: LAYERS.source('debug-grid')} : {}),
         cov: gj(), base: gj(), micro: gj(), reg: gj(), hreg: gj(), pl: gj(), pllab: gj(),
         cap: gj(), cname: gj(), rname: gj(), dist: gj(), dlab: gj(), dfill: gj(), dhov: gj(), dsel: gj()
@@ -626,9 +661,13 @@
     const satApply = () => { // add or remove the imagery to match satOn and the device tier; a tier change re-adds it at the new depth
       if (!styleReady) return;
       if (map.getLayer('b-sat')) map.removeLayer('b-sat'); if (map.getSource('sat')) map.removeSource('sat');
-      if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, map.getLayer('b-hill') ? 'b-hill' : 'b-water'); satNoted(); }
+      if (map.getLayer('b-sharp')) map.removeLayer('b-sharp'); if (map.getSource('sharp')) map.removeSource('sharp');
+      if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, 'o-land-c'); satNoted(); } // right above the background, as at the start
+      if (sharpWanted()) { map.addSource('sharp', sharpSource()); map.addLayer(SHARP_LAYER, 'o-land-c'); sharpNoted(); }
+      if (map.getLayer('b-hill')) map.setPaintProperty('b-hill', 'hillshade-exaggeration', hillX());
       reliefApply();
     };
+    sharpDown = () => { if (!dead) satApply(); }; // six failed tiles and none that worked: today's photo and full shading for the rest of the visit
     map.once('idle', () => { reliefLate = true; reliefApply(); }); // the globe-zoom relief comes after the first picture
     const nightBtn = $('#g-night');
     const hhmm = () => { const d = new Date(nightBucket() * NIGHT_STEP); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };

@@ -30,6 +30,7 @@
 html[data-ui="desktop"] .gctl>.ib{width:32px;height:32px} /* one size for every round map button, so their centres line up */
 html[data-ui="desktop"] .gzs{height:32px}
 html[data-ui="desktop"] .maplibregl-ctrl-bottom-right{right:2px;bottom:2px} /* plus MapLibre's own 10px: the credits end on the 12px line too */
+html[data-ui="desktop"] .maplibregl-ctrl-bottom-right{left:392px} /* long credits wrap instead of covering the zoom slider */
 .gmsg{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:var(--pop);border:1px solid var(--line-2);font-size:var(--fs-sm);color:var(--text-2);box-shadow:var(--shadow);transition:opacity .5s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .gmsg.hide{opacity:0}
 .cn.wk,.mk.wk{opacity:.5}
