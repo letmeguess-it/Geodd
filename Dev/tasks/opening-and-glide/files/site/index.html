@@ -34,37 +34,35 @@
 <link rel="stylesheet" href="shared/opening/opening.css">
 </head>
 <body>
-<section id="opening" aria-label="Welcome to Geodd"><!-- the landing page: an Earth to play with and the ways in, while the globe gets ready behind it (shared/opening/) -->
-  <canvas aria-hidden="true"></canvas>
-  <div class="op-w">
-    <p class="op-t">Geodd</p>
-    <nav class="op-tabs" aria-label="What is inside"><!-- one is always open; opening.js slides them -->
-      <div class="op-tab" data-v="globe">
-        <button type="button" aria-expanded="false" aria-controls="op-globe"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.3" ry="7.5"/><path d="M2.8 7.5h14.4M2.8 12.5h14.4"/></svg><span>Globe</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
-        <div class="op-in" id="op-globe"><p>Pick any country and see its clues.</p><ul><li>Plates</li><li>Bollards</li><li>Poles</li><li>Signs</li><li>Language</li><li>Landscape</li></ul><a href="#globe">Open the Globe</a></div>
-      </div>
-      <div class="op-tab" data-v="study">
-        <button type="button" aria-expanded="false" aria-controls="op-study"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5 10 3l7 2.5-7 2.5z"/><path d="M6 7v4.5c0 1.3 1.8 2.5 4 2.5s4-1.2 4-2.5V7"/><path d="M17 5.5v5"/></svg><span>Study</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
-        <div class="op-in" id="op-study"><p>Ten steps in the order that helps most.</p><ul><li><b>Beginner</b> Read the signs</li><li><b>Amateur</b> Read the roadside</li><li><b>Pro</b> Split the hard pairs</li></ul><a href="#study">Open Study</a></div>
-      </div>
-      <div class="op-tab" data-v="look-alikes">
-        <button type="button" aria-expanded="false" aria-controls="op-look-alikes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="10" r="3.5"/><circle cx="13.5" cy="10" r="3.5"/></svg><span>Look-alikes</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
-        <div class="op-in" id="op-look-alikes"><p>Countries people mix up, side by side.</p><ul><li>Thailand and Laos</li><li>Japan and South Korea</li><li>Norway and Sweden</li><li>Estonia and Latvia</li></ul><a href="#look-alikes">Open Look-alikes</a></div>
-      </div>
-      <div class="op-tab" data-v="practice">
-        <button type="button" aria-expanded="false" aria-controls="op-practice"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v2M10 15v2M3 10h2M15 10h2"/><circle cx="10" cy="10" r="4.5"/><circle cx="10" cy="10" r="1.3"/></svg><span>Practice</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
-        <div class="op-in" id="op-practice"><p>One real photo, four countries.</p><ul><li>Pick the clues you want to train</li><li>See what you missed, side by side</li><li>The ones you miss come back sooner</li></ul><a href="#practice">Open Practice</a></div>
-      </div>
-    </nav>
+<section id="opening" aria-label="Welcome to Geodd"><!-- the landing page, shown when the address has no tab in it, while the globe gets ready behind it (shared/opening/) -->
+  <div class="op-pl">
+    <div class="op-ph" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <header><p class="op-n">Geodd</p>
+      <nav aria-label="Main"><a href="#globe">Globe</a><a href="#study">Study</a><a href="#look-alikes">Look-alikes</a><a href="#practice">Practice</a></nav></header>
+    <div class="op-clues"></div>
+    <div class="op-tell" id="op-tell" role="tabpanel" aria-label="The country on the plate"><h2></h2><p class="s"></p><p class="b"></p><p class="a"></p></div>
+    <a class="op-go" href="#globe">Open the Globe</a>
+    <p class="op-cr">Photos: Plonk It contributors, CC BY-NC-SA 4.0; imagery &copy; Google</p>
+    <div class="op-dial" role="tablist" aria-label="Countries by internet domain"><b></b></div>
   </div>
-  <p class="op-c" aria-hidden="true"></p>
+  <div class="op-in">
+    <h2>Learn the clues, compare, then test yourself.</h2>
+    <a class="op-t op-globe" href="#globe"><span class="im"><img src="shared/opening/globe.webp" alt="The Globe tab: Earth with the name of every country" loading="lazy" width="1000" height="1000"></span>
+      <span class="w"><b>Globe</b><span>Turn the Earth, pick a country and read its roadside clues.</span><i>Open the Globe</i></span></a>
+    <a class="op-t op-look" href="#look-alikes"><span class="op-pic"><img class="lt" src="shared/opening/look-alikes.webp" alt="The Look-alikes tab: flags of similar countries joined by lines" loading="lazy" width="1044" height="840"><img class="dk" src="shared/opening/look-alikes-dark.webp" alt="The Look-alikes tab: flags of similar countries joined by lines" loading="lazy" width="1044" height="840"></span>
+      <span class="w"><b>Look-alikes</b><span>See which countries get mixed up, and what tells them apart.</span><i>Open Look-alikes</i></span></a>
+    <a class="op-t op-study" href="#study"><span class="op-pic"><img class="lt" src="shared/opening/study.webp" alt="The Study tab: a list of steps from beginner to pro" loading="lazy" width="1150" height="861"><img class="dk" src="shared/opening/study-dark.webp" alt="The Study tab: a list of steps from beginner to pro" loading="lazy" width="1150" height="861"></span>
+      <span class="w"><b>Study</b><span>Learn the clues step by step, from driving side to regions.</span><i>Open Study</i></span></a>
+    <a class="op-t op-prac" href="#practice"><span class="op-pic"><img class="lt" src="shared/opening/practice.webp" alt="The Practice tab: a street photo and four countries to choose from" loading="lazy" width="1150" height="866"><img class="dk" src="shared/opening/practice-dark.webp" alt="The Practice tab: a street photo and four countries to choose from" loading="lazy" width="1150" height="866"><img class="live" data-p="qatar/Qatar_Roadlines.png" alt="" loading="lazy"></span>
+      <span class="w"><b>Practice</b><span>One real photo, four countries. Cards you miss come back sooner.</span><i>Open Practice</i></span></a>
+  </div>
+  <footer><b>Geodd</b><p>An unofficial fan project, not connected with GeoGuessr.</p>
+    <p>Photos: <a href="https://www.plonkit.net/">Plonk It</a> contributors, CC BY-NC-SA 4.0; street imagery &copy; Google. Globe: NASA Blue Marble.</p></footer>
   <p class="op-r" role="status"></p>
 </section>
-<template id="opening-files"><!-- fetched by opening.js; listed here so the publishing step stamps them -->
-<script src="shared/opening/draw.js" data-f="draw"></script>
-<img src="shared/opening/night.webp" data-f="night" alt=""><img src="shared/opening/day.webp" data-f="day" alt="">
-<img src="shared/opening/night-s.webp" data-f="night-s" alt=""><img src="shared/opening/day-s.webp" data-f="day-s" alt="">
-</template>
+<script src="shared/opening/countries.js"></script>
+<script src="shared/opening/plate.js"></script>
 <script src="shared/opening/opening.js"></script><!-- plain, not deferred: decides before the first paint -->
 <div class="app">
   <div class="body">

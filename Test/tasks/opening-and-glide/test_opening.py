@@ -1,8 +1,9 @@
-"""The landing page shows, its links and its Earth lead to the right places, and the map moves in one glide.
+"""The landing page (the number plate home page) shows and stays, leads to the right tabs, and the map moves in one glide.
 
-Opens the staged site in headless Chromium: the landing page on a computer (words, the sliding panels, the flight into the
-Globe tab, the title and Back leading to it again, the keyboard) and on a phone (sizes, a tap on a panel, a tap on a word opens its
-country), links that skip it, Reduce motion, then a pin drop, the + button pressed twice and the mouse wheel.
+Opens the staged site in headless Chromium: the landing page on a computer (words, photos, two changes by itself and then rest,
+arrow keys, the row of domains, a drag, the flight into the Globe tab, the title and Back leading to it again, the pictures below) and
+on a phone (sizes, taps, a browser without WebGL), links that skip it, Reduce motion, then a pin drop, the + button pressed twice and the
+mouse wheel.
 """
 import functools, http.server, json, os, shutil, socketserver, subprocess, threading
 

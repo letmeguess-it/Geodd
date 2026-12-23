@@ -1,0 +1,26 @@
+Developer: home page
+Task: opening-and-glide
+Time: 2026-12-23T07:00:29+00:00
+Status: in-development
+
+Summary:
+The number plate home page replaces the sliding panels: shared/opening/ (opening.js, plate.js, countries.js, opening.css, pictures), index.html; the closing page meets the real map; the Practice picture is stored without its photo; draw.js, the Earth pictures and build_opening.py are gone.
+
+Files in the task (17):
+  CREDITS.md
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/start.js
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/countries.js
+  site/shared/opening/globe.webp
+  site/shared/opening/look-alikes-dark.webp
+  site/shared/opening/look-alikes.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js
+  site/shared/opening/plate.js
+  site/shared/opening/practice-dark.webp
+  site/shared/opening/practice.webp
+  site/shared/opening/study-dark.webp
+  site/shared/opening/study.webp

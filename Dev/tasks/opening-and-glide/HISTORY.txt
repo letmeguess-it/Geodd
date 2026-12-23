@@ -38,3 +38,18 @@
 2026-12-23T04:12:53+00:00  tests-passed
 2026-12-23T04:16:04+00:00  UI review pass: Fixes confirmed: every Open button works on upright phones without OffscreenCanvas; sideways phones have no clipping; normal layouts fine (ui_review.py not run) (Test/ui-reviews/opening-and-glide_2026-12-23_04-16-04.md)
 2026-12-23T04:16:04+00:00  ui-review-passed
+2026-12-23T06:53:57+00:00  in-development
+2026-12-23T06:53:57+00:00  refreshed from main 5bb4ed4: merged CREDITS.md, site/desktop/boot.js
+2026-12-23T07:00:31+00:00  ready-for-test
+2026-12-23T07:02:14+00:00  tests-passed
+2026-12-23T07:05:53+00:00  ready-for-test
+2026-12-23T07:07:38+00:00  tests-passed
+2026-12-23T07:14:54+00:00  UI review fail: Home page: Germany's first caption is cut off by the plate at 360 px; the photos-unreachable notice covers the country row and cannot be closed (Test/ui-reviews/opening-and-glide_2026-12-23_07-09-59.md)
+2026-12-23T07:14:54+00:00  ui-review-failed
+2026-12-23T07:15:16+00:00  ready-for-test
+2026-12-23T07:17:06+00:00  tests-passed
+2026-12-23T07:18:30+00:00  UI review pass: both faults fixed: captions clear the plate at 360-390 px, the photo notice waits until the Globe is open (Test/ui-reviews/opening-and-glide_2026-12-23_07-18-30.md)
+2026-12-23T07:18:30+00:00  ui-review-passed
+2026-12-23T07:20:56+00:00  approved
+2026-12-23T07:21:52+00:00  promoted in promote/batch-2026-12-23_07-21-00 with merged lines: site/desktop/app.js (opening-and-glide)
+2026-12-23T07:21:52+00:00  promoted

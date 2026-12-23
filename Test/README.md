@@ -42,7 +42,7 @@ Each file has `run(stage, changed)` returning a list of problems (empty = passed
 
 ## Design review (`Test/design-reviews/`, workflow.md Rule 15A)
 For a task with `Design change: yes`, or any page the owner names, the Web Designer agent (`.claude/agents/web-designer.md`,
-command word `/design`) goes through the review checklist of the web-design skill and writes
+command word `/design`) goes through the web-design skill's review checklist and writes
 `Test/design-reviews/<task or page>_<date & time>.md`: exact findings, each marked **must fix** or **suggestion**. Must-fix
 findings go back to development before the UI review below. It records no status: pass or fail stays with the UI Reviewer.
 

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Geodd</title>
+<link rel="stylesheet" href="../assets/globe-tab.css">
+<link rel="stylesheet" href="plate.css">
+</head>
+<body>
+<main id="home">
+  <section id="pl" aria-label="One country at a time">
+    <div class="ph" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <header><h1>Geodd</h1>
+      <nav aria-label="Main"><a href="#globe">Globe</a><a href="#study">Study</a><a href="#look-alikes">Look-alikes</a><a href="#practice">Practice</a></nav></header>
+    <div class="clues"></div>
+    <div class="tell" aria-live="polite"><h2></h2><p class="s"></p><p class="b"></p><p class="a"></p></div>
+    <a class="go" href="#globe">Open the Globe</a>
+    <p class="cr">Photos: Plonk It contributors, CC BY-NC-SA 4.0; imagery &copy; Google</p>
+    <div class="dial" role="tablist" aria-label="Countries by internet domain"><b></b></div>
+  </section>
+  <section id="in">
+    <h2>Learn the clues, compare, then test yourself.</h2>
+    <a class="t globe" href="#globe"><span class="im"><img src="../assets/globe-d.webp" alt="The Globe tab: Earth with the name of every country" loading="lazy" width="1000" height="1000"></span>
+      <span class="w"><b>Globe</b><span>Turn the Earth, pick a country and read its roadside clues.</span><i>Open the Globe</i></span></a>
+    <a class="t look" href="#look-alikes"><picture><source media="(prefers-color-scheme:dark)" srcset="tab-look-alikes-dark.webp"><img src="tab-look-alikes.webp" alt="The Look-alikes tab: flags of similar countries joined by lines" loading="lazy" width="1044" height="840"></picture>
+      <span class="w"><b>Look-alikes</b><span>See which countries get mixed up, and what tells them apart.</span><i>Open Look-alikes</i></span></a>
+    <a class="t study" href="#study"><picture><source media="(prefers-color-scheme:dark)" srcset="tab-study-dark.webp"><img src="tab-study.webp" alt="The Study tab: a list of steps from beginner to pro" loading="lazy" width="1150" height="861"></picture>
+      <span class="w"><b>Study</b><span>Learn the clues step by step, from driving side to regions.</span><i>Open Study</i></span></a>
+    <a class="t prac" href="#practice"><picture><source media="(prefers-color-scheme:dark)" srcset="tab-practice-dark.webp"><img src="tab-practice.webp" alt="The Practice tab: a street photo and four countries to choose from" loading="lazy" width="1150" height="866"></picture>
+      <span class="w"><b>Practice</b><span>One real photo, four countries. Cards you miss come back sooner.</span><i>Open Practice</i></span></a>
+  </section>
+  <footer><b>Geodd</b><p>An unofficial fan project, not connected with GeoGuessr.</p>
+    <p>Photos: <a href="https://www.plonkit.net/">Plonk It</a> contributors, CC BY-NC-SA 4.0; street imagery &copy; Google. Globe: NASA Blue Marble.</p></footer>
+</main>
+<script src="../assets/globe-tab.js"></script>
+<script src="plate-data.js"></script>
+<script src="plate.js"></script>
+</body>
+</html>
