@@ -48,3 +48,5 @@
 2026-12-23T07:14:54+00:00  ui-review-failed
 2026-12-23T07:15:16+00:00  ready-for-test
 2026-12-23T07:17:06+00:00  tests-passed
+2026-12-23T07:18:30+00:00  UI review pass: both faults fixed: captions clear the plate at 360-390 px, the photo notice waits until the Globe is open (Test/ui-reviews/opening-and-glide_2026-12-23_07-18-30.md)
+2026-12-23T07:18:30+00:00  ui-review-passed
