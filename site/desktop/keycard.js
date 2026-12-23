@@ -58,7 +58,16 @@ let CARD_TAB = 'clues'; // remembered while browsing countries
 const PK_CATS = [['key', 'Key tips'], ['plate', 'Plates'], ['bollard', 'Bollards'], ['pole', 'Poles'], ['road', 'Road lines'], ['sign', 'Signs'], ['rail', 'Guardrails'],
   ['lang', 'Language'], ['car', 'Car & camera'], ['land', 'Landscape'], ['region', 'Regional'], ['other', 'More']];
 const PK_DESC = {key: 'The quickest ways to recognise the country, says Plonk It.', plate: 'Colours, shapes, formats and text.', bollard: 'Shape, colour and reflectors.', pole: 'Materials, shapes and how the wires are carried.', road: 'Line colours, dashes and edge lines.', sign: 'Shapes, colours, fonts and symbols.', rail: 'Shape, material and posts.', lang: 'Scripts and words on signs.', car: 'What the Street View car and camera look like here.', land: 'Terrain, vegetation, soil and architecture.', region: 'Tells one region or state from another.', other: 'Clues outside the other groups.'};
-const PK_IMG = (path, w) => `https://www.plonkit.net/images/resize/${w}/80/${path.split('/').map(encodeURIComponent).join('/')}`;
+const PK_IMG = (path, w) => path.startsWith('shared/') ? path : `https://www.plonkit.net/images/resize/${w}/80/${path.split('/').map(encodeURIComponent).join('/')}`;
+// our own photos (meta_extra.json "photos"; 23 Dec) are tips too, put before the guide's for that clue: a seventh item holds {url, by}
+function pkOwn(code, P) {
+  if (P && !P.own) { P.own = true; ((D.photos || {})[code] || []).forEach(([clue, img, text, url, by], n) => { const i = P.tips.findIndex((r) => r[1] === clue); P.tips.splice(i < 0 ? P.tips.length : i, 0, ['own' + n, clue, img, text, '', 0, {url, by}]); }); }
+  return P;
+}
+const pkUrl = (P, r) => (r[6] ? r[6].url : `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`);
+const pkSite = (own) => (own ? 'Wikimedia Commons' : 'Plonk It'); // where a photo's link goes
+const pkBy = (own) => (own ? `Photo: ${esc(own.by)}` : 'Photo and text: Plonk It contributors · CC BY-NC-SA 4.0'); // its credit
+const pkOwnNote = () => Object.entries(D.photos || {}).flatMap(([code, ps]) => ps.map((p) => `${esc(BYC.get(code).short)}'s ${PK_CATS.find((x) => x[0] === p[0])[1].toLowerCase().replace(/s$/, '')} photo: <a href="${esc(p[3])}" target="_blank" rel="noopener noreferrer">${esc(p[4])}</a>.`)).join(' '); // for the credit lines of Compare and Look-alikes
 const PK_V = '2026-12-12a'; // version stamp of shared/data/plonkit/<CODE>.js
 let PK_CAT = 'key'; // the sub-tab picked last, kept while browsing countries when the next one has it too
 function pkLoad(code, done) {
@@ -66,7 +75,7 @@ function pkLoad(code, done) {
   if (!ix) { done(null); return; }
   if (window.PLONKIT && window.PLONKIT[code]) { done(window.PLONKIT[code]); return; }
   const el = document.createElement('script'); el.src = `shared/data/plonkit/${code}.js?v=${PK_V}`;
-  el.onload = () => { el.remove(); done((window.PLONKIT || {})[code] || null); };
+  el.onload = () => { el.remove(); done(pkOwn(code, (window.PLONKIT || {})[code] || null)); };
   el.onerror = () => { el.remove(); done(null); };
   document.head.appendChild(el);
 }
@@ -154,15 +163,15 @@ function pkPane(c, P, ti, tp) { // the sub-tabs (with photo counts), our one-lin
   const cur = by[PK_CAT] ? PK_CAT : cats[0][0], rows = by[cur], label = (cats.find((x) => x[0] === cur) || [, ''])[1];
   const tabs = cats.map(([k, l]) => `<button type="button" class="pk-c" role="tab" id="pkt-${k}" aria-selected="${k === cur}" aria-controls="pkp" data-pkc="${k}" data-ti="${ti(tp(l + ' · ' + by[k].length + ' photo' + (by[k].length === 1 ? '' : 's'), PK_DESC[k] || ''))}">${esc(l)}<span class="pk-n">${by[k].length}</span></button>`).join('');
   const first = (t) => { const s = t.split('\n')[0]; return s.length > 70 ? s.slice(0, 69).replace(/[\s,;:.]+\S*$/, '') + '…' : s; };
-  const url = (r) => `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`;
+  const url = (r) => pkUrl(P, r);
   const tipHtml = (r, i) => {
     const imgs = r[2].split('|'), paras = r[3].split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
-    return `<div class="tph"><img src="${esc(PK_IMG(imgs[0], 600))}" alt=""></div><div class="tt">${esc(r[4] || label)} · ${i + 1} of ${rows.length}</div>${paras}${imgs.length > 1 ? `<div class="tp tmore">+${imgs.length - 1} more photo${imgs.length > 2 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · click to open on Plonk It</div>`;
+    return `<div class="tph"><img src="${esc(PK_IMG(imgs[0], 600))}" alt=""></div><div class="tt">${esc(r[4] || label)} · ${i + 1} of ${rows.length}</div>${paras}${imgs.length > 1 ? `<div class="tp tmore">+${imgs.length - 1} more photo${imgs.length > 2 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">${pkBy(r[6])} · click to open on ${pkSite(r[6])}</div>`;
   };
-  const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" ${photoLink(url(r))} data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (Plonk It, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt=""${i < PK_FIRST ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
+  const grid = rows.map((r, i) => `<a class="pk-ph${here.has(r) ? ' here' : ''}" ${photoLink(url(r))} data-tside="1" data-ti="${ti(tipHtml(r, i))}" aria-label="${esc(first(r[3]))} (${pkSite(r[6])}, opens in a new tab)"><span class="pk-im"><img src="${esc(PK_IMG(r[2].split('|')[0], 450))}" alt=""${i < PK_FIRST ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span><span class="pk-cap">${here.has(r) ? `<i class="pk-in">${esc(st.n)}</i>` : ''}${esc(first(r[3]))}</span></a>`).join('');
   const s = cur === 'key' ? '' : pkSummary(c, cur);
   return `${strip}<div class="pk-cs" role="tablist" aria-label="Clues with Plonk It photos">${tabs}</div>
-    <div class="pk-col" id="pkp" role="tabpanel" aria-labelledby="pkt-${cur}"><div class="pk-hd"><b>${esc(label)}</b><a href="${esc(url(rows[0]))}" target="_blank" rel="noopener noreferrer">On Plonk It ↗</a></div>
+    <div class="pk-col" id="pkp" role="tabpanel" aria-labelledby="pkt-${cur}"><div class="pk-hd"><b>${esc(label)}</b><a href="${esc(url(rows.find((r) => !r[6]) || rows[0]))}" target="_blank" rel="noopener noreferrer">On Plonk It ↗</a></div>
     ${kcFold(s, 'pk-sum')}<div class="pk-g" tabindex="-1">${grid}</div></div>`;
 }
 let PK_DRAWN = null; // {c, st, redraw}: the photos on show, and the state they were narrowed to
@@ -277,7 +286,7 @@ function renderCard() {
     : `<span class="pill kc-lgp" tabindex="0" data-ti="${LT}"><span class="lg-n">${esc(L0 ? L0[0] : c.lang)}</span></span>`;
   // Plonk It photos: at once when the country's file is already loaded, else a placeholder until it arrives (wirePk)
   const PKX = (window.PLONKIT_INDEX || {})[c.code], PKD = (window.PLONKIT || {})[c.code];
-  const pkFoot = PKX ? `<div class="pk-cr">Photos and notes: <a href="https://www.plonkit.net/${esc(PKX[0])}" target="_blank" rel="noopener noreferrer">Plonk It</a> contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a></div>` : '';
+  const pkFoot = PKX ? `<div class="pk-cr">${((D.photos || {})[c.code] || []).map((p) => `${PK_CATS.find((x) => x[0] === p[0])[1].replace(/s$/, '')} photo: <a href="${esc(p[3])}" target="_blank" rel="noopener noreferrer">${esc(p[4])}</a>. `).join('')}Photos and notes: <a href="https://www.plonkit.net/${esc(PKX[0])}" target="_blank" rel="noopener noreferrer">Plonk It</a> contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a></div>` : '';
   const pkBody = !PKX ? '' : PKD ? pkPane(c, PKD, ti, tp) + pkFoot : `<div class="pk-load" role="status">Loading photos…</div>${pkFoot}`;
   el.innerHTML = `<div class="kc-h"><div class="kc-flag" role="img" tabindex="0" data-ti="${ti(tp('Flag of ' + c.short, 'Rarer on signs and shop fronts than you would think.'))}" aria-label="Flag of ${esc(c.short)}">${c.flag}</div>
       <div class="kc-id"><div class="kc-l1"><span class="kc-name" title="${esc(c.short)}">${esc(c.short)}</span><span class="kc-dom" tabindex="0" data-ti="${ti(tp('Web domain ' + c.dom, 'Web addresses on shop signs and adverts often end in it.'))}">${esc(c.dom)}</span></div>

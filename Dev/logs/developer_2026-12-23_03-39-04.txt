@@ -1,0 +1,21 @@
+Developer: developer
+Task: german-plate-notes
+Time: 2026-12-23T03:39:04+00:00
+Status: in-development
+
+Summary:
+UI review suggestions: the credit lines of Compare and Look-alikes name the German plate photo's source; its alt text and link name no longer say Plonk It.
+
+Files in the task (12):
+  CREDITS.md
+  data/csv/2D Visual Clues.csv
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/boot.js
+  site/desktop/compare.js
+  site/desktop/keycard.js
+  site/desktop/lookalikes.js
+  site/desktop/play.js
+  site/shared/data/data.js
+  site/shared/data/photos/de-plate.webp

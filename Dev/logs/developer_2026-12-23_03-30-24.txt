@@ -1,0 +1,20 @@
+Developer: developer
+Task: german-plate-notes
+Time: 2026-12-23T03:30:24+00:00
+Status: tests-passed
+
+Summary:
+Credit line under Germany's photos reads 'Plate photo: ...' instead of 'Plates photo: ...'.
+
+Files in the task (11):
+  CREDITS.md
+  data/csv/2D Visual Clues.csv
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/boot.js
+  site/desktop/compare.js
+  site/desktop/keycard.js
+  site/desktop/play.js
+  site/shared/data/data.js
+  site/shared/data/photos/de-plate.webp

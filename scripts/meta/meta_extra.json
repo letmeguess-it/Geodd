@@ -662,6 +662,9 @@
   ["Australia and New Zealand", null, {"New Zealand": [0.25, 0], "Australia": [0.75, 0], "Cocos (Keeling) Islands": [0.25, 1], "Christmas Island": [0.75, 1]}],
   ["US Pacific", null, {"Northern Mariana Islands": [0.18, 0], "Guam": [0.45, 0], "American Samoa": [0.76, 0]}]
  ],
+ "photos": {
+  "DE": [["plate", "shared/data/photos/de-plate.webp", "A real German plate: blue strip with a white D, district letters (KA is Karlsruhe), a round state seal, then more letters and numbers.", "https://commons.wikimedia.org/wiki/File:Germany_(D)_European_Union_license_plate_-_Number_KA_PA_777.jpg", "Mhi, Wikimedia Commons, public domain"]]
+ },
  "snapshot": "2026-11-30",
- "_about": "Kept outside the sheet tables: per-country overrides (a sheet export drops a leading apostrophe), camera notes, look-alike pairs, and the hand-picked groups the pairs are drawn in (name, column on the Europe view, then each country with its place in the group: left to right 0-1, row)."
+ "_about": "Kept outside the sheet tables: per-country overrides (a sheet export drops a leading apostrophe), camera notes, look-alike pairs, our own photos (country code, then for each: clue, file under site/, text, source page, credit), and the hand-picked groups the pairs are drawn in (name, column on the Europe view, then each country with its place in the group: left to right 0-1, row)."
 }

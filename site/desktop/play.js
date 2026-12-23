@@ -8,8 +8,8 @@
 (function () {
   'use strict';
   // app.js's own names, handed over as window.APP before the first view is mounted (app.js keeps its names private)
-  let PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows, photoLink;
-  const bind = () => { ({PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows, photoLink} = window.APP); };
+  let PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows, photoLink, pkUrl, pkBy;
+  const bind = () => { ({PKNET, C, BYC, TW, esc, twinsOf, regionOf, sideOf, isTop50, select, loadRegionNames, pkLoad, pkBest, PK_IMG, KIND_PK, KIND_LABEL, cmpRows, photoLink, pkUrl, pkBy} = window.APP); };
   const KEY = 'geo.play.v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = (m) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { /* storage off: this visit only */ } };
@@ -33,14 +33,14 @@
     const k = pick(avail), all = P.tips.filter((t) => t[1] === k); // the clue first, then a photo of it: a clue with many tips (signs) does not crowd out the rest
     const fresh = all.filter((t) => !seen || !seen.has(c.code + ':' + t[0]));
     const r = pick(fresh.length ? fresh : all);
-    return {c, cat: r[1], id: c.code + ':' + r[0], tid: r[0], img: r[2].split('|')[0], text: r[3], sec: r[4] || '', url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
+    return {c, cat: r[1], id: c.code + ':' + r[0], tid: r[0], img: r[2].split('|')[0], text: r[3], sec: r[4] || '', own: r[6], url: pkUrl(P, r)};
   }
   // an answer's photo: a link to its tip (single click or tap) with the hover / long-press tooltip like every other photo (app.js);
   // on touch screens the link address is kept off the element so a long press shows the tooltip, not a link menu. No credit line here.
-  const photoHTML = (p, w, code) => `<a class="pl-ph"${code && p.tid ? ` data-c="${esc(code)}" data-tid="${esc(p.tid)}"` : ''} ${photoLink(p.url)} aria-label="Open this photo's tip on Plonk It (new tab)"><img src="${esc(PK_IMG(p.img, w || 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></a>`;
+  const photoHTML = (p, w, code) => `<a class="pl-ph"${code && p.tid ? ` data-c="${esc(code)}" data-tid="${esc(p.tid)}"` : ''} ${photoLink(p.url)} aria-label="Open this photo's ${p.own ? 'page on Wikimedia Commons' : 'tip on Plonk It'} (new tab)"><img src="${esc(PK_IMG(p.img, w || 600))}" alt="A ${p.own ? 'Wikimedia Commons' : 'Plonk It'} photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></a>`;
   // a question's photo (15 Dec): no link to its tip, which would give the answer away; credited in small type underneath instead.
   // The answer panel keeps photoHTML's links. A long press (or held click) still shows it large (app.js).
-  const qPhotoHTML = (p) => `<div class="pl-ph pl-qph"><img src="${esc(PK_IMG(p.img, 600))}" alt="A Plonk It photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></div><p class="pl-phcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</p>`;
+  const qPhotoHTML = (p) => `<div class="pl-ph pl-qph"><img src="${esc(PK_IMG(p.img, 600))}" alt="A ${p.own ? 'Wikimedia Commons' : 'Plonk It'} photo: ${esc(CLUE[p.cat] || 'clue')}" decoding="async" draggable="false"></div><p class="pl-phcr">${p.own ? pkBy(p.own) : 'Photo: Plonk It contributors · CC BY-NC-SA 4.0'}</p>`;
   const imgErr = (root) => root.querySelectorAll('.pl-ph img').forEach((im) => im.addEventListener('error', () => im.parentNode.classList.add('bad'), {once: true}));
 
   // three to five wrong answers that are hard on purpose: look-alikes first, then the same continent and driving side, then anyone
