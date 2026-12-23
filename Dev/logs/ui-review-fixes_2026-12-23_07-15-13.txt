@@ -1,0 +1,26 @@
+Developer: ui review fixes
+Task: opening-and-glide
+Time: 2026-12-23T07:15:13+00:00
+Status: ui-review-failed
+
+Summary:
+Smaller first photo under 390 px so no caption goes under the plate; the photo notice waits until the home page is left.
+
+Files in the task (17):
+  CREDITS.md
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/start.js
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/countries.js
+  site/shared/opening/globe.webp
+  site/shared/opening/look-alikes-dark.webp
+  site/shared/opening/look-alikes.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js
+  site/shared/opening/plate.js
+  site/shared/opening/practice-dark.webp
+  site/shared/opening/practice.webp
+  site/shared/opening/study-dark.webp
+  site/shared/opening/study.webp

@@ -40,7 +40,7 @@
   function size() {
     W = top.clientWidth; var ih = window.innerHeight, tall = W < 700 || W / ih < .95, side = !tall && ih < 481 && W > 559;
     if (tall) {
-      var m = clamp(W * .032, 20, 64), cap = W < 500 ? 56 : 52, k = W * .92 / 1040, ph = 57 * k * 3.3, a = W * .57, b = W * .43, c = W * .445, y = 58;
+      var m = clamp(W * .032, 20, 64), cap = W < 500 ? 56 : 52, k = W * .92 / 1040, ph = 57 * k * 3.3, a = W * (W < 390 ? .5 : .57), b = W * .43, c = W * .445, y = 58;
       var need = y + a * .5625 + ph * .86 + c * .5625 + 10 + cap + (W < 500 ? 118 : 170) + 58 + 66 + 46, extra = clamp(ih - need, 0, 200);
       H = Math.max(need, Math.min(ih, need + 260)); y += extra * .24;
       var py = y + a * .5625 - 12 + ph / 2, by = py + ph / 2 - 16; un = Math.min(1.3, W / 480); place = {x: W / 2, y: py, s: k};

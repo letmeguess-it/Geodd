@@ -59,6 +59,10 @@ const ok = (c, t) => { if (!c) errors.push(t); };
     ok(!seen.some(Boolean), 'Tab reaches things hidden behind the landing page: ' + seen.filter(Boolean).join(', '));
     await g.tap('.op-dial button[aria-label="France"]'); await shows(g, 'France', 'a tapped domain');
     await g.tap(nav('study')); await over(g, 'Study'); ok((await state(g)).view === 'study', 'a tap on Study does not open it'); ok(g.size < 5e5, 'the landing page is over 500 KB on a phone: ' + g.size);
+    // the smallest phones, with Plonk It out of reach: no caption under the plate, no notice that cannot be closed
+    const z = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true }), y = await z.newPage(); await y.route(/www\.plonkit\.net/, (r) => r.abort()); await y.goto(url); await up(y); await shows(y, 'Japan', 'at 360 px'); await y.waitForTimeout(900);
+    for (const n of ['Germany', 'South Africa']) { await y.tap('.op-dial button[aria-label="' + n + '"]'); await shows(y, n, 'at 360 px'); await y.waitForTimeout(900); const d = await y.evaluate(() => { const k = document.querySelector('.op-clue span').getBoundingClientRect(), a = document.querySelector('.op-clue').getBoundingClientRect(); return a.bottom - 12 - k.bottom; }); ok(d >= 0, 'at 360 px the first caption of ' + n + ' goes ' + Math.round(-d) + ' px under the plate'); }
+    ok(await y.evaluate(() => [...document.querySelectorAll('.pk-down')].every((e) => getComputedStyle(e).display === 'none')), 'the photo notice lies over the landing page, where it cannot be closed'); await z.close();
     // a browser that cannot draw the page: a plain plate, and the links still work
     const o = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), q = await o.newPage(); q.on('pageerror', (e) => errors.push('no WebGL: ' + e.message)); await photos(q);
     await q.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) && this.closest('#opening') ? null : f.call(this, t, ...a); }; });

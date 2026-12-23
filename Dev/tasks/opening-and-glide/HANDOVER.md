@@ -1,6 +1,6 @@
 # Hand-over to testing: opening-and-glide
 
-Time: 2026-12-23T07:05:53+00:00
+Time: 2026-12-23T07:15:16+00:00
 main: 5bb4ed4
 
 ## Expected result
@@ -53,3 +53,4 @@ main: 5bb4ed4
 - `Dev/logs/developer_2026-12-23_04-04-20.txt`
 - `Dev/logs/developer_2026-12-23_04-11-29.txt`
 - `Dev/logs/home-page_2026-12-23_07-00-29.txt`
+- `Dev/logs/ui-review-fixes_2026-12-23_07-15-13.txt`

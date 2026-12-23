@@ -121,6 +121,7 @@ html[data-opening] #opening.go{background:none;overflow:hidden}
   #opening .op-cr{left:60vw;font-size:11px;line-height:1.25;bottom:calc(var(--dial) + 5px)}
   #opening .op-dial button{font-size:13px}
 }
+html[data-opening] .pk-down{display:none} /* the "photos can't be reached" notice waits: behind this page nobody could close it */
 /* waiting for the map, or for a tab */
 #opening .op-r{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:8px;background:#fff;color:#15181b;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 10px 26px #0000004d}
 #opening .op-r:empty{display:none}
