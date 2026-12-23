@@ -39,8 +39,12 @@ vertical sliding or expanding tabs below the Title "Geodd" with each sliding tab
 smoother and fluid in motion."
 
 Owner's fifth message (23 Dec 2026), after the Web Designer agent was added: "Use Web Designer agent and create something new and
-original with what our dashboard serves in mind." The landing page below stays only until the owner picks a new direction from
-`design/`; the smooth glide is not affected.
+original with what our dashboard serves in mind." Drafts were made (country pieces, a number plate) and dropped.
+
+Owner's sixth message (23 Dec 2026), on the country pieces draft: "I thought we removed the illustrated or drawn metas completely from
+our project. From where did you bring it? I want them completely gone. I liked the previous version of what you were building.
+Continue with that only Ignore the latest chart pdf that I shared with you." Read as: the turning Earth with the sliding panels,
+described below, is the landing page.
 
 ## Expected result (what the owner should see)
 - Opening the site with no tab in the address: a landing page with "Geodd" in gold and, under it, four panels: Globe (open at the start),

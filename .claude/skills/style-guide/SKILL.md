@@ -57,6 +57,9 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
   - `--r-sm` 6px: tick boxes, number keys and tiny fields; `--r-xs` 3px: flags, colour squares, thin bars.
   The one exception: the phone Key Card's Drives / Call / Language boxes hold two lines, so they are 9px, not pills.
 
+- No drawn or illustrated clues (number plates, bollards, poles, road lines, signs), anywhere: photos or words only (owner,
+  23 December 2026). The small car that shows the driving side in a comparison is the one drawing kept.
+
 ## Controls
 - Button (`.btn`): 1px `--line-2` border, `--surface` background, `--r-md` corners, 7px 14px padding, at least 38 px
   tall (34 px in tight rows), `--fs-sm`.

@@ -1,48 +1,45 @@
 ---
 name: web-design
-description: Geodd's web design rulebook, the owner's two-page chart plus half a page of additions. Use when planning, designing, redesigning or design-reviewing a page or screen, or when turning vague feedback ("it looks cheap") into exact settings. The Web Designer agent follows it.
+description: Geodd's web design rulebook, made from "The Web Designer's Vocabulary" (17 chapters of design terms, usual ranges, a design sheet and a review checklist). Use when planning, designing, redesigning or design-reviewing a page or screen, or when turning vague feedback ("it looks cheap") into exact settings. The Web Designer agent follows it.
 ---
 
 # Web design rulebook
 
-**Read `chart.md`** (the owner's two-page chart), only the section the task needs, plus the additions below. That is the whole
-rulebook. `reference/` holds the long guide, "The Web Designer's Vocabulary" (17 chapters): do not open it unless the
-owner asks for it or names a term the chart does not have. `workflow.md` at the root of dev-test wins over this skill.
+This is the full text of the owner's PDF, "The Web Designer's Vocabulary" (23 December 2026), one file per chapter in
+`reference/`, plus how to use it on Geodd. `workflow.md` at the root of dev-test wins over this skill.
 
-## Additions the chart does not have
-**Moods to settings**
-| Mood | Type | Colour | Space and shape | Motion |
-|---|---|---|---|---|
-| Calm | light, roomy lines | low chroma, close hues | large space, soft corners | slow fades, 300 to 500 ms |
-| Premium | few sizes, tight large headline | dark or off-white, one accent | very large space, thin lines | smooth strong ease-out, no bounce |
-| Playful | rounded, heavy | bright, 3 or more hues | big corners, tilted items | springs, a little overshoot |
-| Technical | sans with mono details | cool neutrals, one sharp accent | dense, small corners | fast, 100 to 200 ms |
-| Bold | huge, 800 or more | high contrast, flat | full-bleed blocks | quick, large moves |
-| Trustworthy | plain sans or classic serif | blue or neutral | even, aligned | almost none |
-| Adventurous | expressive headings | deep natural colours, warm light | overlap, full-bleed | travel, depth, camera moves |
-| Warm | humanist sans, soft serif | warm neutrals | rounded, textured | gentle ease-in-out |
-
-**More feedback words:** old: softer shadows, 17 px text, wider container. Childish: lower chroma, fewer hues, smaller corners, no
-overshoot. Cold: tinted neutrals, softer corners. Heavy: lighter weights, more background. Pops too much: accent on
-actions only, a third less chroma. Doesn't pop: quieten the neighbours first. Jerky: move only transform and opacity.
-Feels off: snap to the grid and the spacing and type scales.
-
-**Motion:** showpiece 600 to 1500 ms, once per visit, skippable; springs for things people drag or interrupt, able to turn back
-half way; stagger 30 to 80 ms; entrance travel 8 to 24 px; hover scale at most 1.05; never flash more than 3 times a second.
-
-**Words:** subheading 10 to 25 words, button 1 to 4, section heading 2 to 8, paragraph 1 to 3 sentences. Avoid seamless, powerful,
-revolutionary, unlock, elevate, next-level, cutting-edge, all-in-one.
-
-**Signs of a template look:** purple-to-blue gradients, three identical cards in a row, a tiny label over every heading, an icon in
-a tinted square on each card, everything centred, every section fading up, headlines that could sell any product.
+## Which chapter to read (the one or two the job needs, never the whole guide)
+| Job | Chapters |
+|---|---|
+| Start any design | `17-design-sheet-and-review-checklist.md` (the sheet), `03-goals-message-and-conversion.md`, `13-styles-and-moods.md` |
+| A landing page | the row above, and `04-the-parts-of-a-landing-page.md`, `06-visual-hierarchy-and-composition.md` |
+| Layout, spacing, corners, shadows | `05-layout-and-grid.md`, `09-space-shape-and-depth.md` |
+| Text and colour | `07-typography.md`, `08-colour.md`, `14-words-on-the-page.md` |
+| Pictures, icons, 3D | `10-images-icons-and-3d.md` |
+| Buttons, tabs, menus, states | `11-components-and-states.md` |
+| Animation and interaction | `12-motion-and-interaction.md` |
+| Phones, access, speed | `15-screens-accessibility-and-speed.md` |
+| The owner says how something feels | `16-feedback-from-vague-to-precise.md` |
+| Any review | `17-design-sheet-and-review-checklist.md` (the checklist), then the chapter behind each finding |
+| The process, the units | `02-how-a-senior-designer-works.md`, `01-how-to-use-this-guide.md` |
 
 ## Rules
-1. **Decide, don't ask.** Take the smaller decisions yourself, say which in one line, and carry on.
-2. **One design, not three.** Make one direction properly. More only when the owner asks for options.
-3. **Name it and number it:** the chart's word and an exact value, never "bigger and nicer".
-4. **Ranges are starting points;** leaving one needs a one-line reason. Contrast, tap size, focus, zoom, pause and Core Web Vitals are
-   the limit for anything new. Exceptions the style guide lists, or things already on `main`, are only suggestions.
-5. **Nothing invented:** no dark patterns, no made-up quotes, numbers or users.
+0. **Decide, don't ask, and make one design, not three.** Take the smaller decisions yourself and say which in one line.
+   Several directions only when the owner asks for options. Keep the design sheet under 20 lines.
+1. **Sheet first.** No design starts without the chapter 17 design sheet filled in. Every answer comes from the owner's
+   words, the page's real content or a stated reason. Mark your own guesses "my suggestion".
+2. **Name it and number it.** Every design decision and every finding uses the vocabulary's word and an exact value:
+   "headline 72 px, tracking −0.03em", never "bigger and nicer".
+3. **One goal, one main action, one focal point per screen, one memorable idea** (chapters 3 and 6).
+4. **Ranges are starting points.** Leaving a usual range is allowed with a one-line reason. Numbers marked ★ come from a
+   published standard and are the limit for anything new. Exceptions the style guide already lists, or things already on
+   `main`, are reported as suggestions.
+5. **Every state and size.** Hover, focus, pressed, loading, disabled and error where they apply (chapter 11), at 360,
+   390, 768, 1366 and 1920 px, a phone on its side, light and dark, and with reduced motion.
+6. **Not a template.** Check the design against "Signs of a template look" (chapter 13) and change what matches.
+7. **No drawn metas.** Never draw or illustrate number plates, bollards, poles, road lines or signs, and no characters or
+   mascots. Clues are shown as the site's own photos or as words (owner, 23 December 2026).
+8. **No tricks and nothing invented:** no dark patterns, no made-up quotes, numbers or users.
 
 ## When two rules differ on Geodd
 1. The owner's own words.
@@ -50,5 +47,11 @@ a tinted square on each card, everything centred, every section fading up, headl
 3. The style-guide skill (`.claude/skills/style-guide/`): the values Geodd uses today.
 4. This rulebook, for everything the first three leave open.
 
-For a page the owner asked to redesign, the design may propose values the style guide does not list. List each one in
-the hand-over; only the lead adds it to the style guide, in the same task (workflow.md Rule 15).
+For a page the owner asked to redesign, the design may propose values the style guide does not list. List each one in the
+design sheet and the hand-over; only the lead adds it to the style guide, in the same task (workflow.md Rule 15).
+
+## Sources of the ★ numbers (read 23 December 2026)
+web.dev (Core Web Vitals thresholds), W3C (What's New in WCAG 2.2), Nielsen Norman Group (Scrolling and Attention;
+Animation Duration), StatCounter (screen sizes, November 2026). The contrast, zoom, pause and flashing limits are
+long-standing WCAG rules, and the 44 and 48 px tap sizes Apple's and Google's advice; these, and the "laws" in chapter
+3, were written from general knowledge and not looked up again.
