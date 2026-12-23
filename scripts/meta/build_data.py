@@ -37,6 +37,6 @@ grouped, paired = [n for g in extra['groups'] for n in g[2]], {n for t in extra[
 if len(grouped) != len(set(grouped)) or set(grouped) != paired:
     sys.exit('look-alike groups: listed twice, missing or unknown: %s' % sorted({n for n in grouped if grouped.count(n) > 1} | (set(grouped) ^ paired)))
 snap = sys.argv[1] if len(sys.argv) > 1 else extra['snapshot']
-D = {'countries': out, 'cam': extra['cam'], 'twins': extra['twins'], 'groups': extra['groups'], 'snapshot': snap}
+D = {'countries': out, 'cam': extra['cam'], 'twins': extra['twins'], 'groups': extra['groups'], 'photos': extra['photos'], 'snapshot': snap}
 open(os.path.join(ROOT, 'site', 'shared', 'data', 'data.js'), 'w').write('window.GEO_DATA=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';')
 print('countries', len(out))
