@@ -1,0 +1,129 @@
+/* the landing page (opening.js): the name as a number plate on a country's flag, real photos around it, and the four tabs below.
+   The first screen is white on a toned flag in light and dark; what follows it uses the site's own colours */
+#opening{display:none}
+html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-index:200;overflow:hidden auto;overscroll-behavior:contain;background:var(--surface-2);color:var(--text);
+  --op-mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Consolas,Menlo,monospace;--pad:clamp(20px,3.2vw,64px);font:500 16px/1.5 var(--op-mono)}
+html[data-opening] #opening.go{background:none;overflow:hidden}
+#opening.go .op-pl{background:none}
+#opening a{color:inherit}
+/* the first screen */
+#opening .op-pl{position:relative;height:calc(100vh - 36px);height:calc(100svh - 36px);background:#23262b;color:#fff;--dial:56px;--u:1;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:pan-y;cursor:grab}
+#opening .op-pl:active{cursor:grabbing}
+#opening .op-pl a,#opening .op-pl button{touch-action:pan-y;-webkit-user-drag:none}
+#opening canvas{position:absolute;inset:0;width:100%;height:100%}
+#opening .op-ph,#opening .op-ph div{position:absolute;inset:0}
+#opening .op-ph div[hidden]{display:none}
+#opening .op-ph img{position:absolute;object-fit:cover;display:block}
+#opening header{position:absolute;inset:0 0 auto;display:flex;align-items:center;padding:10px var(--pad) 0;gap:18px;pointer-events:none}
+#opening header *{pointer-events:auto}
+#opening .op-n{margin:0;font:700 20px/1 var(--op-mono);letter-spacing:-.04em}
+#opening nav{margin:0 -12px 0 auto;display:flex;gap:6px}
+#opening nav a{text-decoration:none;padding:12px;line-height:20px}
+#opening nav a:hover{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+#opening .op-clue{position:absolute;text-decoration:none;font-size:calc(14px*min(1.25,var(--u)));line-height:1.35}
+#opening .op-clue span{position:absolute;text-wrap:balance;transition:opacity .16s ease}
+#opening .op-clues.swap span{opacity:0;transition-duration:.1s}
+#opening .op-clue:hover span{text-decoration:underline;text-underline-offset:4px}
+#opening .op-tell{position:absolute;left:var(--pad);bottom:calc(var(--dial) + 18px);width:min(720px,52vw);pointer-events:none}
+#opening .op-tell h2{margin:0 0 8px;font:600 clamp(32px,3.9vw,68px)/1 var(--op-mono);letter-spacing:-.055em}
+#opening .op-tell p{margin:0;text-wrap:pretty}
+#opening .op-tell .s{font-size:clamp(20px,1.75vw,30px);line-height:1.4;font-weight:600;letter-spacing:-.02em}
+#opening .op-tell .b span{white-space:nowrap;margin-right:1.6em}
+#opening .op-tell .a{font-size:15px}
+#opening .op-tell>*{transition:opacity .16s ease,transform .3s cubic-bezier(.2,.8,.2,1)}
+#opening .op-tell.swap>*{opacity:0;transform:translateY(8px);transition-duration:.1s}
+#opening .op-go{position:absolute;right:var(--pad);bottom:calc(var(--dial) + 40px);background:#fff;color:#15181b!important;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.02em;line-height:1;padding:21px 26px;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #15181b,0 10px 26px #0000004d;transition:transform .15s ease}
+#opening .op-go:hover{transform:translateY(-2px)}
+#opening .op-go:active{transform:translateY(1px)}
+#opening .op-cr{position:absolute;right:var(--pad);bottom:calc(var(--dial) + 9px);margin:0;font-size:12px;line-height:1.4;letter-spacing:-.02em}
+#opening .op-dial{position:absolute;left:calc(var(--pad) - 6px);right:calc(var(--pad) - 6px);bottom:0;height:var(--dial);display:flex;border-top:1px solid #ffffff73}
+#opening .op-dial button{all:unset;flex:1;cursor:pointer;text-align:center;font:500 15px/calc(var(--dial) - 4px) var(--op-mono);min-width:0}
+#opening .op-dial button[aria-selected=true]{font-weight:700}
+#opening .op-dial button:hover{background:linear-gradient(#ffffff1f,#ffffff1f)}
+#opening .op-dial b{position:absolute;top:-3px;left:0;height:5px;background:#fff;border-radius:0 0 2px 2px}
+#opening .op-pl :focus-visible{outline:3px solid #fff!important;outline-offset:3px;border-radius:4px}
+#opening .op-pl .op-dial button:focus-visible{outline-offset:-6px!important}
+#opening.go{pointer-events:none}
+#opening.go .op-pl>:not(canvas),#opening.go>:not(.op-pl){opacity:0;transition:opacity .2s ease}
+#opening.go .op-pl .op-ph{transition-delay:.15s}
+/* what is inside */
+#opening .op-in,#opening footer{background:var(--surface-2);color:var(--text);padding-inline:max(var(--pad),calc((100% - 1240px)/2))}
+#opening .op-in{display:grid;grid-template-columns:repeat(12,1fr);gap:72px 32px;padding-block:88px 104px}
+#opening .op-in h2{grid-column:1/-1;margin:0 0 -24px;font:600 clamp(28px,3.4vw,46px)/1.12 var(--op-mono);letter-spacing:-.055em;max-width:22ch}
+#opening .op-t{display:block;text-decoration:none}
+#opening .op-t img{display:block;width:100%;height:auto}
+#opening .op-t .w{display:grid;gap:6px;margin-top:20px;justify-items:start}
+#opening .op-t b{font-size:26px;line-height:1.15;letter-spacing:-.045em}
+#opening .op-t .w>span{color:var(--text-2);max-width:44ch;text-wrap:pretty}
+#opening .op-t i{font-style:normal;font-weight:700;margin-top:6px;padding:4px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+#opening .op-t:hover i{text-decoration-thickness:4px}
+#opening .op-t:focus-visible,#opening footer a:focus-visible{outline:2px solid var(--text);outline-offset:6px;border-radius:9px}
+#opening .op-globe{grid-column:1/-1;position:relative;background:#0b1326;color:#fff!important;border-radius:12px;height:clamp(420px,44vw,580px);overflow:hidden}
+#opening .op-globe .im{position:absolute;right:-3%;top:9%;width:64%}
+#opening .op-globe .w{position:absolute;left:clamp(24px,4vw,56px);bottom:clamp(24px,4vw,52px);width:32%;margin:0;gap:12px}
+#opening .op-globe .w b{font-size:clamp(40px,5.4vw,72px);line-height:1}
+#opening .op-globe .w>span{color:#dfe5f1;font-size:18px}
+#opening .op-look{grid-column:1/8}
+#opening .op-study{grid-column:8/-1;margin-top:96px}
+#opening .op-prac{grid-column:3/-1;display:grid;grid-template-columns:3fr 7fr;gap:32px;align-items:end}
+#opening .op-prac .op-pic{order:2}
+#opening .op-prac .w{margin:0}
+#opening footer{padding-block:30px 40px;display:grid;grid-template-columns:auto 1fr;gap:4px 40px;font-size:14px;color:var(--text-2)}
+#opening footer::before{content:"";grid-column:1/-1;border-top:1px solid var(--line-2);margin-bottom:22px}
+#opening footer b{color:var(--text);font-size:20px;letter-spacing:-.04em;grid-row:2/4;line-height:1.1}
+#opening footer p{margin:0}
+/* the site's own dark mode has pictures of its own; the hidden one is never fetched (loading="lazy") */
+#opening .op-t .dk{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) #opening .op-t .lt{display:none}
+  :root:not([data-theme="light"]) #opening .op-t .dk{display:block}
+}
+:root[data-theme="dark"] #opening .op-t .lt{display:none}
+:root[data-theme="dark"] #opening .op-t .dk{display:block}
+#opening .op-pic{position:relative;display:block;overflow:hidden;border-radius:9px;border:1px solid var(--line-2)}
+#opening .op-pic .live{position:absolute;left:35.2%;top:13.1%;width:61.2%;height:60.8%;object-fit:contain}
+@media (max-width:699px),(max-aspect-ratio:19/20){
+  #opening .op-pl{--dial:46px;height:auto}
+  #opening header{padding:4px 8px 0}
+  #opening .op-n{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* the plate says it */
+  #opening nav{margin:0;flex:1;justify-content:space-between}
+  #opening nav a{padding:12px clamp(4px,2.2vw,10px);font-size:clamp(13px,3.85vw,16px);white-space:nowrap}
+  #opening .op-clue{font-size:clamp(13px,2.1vw,17px);line-height:1.32}
+  #opening .op-tell{width:auto;right:var(--pad);bottom:auto;font-size:15px}
+  #opening .op-tell h2{font-size:clamp(32px,6vw,52px);margin-bottom:4px}
+  #opening .op-tell .s{font-size:clamp(18px,3.4vw,28px)}
+  #opening .op-tell .a{display:none}
+  #opening .op-go{left:var(--pad);text-align:center;bottom:calc(var(--dial) + 52px);padding:18px}
+  #opening .op-cr{left:var(--pad);bottom:calc(var(--dial) + 9px);text-wrap:balance}
+  #opening .op-dial{left:6px;right:6px}
+  #opening .op-dial button{font-size:13px}
+  #opening .op-in{display:block;padding-block:56px 64px}
+  #opening .op-in h2{margin:0 0 32px}
+  #opening .op-t{margin-bottom:52px!important;margin-top:0!important}
+  #opening .op-globe{height:auto;padding:26px 24px 0;display:flex;flex-direction:column-reverse}
+  #opening .op-globe .w{position:static;width:auto}
+  #opening .op-globe .im{position:static;display:block;width:128%;margin:20px -14% -34%}
+  #opening .op-prac{display:block;margin-bottom:0!important}
+  #opening .op-prac .w{margin-top:20px}
+  #opening footer{display:block}
+  #opening footer p{margin-top:8px}
+}
+@media (max-height:480px) and (min-width:560px) and (min-aspect-ratio:19/20){
+  #opening .op-pl{--dial:40px;font-size:13px;height:max(100vh,372px);height:max(100svh,372px)}
+  #opening header{padding-top:0}
+  #opening nav a{padding:12px 10px;font-size:15px}
+  #opening .op-clue{font-size:12px;line-height:1.3}
+  #opening .op-tell{left:auto;right:var(--pad);width:calc(40vw - var(--pad));bottom:calc(var(--dial) + 94px)}
+  #opening .op-tell h2{font-size:28px;margin-bottom:4px}
+  #opening .op-tell .s{font-size:17px}
+  #opening .op-tell .a{display:none}
+  #opening .op-go{padding:14px 18px;font-size:15px;left:60vw;text-align:center;bottom:calc(var(--dial) + 38px)}
+  #opening .op-cr{left:60vw;font-size:11px;line-height:1.25;bottom:calc(var(--dial) + 5px)}
+  #opening .op-dial button{font-size:13px}
+}
+html[data-opening] .pk-down{display:none} /* the "photos can't be reached" notice waits: behind this page nobody could close it */
+/* waiting for the map, or for a tab */
+#opening .op-r{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:8px;background:#fff;color:#15181b;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 10px 26px #0000004d}
+#opening .op-r:empty{display:none}
+#opening.out{opacity:0;transition:opacity .42s ease;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#opening,#opening *{transition:none!important;animation:none!important}}

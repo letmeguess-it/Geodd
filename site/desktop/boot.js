@@ -33,7 +33,7 @@ document.addEventListener('click', (e) => {
   }
   if (t.id === 'info') { about.hidden = !about.hidden; t.setAttribute('aria-expanded', String(!about.hidden)); }
 });
-// the title is the way home: the start screen over the globe, turned back to its starting view, with no country open,
+// the title is the way home: the landing page over the globe, turned back to its starting view, with no country open,
 // no comparison, no search and no filter
 function goHome() {
   if (!about.hidden) { about.hidden = true; $('#info').setAttribute('aria-expanded', 'false'); }
@@ -44,7 +44,7 @@ function goHome() {
     if (S.q && searchSet) searchSet('');
     if (S.view !== 'globe') { S.view = 'globe'; mountView(); } else { renderCard(); if (VIEW && VIEW.home) VIEW.home(); }
     renderCompare();
-    S.landing = false; // start screen parked (17 Dec)
+    S.landing = !!window.LANDING; // back to the landing page, with the whole globe again behind it
     refresh();
   } finally { urlMute--; }
   syncURL(true);

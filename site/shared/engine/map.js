@@ -98,7 +98,7 @@
     : {type: 'raster', tiles: [IMG_BASE + 'day/{z}/{x}/{y}.webp?v=' + SAT_V], tileSize: 256, minzoom: 0, maxzoom: window.TIER.get() === 'high' ? 4 : 3, attribution: dayAttr()});
   // above the land and sea colours and the terrain tint, below our greyed countries, roads, borders and every name; it fades out
   // between zoom 5.5 and 7.5, where the street map takes over (the imagery is about 10 km a pixel at zoom 4)
-  const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', paint: {'raster-fade-duration': 100, 'raster-resampling': 'linear'}}; // the base: right above the background, under the hill shading, water, roads and names
+  const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', paint: {'raster-fade-duration': 250, 'raster-resampling': 'linear'}}; // the base: right above the background, under the hill shading, water, roads and names
   const satNoted = () => { if (window.LAYERS && LAYERS.shown) LAYERS.shown('bluemarble'); };
   // relief at globe zoom (Phase 1): hill shading on land and a depth tint at sea from NOAA ETOPO1 (scripts/imagery/build_relief.py),
   // drawn above the water and fading out by zoom 3.5, where the AWS terrain shading (from 2.5) has taken over. Part of Terrain:
@@ -202,7 +202,7 @@
 
   function style() {
     const L = [
-      {id: 'b-bg', type: 'background', paint: {'background-color': P.land}},
+      {id: 'b-bg', type: 'background', paint: {'background-color': satAllowed() ? P.water : P.land}}, // under the imagery: sea blue, so a tile still on its way is not a pale hole
       // our own country shapes as land: only shown when the tiles cannot be reached
       {id: 'o-land-c', type: 'fill', source: 'cov', layout: {visibility: 'none'}, paint: {'fill-color': P.land}},
       {id: 'o-land-b', type: 'fill', source: 'base', layout: {visibility: 'none'}, paint: {'fill-color': P.land}},
@@ -425,7 +425,7 @@
       transformCameraUpdate: (st) => { if (userTilt) return {}; const p = tiltAt(st.zoom); return Math.abs(st.pitch - p) > 0.01 ? {pitch: p} : {}; }
     });
     map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
-    map.scrollZoom.setWheelZoomRate(1 / 600); map.scrollZoom.setZoomRate(1 / 140); // smaller, smoother steps per wheel notch and trackpad swipe
+    map.scrollZoom.disable(); // the wheel and the trackpad zoom through glide() too (see "one glide" below)
     map.dragPan.enable(reduceMotion() ? {maxSpeed: 0} : {linearity: 0.25, easing: (t) => 1 - Math.pow(1 - t, 3), maxSpeed: 1400, deceleration: 2200}); // a drag glides to a stop
     map.addControl(new maplibregl.AttributionControl({compact: true}), 'bottom-right');
     // phones and tablets: the credits open at first, then fold into their (i) button so they stop covering the zoom controls
@@ -450,8 +450,7 @@
 
     function fly(lon, lat, k, ms) {
       const zoom = Math.max(map.getMinZoom(), Math.min(18, zoomFor(k, lat)));
-      if (ms <= 0 || reduceMotion()) map.jumpTo({center: [lon, lat], zoom, padding: padNow});
-      else map.flyTo({center: [lon, lat], zoom, padding: padNow, duration: ms, curve: 1.3, essential: true});
+      if (ms <= 0 || reduceMotion()) { glideStop(); map.jumpTo({center: [lon, lat], zoom, padding: padNow}); } else goTo({center: [lon, lat], zoom});
     }
     const wantPad = () => {
       if (!S.sel) return {top: 0, bottom: 0, left: 0, right: 0};
@@ -462,26 +461,122 @@
     };
     const syncPad = (ms) => {
       const p = wantPad(); if (Math.abs(p.right - padNow.right) + Math.abs(p.bottom - padNow.bottom) + Math.abs(p.left - padNow.left) < 1) return; padNow = p; // left: the Key Card and the page around the map can change
-      if (ms <= 0 || reduceMotion()) map.setPadding(p); else map.easeTo({padding: p, duration: ms});
+      if (ms <= 0 || reduceMotion()) { if (G) G.pad1 = p; else map.setPadding(p); } else glide({padding: p}); // joins a glide already under way
     };
+
+    /* ----- one glide: every zoom, pin drop and flight to a place in view moves the camera through here. A critically damped spring
+       pulls it to the target: it starts softly, never overshoots, and a new target (another press of +, a state found while the map
+       is already on its way to the country) bends the motion instead of stopping and starting it. One jumpTo a frame, marked
+       {glide: true}: the heavy end-of-move work waits for the plain jumpTo that closes the glide. -----
+       What is followed: zs, the zoom with the latitude taken out (the size of the globe on screen); the centre, as a distance and
+       direction from the target. Zooming in, that distance shrinks in screen pixels, so a clicked place slides steadily to the
+       middle while it grows; zooming out it is the same path backwards. */
+    let G = null, gRaf = 0;
+    const cosLat = (lat) => Math.cos(Math.min(85, Math.abs(lat)) / R2D), PADS = ['top', 'bottom', 'left', 'right'];
+    const offsetFrom = (t, c) => { // where c lies seen from t: [east, north] in radians along the surface
+      const dl = (c[0] - t[0]) / R2D, a = t[1] / R2D, b = c[1] / R2D, d = d3.geoDistance(t, c); if (d < 1e-9) return [0, 0];
+      const y = Math.sin(dl) * Math.cos(b), x = Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(dl), h = Math.hypot(x, y) || 1; return [d * y / h, d * x / h];
+    };
+    const placeAtOffset = (t, v) => { // and back
+      const d = Math.hypot(v[0], v[1]); if (d < 1e-9) return t.slice();
+      const a = t[1] / R2D, sb = v[0] / d, cb = v[1] / d, la = Math.asin(clamp(Math.sin(a) * Math.cos(d) + Math.cos(a) * Math.sin(d) * cb, -1, 1));
+      const lo = t[0] / R2D + Math.atan2(sb * Math.sin(d) * Math.cos(a), Math.cos(d) - Math.sin(a) * Math.sin(la)); return [((lo * R2D + 540) % 360) - 180, la * R2D];
+    };
+    const spring = (x, v, w, dt) => { const e = Math.exp(-w * dt), t = (v + w * x) * dt; return [(x + t) * e, (v - w * t) * e]; };
+    function zoomAround(zoom, ll, zs, out) { // zoom, then turn the map so ll is back under the pointer (whPt); zooming out to the whole globe it lets go, so the globe is not spun away
+      map.jumpTo({zoom}, {glide: true}); if (!whPt || !onGlobe(whPt)) return;
+      const u = map.unproject([whPt.x, whPt.y]), c = map.getCenter(), f = out ? clamp((zoom - 1.6) / 2, 0, 1) : 1, dl = ((ll[0] - u.lng + 540) % 360) - 180, lat = clamp(c.lat + clamp(ll[1] - u.lat, -20, 20) * f, -80, 80);
+      map.jumpTo({center: [c.lng + clamp(dl, -30, 30) * f, lat], zoom: zs + Math.log2(cosLat(lat))}, {glide: true});
+    }
+    function glideStop() { if (!G) return; G = null; cancelAnimationFrame(gRaf); gRaf = 0; roadsBack(); }
+    // o: {center?, zoom?, padding?, around? (a place that stays under the pointer), w? (how quick, 1/s), own? (the slider's thumb is not moved back)}
+    function glide(o) {
+      if (dead) return;
+      const c = map.getCenter(), z = map.getZoom(), old = G, at = [c.lng, c.lat];
+      const target = o.center || (old && !o.around && old.t) || null, lat1 = target ? target[1] : c.lat;
+      const z1 = clamp(o.zoom == null ? (old ? old.z1 : z) : o.zoom, map.getMinZoom(), map.getMaxZoom());
+      const pad1 = o.padding || padNow;
+      if (reduceMotion()) { glideStop(); if (o.around) { zoomAround(z1, o.around, z1 - Math.log2(cosLat(c.lat)), z1 < z); map.jumpTo({}); } else map.jumpTo(Object.assign({zoom: z1, padding: pad1}, target ? {center: target} : {})); return; }
+      const zs1 = z1 - Math.log2(cosLat(lat1)), x = z - Math.log2(cosLat(c.lat)) - zs1, pn = map.getPadding();
+      const g = {t: target, z1, zs1, x, vx: old ? old.vx : 0, around: o.around || null, pad1, pad: PADS.map((k) => (pn[k] || 0) - pad1[k]), vp: old ? old.vp : [0, 0, 0, 0], own: !!o.own,
+        w: o.w || (o.zoom == null && old ? old.w : clamp(6.6 - Math.abs(x) * 0.4, 3.7, 6.6)), vd: [0, 0], last: old ? old.last : 0};
+      if (target) {
+        g.d = offsetFrom(target, at); g.out = x > 0.3;
+        if (g.out) { g.D = g.d; g.X = x; g.k = 1; g.vk = 0; } // leaving: the way in, backwards
+        else { const S = Math.pow(2, x), v = old ? old.vd : [0, 0]; g.q = g.d.map((d) => d * S); g.vq = g.d.map((d, i) => v[i] * S + d * S * Math.LN2 * g.vx); }
+      }
+      G = g; if (!gRaf) gRaf = requestAnimationFrame(glideStep);
+    }
+    function glideStep(now) {
+      gRaf = 0; const g = G; if (!g || dead) return;
+      const dt = g.last ? clamp((now - g.last) / 1000, 0.001, 0.1) : 1 / 60; g.last = now;
+      [g.x, g.vx] = spring(g.x, g.vx, g.w, dt);
+      for (let i = 0; i < 4; i++) [g.pad[i], g.vp[i]] = spring(g.pad[i], g.vp[i], g.w, dt);
+      let far = 0, ctr = null;
+      if (g.t) {
+        const was = g.d;
+        if (g.out) { [g.k, g.vk] = spring(g.k, g.vk, g.w, dt); const f = 1 - (1 - g.k) * Math.pow(2, -g.x); g.d = g.D.map((d) => d * f); }
+        else { const S = Math.pow(2, g.x); for (let i = 0; i < 2; i++) [g.q[i], g.vq[i]] = spring(g.q[i], g.vq[i], g.w, dt); g.d = g.q.map((q) => q / S); }
+        g.vd = g.d.map((d, i) => (d - was[i]) / dt); far = Math.hypot(g.d[0], g.d[1]) * 81.5 * Math.pow(2, g.z1); ctr = placeAtOffset(g.t, g.d);
+      }
+      const pad = {}; PADS.forEach((k, i) => { pad[k] = Math.max(0, g.pad1[k] + g.pad[i]); });
+      const rest = Math.abs(g.x) < 0.002 && Math.abs(g.vx) < 0.02 && far < 0.4 && g.pad.every((v) => Math.abs(v) < 0.4);
+      if (rest) { // the last step lands exactly, as an ordinary move: the map's handlers see one finished movement
+        G = null; const o = {padding: g.pad1}; if (!g.around) o.zoom = g.z1; else o.zoom = map.getZoom(); if (g.t) o.center = g.t; map.jumpTo(o); map.fire('zoomend'); roadsBack(); return;
+      }
+      const zoom = g.zs1 + g.x + Math.log2(cosLat(ctr ? ctr[1] : map.getCenter().lat));
+      if (g.around) zoomAround(zoom, g.around, g.zs1 + g.x, g.x > 0);
+      else map.jumpTo(Object.assign({zoom, padding: pad}, ctr ? {center: ctr} : {}), {glide: true});
+      if (G === g && !gRaf) gRaf = requestAnimationFrame(glideStep);
+    }
+    // a hand on the map takes over at once
+    map.on('dragstart', glideStop); map.getCanvasContainer().addEventListener('pointerdown', glideStop, true); map.getCanvasContainer().addEventListener('touchstart', glideStop, {capture: true, passive: true});
+    /* the wheel and the trackpad: each turn moves the target, the glide follows, and the place under the pointer stays there */
+    let whPt = null, whLL = null;
+    const onWheel = (e) => {
+      if (!styleReady || (e.target.closest && e.target.closest('.maplibregl-ctrl'))) return;
+      e.preventDefault();
+      const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY; if (!dy) return;
+      const notch = !e.ctrlKey && Math.abs(dy) >= 60, dz = -clamp(dy, -240, 240) / (e.ctrlKey ? 90 : notch ? 230 : 170); // a notch of a mouse wheel (100): 0.43 of a zoom level; Ctrl: a pinch on a trackpad
+      const r = map.getCanvasContainer().getBoundingClientRect(), pt = {x: e.clientX - r.left, y: e.clientY - r.top}, z = map.getZoom(), on = G && G.around;
+      if (!on || !whPt || Math.hypot(pt.x - whPt.x, pt.y - whPt.y) > 4) { whPt = pt; const ll = onGlobe(pt) ? map.unproject([pt.x, pt.y]) : map.getCenter(); whLL = [ll.lng, ll.lat]; }
+      glide({zoom: clamp((on ? G.z1 : z) + dz, z - 2.5, z + 2.5), around: whLL, w: notch ? 11 : 20});
+    };
+    map.getCanvasContainer().addEventListener('wheel', onWheel, {passive: false});
+    /* arriving close up: the streets are asked for the moment the flight starts, and fade in when they are there */
+    const ROADS = ['b-minor-case', 'b-minor', 'b-sec-case', 'b-sec', 'b-pri-case', 'b-pri', 'b-mw-case', 'b-mw', 'b-rail', 'b-path'];
+    let roadsOff = false, roadsT = 0;
+    const roads = (v, ms) => ROADS.forEach((id) => { if (map.getLayer(id)) { map.setPaintProperty(id, 'line-opacity-transition', {duration: ms, delay: 0}); map.setPaintProperty(id, 'line-opacity', v); } });
+    const roadsBack = () => { // once the flight is over and the street tiles are in (or after 2 s)
+      if (!roadsOff) return; clearInterval(roadsT); const t = performance.now();
+      roadsT = setInterval(() => { if (dead) { clearInterval(roadsT); return; } if (G || (!map.isSourceLoaded('omt') && performance.now() - t < 2000)) return; clearInterval(roadsT); roadsOff = false; roads(1, 450); }, 60);
+    };
+    const warmed = new Set();
+    function warmTiles(cam) { // the target's street tiles, straight into the browser's cache: the flight's own passing tiles are dropped on the way, these are not
+      const src = map.getSource('omt'), url = src && src.tiles && src.tiles[0], net = navigator.connection; if (!url || (net && net.saveData)) return;
+      const z = Math.min(14, Math.floor(cam.zoom)), n = 2 ** z, la = clamp(cam.center[1], -85, 85) / R2D, px = 512 * 2 ** (cam.zoom - z);
+      const x = (cam.center[0] + 180) / 360 * n, y = (1 - Math.asinh(Math.tan(la)) / Math.PI) / 2 * n, hw = (wrap.clientWidth - padNow.left - padNow.right) / 2 / px, hh = (wrap.clientHeight - padNow.top - padNow.bottom) / 2 / px, list = [];
+      for (let i = Math.floor(x - hw); i <= Math.floor(x + hw); i++) for (let j = Math.max(0, Math.floor(y - hh)); j <= Math.min(n - 1, Math.floor(y + hh)); j++) list.push([((i % n) + n) % n, j, Math.hypot(i + 0.5 - x, j + 0.5 - y)]);
+      list.sort((a, b) => a[2] - b[2]).slice(0, 6).forEach(([i, j]) => { const u = url.replace('{z}', z).replace('{x}', i).replace('{y}', j); if (!warmed.has(u)) { warmed.add(u); fetch(u).catch(() => warmed.delete(u)); } });
+    }
     const kFor = (area) => (area < 0.0004 ? 4.8 : area < 0.002 ? 3.4 : area < 0.008 ? 2.3 : area < 0.03 ? 1.8 : area < 0.1 ? 1.4 : 1.1);
-    function flyToCountry(name) { // frame the whole country beside the Key Card, close enough for its region lines to show
+    function flyToCountry(name, ll) { // (ll: the spot clicked, kept in the middle while its state is looked up) frame the whole country beside the Key Card, close enough for its region lines to show
       const d = byN.get(name) || mkD.find((x) => x.n === name); if (!d) return;
       if (d.fb && !MICRO[d.n]) {
         const [[w, so], [e, n]] = d.fb, cap = capOf(d.n);
         let cam = frameCam(w, so, e, n, 11, isMobile() ? 0.9 : 0.96, true); // north and south borders at the page's edges
         if (cap && !inView(cap, cam)) cam = frameCam(w, so, e, n, 11); // the capital would be out of view: the whole country, as before
-        selZoom = cam.zoom; viewMode = null; goTo(cam); return;
+        selZoom = cam.zoom; viewMode = null; goTo(ll ? {center: ll, zoom: Math.max(cam.zoom, map.getZoom())} : cam); return;
       }
       fly(d.ll[0], d.ll[1], d.area == null ? 4.8 : kFor(d.area), 900);
     }
     const home = () => fly(-GLOBE_HOME[0], -GLOBE_HOME[1], 1, 900);
 
-    /* ----- zoom slider: 0% = the whole globe, 100% = street level. Dragging sets a target; one frame loop glides the
-       camera towards it with jumpTo (no animation is restarted per tick), so the zoom follows the thumb without lag ----- */
+    /* ----- zoom slider: 0% = the whole globe, 100% = street level. Dragging sets the glide's target,
+       so the zoom follows the thumb without lag ----- */
     const ZS = $('#g-zs'), ZP = $('#g-zp'); // Z_TOP (100%) is set with the other constants above
     const zLo = () => map.getMinZoom(), toPct = (z) => clamp(100 * (z - zLo()) / (Z_TOP - zLo()), 0, 100), toZoom = (p) => zLo() + (Z_TOP - zLo()) * p / 100;
-    let zTarget = null, zRaf = 0, zDrag = false, zOwn = false, zAnchor = null;
+    let zDrag = false;
     // what the slider zooms into: the search pin, else the highlighted regions or towns (a language, a region, a search),
     // else the open country, else a single highlighted country; with none of these, the middle of the view
     function focusPoint() {
@@ -494,23 +589,8 @@
       if (d && d.fb && !MICRO[d.n]) { let [[w, so], [e, n]] = d.fb; if (e < w) e += 360; return [((w + e) / 2 + 540) % 360 - 180, (so + n) / 2]; }
       return d ? d.ll : null;
     }
-    const zJump = (z) => {
-      zOwn = true;
-      if (zAnchor) { const c = map.getCenter(), dl = ((zAnchor[0] - c.lng + 540) % 360) - 180, f = Math.abs(dl) + Math.abs(zAnchor[1] - c.lat) < 1e-4 ? 1 : 0.38;
-        map.jumpTo({zoom: z, center: [c.lng + dl * f, c.lat + (zAnchor[1] - c.lat) * f]}); } // the selected place glides to the middle as it grows
-      else map.jumpTo({zoom: z});
-      zOwn = false;
-    };
-    map.on('movestart', () => { if (!zOwn && zTarget != null) { zTarget = null; cancelAnimationFrame(zRaf); zRaf = 0; } }); // a flight, a drag or the wheel takes over from the slider
     const showPct = (p) => { ZS.value = p.toFixed(1); ZP.textContent = Math.round(p) + '%'; ZS.style.setProperty('--p', p.toFixed(1) + '%'); document.getElementById('stage').classList.toggle('zoomed', p >= 6); }; // the title only shows at the whole-globe view, 0–5% (index.html)
-    const zStep = () => {
-      zRaf = 0; if (zTarget == null) return;
-      const z = map.getZoom(), d = zTarget - z;
-      const cc = map.getCenter(), far = zAnchor && Math.abs(((zAnchor[0] - cc.lng + 540) % 360) - 180) + Math.abs(zAnchor[1] - cc.lat) > 1e-4;
-      if ((Math.abs(d) < 0.004 && !far) || reduceMotion()) { zJump(zTarget); zTarget = null; return; }
-      zJump(z + d * 0.38); zRaf = requestAnimationFrame(zStep); // ease out over a few frames
-    };
-    ZS.addEventListener('input', () => { const p = +ZS.value; showPct(p); map.stop(); if (zTarget == null) zAnchor = focusPoint(); zTarget = toZoom(p); if (!zRaf) zRaf = requestAnimationFrame(zStep); });
+    ZS.addEventListener('input', () => { const p = +ZS.value; showPct(p); glide({zoom: toZoom(p), center: G && G.own ? G.t : focusPoint(), w: 10, own: true}); }); // the selected place glides to the middle as it grows
       ZS.addEventListener('keydown', (e) => { // keys move in useful steps (the fine 0.1% step is for dragging)
       const st = {ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 20, PageDown: -20, Home: -100, End: 100}[e.key]; if (st == null) return;
       e.preventDefault(); e.stopPropagation(); ZS.value = clamp(+ZS.value + st, 0, 100); ZS.dispatchEvent(new Event('input'));
@@ -518,11 +598,11 @@
     ZS.addEventListener('pointerdown', () => { zDrag = true; });
     const zEnd = () => { zDrag = false; };
     ZS.addEventListener('pointerup', zEnd); ZS.addEventListener('pointercancel', zEnd); ZS.addEventListener('change', zEnd);
-    map.on('zoom', () => { if (!zDrag && zTarget == null) showPct(toPct(map.getZoom())); }); // buttons, wheel, pinch and flights move the thumb too
+    map.on('zoom', () => { if (!zDrag && !(G && G.own)) showPct(toPct(map.getZoom())); }); // buttons, wheel, pinch and flights move the thumb too
     map.once('load', () => showPct(toPct(map.getZoom())));
     const zoomBy = (dz) => { // + and −: towards the pin (or the open place) when there is one, else the middle of the view
-      const a = focusPoint(), z = clamp(map.getZoom() + dz, map.getMinZoom(), map.getMaxZoom()), ms = reduceMotion() ? 0 : 260;
-      if (a && dz > 0) map.easeTo({zoom: z, center: a, duration: ms}); else map.easeTo({zoom: z, duration: ms});
+      const a = dz > 0 ? focusPoint() : null, z = (G ? G.z1 : map.getZoom()) + dz; // pressed again on the way: one level further than the last press
+      glide({zoom: z, center: a, w: 6.5});
     };
     $('#g-in').onclick = () => zoomBy(1);
     $('#g-out').onclick = () => zoomBy(-1);
@@ -624,7 +704,7 @@
       if (want === terrainNow) return; terrainNow = want;
       map.setTerrain(want ? TERRAIN_3D : null);
     }
-    map.on('moveend', syncTerrain3d); // switched only while the camera is still: switching mid-flight made a ~100 ms hitch
+    map.on('moveend', (e) => { if (!e.glide) syncTerrain3d(); }); // switched only while the camera is still: switching mid-flight made a ~100 ms hitch
     function add3d() {
       if (!styleReady) return;
       if (!map.getSource('dem3d')) map.addSource('dem3d', dem3dSource());
@@ -850,12 +930,12 @@
       const q = GEO.regionAt(d.n, ll); return q ? Object.assign({c: d.c.code}, q) : null;
     };
     let moving = false;
-    map.on('movestart', () => { moving = true; }); map.on('moveend', () => { moving = false; syncRegions(); syncCountryView(); queueNames(); });
-    map.on('move', () => { queueNames(); }); map.on('zoomend', () => { syncCountryView(); if (viewMode && Math.abs(map.getZoom() - rnZoom) > 0.15) fitStateNames(); }); // (defined further down)
-    map.on('moveend', () => { if (X.onCam) { const c = map.getCenter(); X.onCam({c: [c.lng, c.lat], z: map.getZoom()}); } }); // the Back button returns here
+    map.on('movestart', () => { moving = true; }); map.on('moveend', (e) => { if (e.glide) return; moving = false; syncRegions(); syncCountryView(); queueNames(); });
+    map.on('move', () => { queueNames(); }); map.on('zoomend', (e) => { if (e.glide) return; syncCountryView(); if (viewMode && Math.abs(map.getZoom() - rnZoom) > 0.15) fitStateNames(); }); // (defined further down)
+    map.on('moveend', (e) => { if (X.onCam && !e.glide) { const c = map.getCenter(); X.onCam({c: [c.lng, c.lat], z: map.getZoom()}); } }); // the Back button returns here
     map.on('dragstart', () => { hideTip(); setHover(null); setRegion(null); });
     map.on('mousemove', (e) => {
-      if (moving && e.originalEvent.buttons) return;
+      if (G || (moving && e.originalEvent.buttons)) return;
       const h = hitAt(e.point), cv = map.getCanvas();
       cv.style.cursor = h && h.k !== 'base' ? 'pointer' : '';
       if (!h || (h.k !== 'mk' && h.k !== 'set')) { clearTimeout(intent); intentN = null; }
@@ -899,7 +979,7 @@
       if (S.sel !== c.n) { if (hasRegions) { lastSel = c.n; regFor = null; } select(c.n); } // no fly to the whole country while its state is found
       else if (!hasRegions) flyToCountry(c.n);
       if (!hasRegions) return;
-      openCountryData(c.n); const t0 = performance.now();
+      openCountryData(c.n); const t0 = performance.now(); flyToCountry(c.n, ll); // set off at once: the state, when found, only bends the flight
       pendPick = setInterval(() => { // its state shapes are still on their way: the state is picked as soon as they arrive
         if (dead || S.sel !== c.n) { clearInterval(pendPick); return; }
         const late = performance.now() - t0 > 10000;
@@ -908,8 +988,8 @@
         if (late || !pickState()) flyToCountry(c.n); // no state there (a lake, a gap in the shapes): the whole country
       }, 120);
     }
-    map.on('moveend', () => { // zoomed in far: fetch the finest borders of the countries in view
-      if (!styleReady || map.getZoom() <= 5.5) return;
+    map.on('moveend', (e) => { // zoomed in far: fetch the finest borders of the countries in view
+      if (e.glide || !styleReady || map.getZoom() <= 5.5) return;
       new Set(map.queryRenderedFeatures({layers: ['o-cov']}).map((f) => f.id)).forEach((i) => { const d = setD[i]; if (d && d.own) GEO.load(d.n); });
     });
     map.on('render', () => { STAT.last = performance.now(); });
@@ -995,12 +1075,24 @@
       if (styleReady && has) syncMinZoom(); syncPad(0);
     }); ro.observe(wrap); }
 
-    // arrival: spin in from the Americas on the first visit (not on phones and tablets: they start at the home view at once)
+    // arrival: the home view at once (the spin in from the Americas is gone, 23 Dec: it loaded two sides of the Earth in patches)
     padNow = wantPad(); map.setPadding(padNow);
     map.jumpTo({zoom: zoomFor(1, -GLOBE_HOME[1])});
     if (S.sel) { lastSel = S.sel; arrive(); }
-    else if (!X.seen && !reduceMotion() && !document.documentElement.hasAttribute('data-touch')) { map.jumpTo({center: [-95, 12], zoom: zoomFor(0.9, 12)}); map.once('style.load', () => setTimeout(() => { if (!dead && !S.sel && !lastSel) fly(-GLOBE_HOME[0], -GLOBE_HOME[1], 1, 2200); }, 50)); }
-    if (!X.seen) msg(window.matchMedia('(pointer: coarse)').matches ? 'Drag to move · pinch to zoom · tap anywhere on land' : 'Drag to move · scroll to zoom · click anywhere on land', 6500);
+    else map.once('style.load', () => { if (!dead && !S.sel && !lastSel && !G) arrive(); }); // again as a globe: before its style loads the map is flat, and a wide window pushes the centre west
+    if (!X.seen) {
+      const hint = () => { if (!dead) msg(window.matchMedia('(pointer: coarse)').matches ? 'Drag to move · pinch to zoom · tap anywhere on land' : 'Drag to move · scroll to zoom · click anywhere on land', 6500); };
+      if (document.documentElement.hasAttribute('data-opening')) { // the opening screen (shared/opening/) covers the map: tell it when the first picture is complete
+        document.addEventListener('geo-opening-done', hint, {once: true});
+        let t = 0; const T = performance.now(), tell = () => { if (dead || t < 0) return; t = -1; document.dispatchEvent(new CustomEvent('geo-first-picture', {detail: map})); };
+        map.once('load', () => map.once('idle', tell)); // everything, the street map's names too
+        const w = setInterval(() => { // the imagery alone will do when the street map is slow or offline
+          if (dead || t < 0) { clearInterval(w); return; }
+          if (!t && styleReady && map.getLayer('b-sat') && map.isSourceLoaded('sat') && performance.now() - T > 400) t = performance.now();
+          if (t && performance.now() - t > 1200) tell();
+        }, 100);
+      } else hint();
+    }
     X.seen = true;
 
     let focused = false; // true while the map is zoomed to fit search results
@@ -1075,7 +1167,7 @@
     var capKey = '';
     var capNames = [];
     /* ----- country names at globe zoom: only those whose whole label sits inside the globe's circle ----- */
-    var cnRaf = 0, cnKey = ''; // var: the map's first move events can arrive before this point runs
+    var cnRaf = 0, cnKey = '', cnMw = []; // var: the map's first move events can arrive before this point runs
     function syncCountryNames() {
       cnRaf = 0; if (!map.getSource('cname')) return;
       const z = map.getZoom(); if (z >= 4) { if (cnKey !== '-') { cnKey = '-'; map.getSource('cname').setData(EMPTY); } return; }
@@ -1086,9 +1178,9 @@
         if (q.bb) { let [[w0], [e0]] = q.bb; if (e0 < w0) e0 += 360; mw = Math.max(1, Math.min(10, (e0 - w0) / R2D * Math.cos(q.ll[1] / R2D) * Rp * 0.9 / fs / 0.8)); }
         const full = q.t.length * fs * 0.55, lineW = Math.min(full, mw * fs * 0.8 + fs), lines = Math.ceil(full / Math.max(lineW, 1));
         const p = map.project(q.ll), w = lineW / 2 + 2, h = lines * fs * 0.6 + 2;
-        if (Math.hypot(Math.abs(p.x - cp.x) + w, Math.abs(p.y - cp.y) + h) <= Rp - 4) { keep.push(o); mws[o] = Math.round(mw * 4) / 4; }
+        if (Math.hypot(Math.abs(p.x - cp.x) + w, Math.abs(p.y - cp.y) + h) <= Rp - 4) { keep.push(o); mws[o] = moving && cnMw[o] ? cnMw[o] : Math.round(mw * 4) / 4; } // on the move a name keeps its line breaks, or it would flicker
       });
-      const key = keep.map((o) => o + ':' + mws[o]).join(','); if (key === cnKey) return; cnKey = key;
+      const key = keep.map((o) => o + ':' + mws[o]).join(','); cnMw = mws; if (key === cnKey) return; cnKey = key;
       map.getSource('cname').setData({type: 'FeatureCollection', features: keep.map((o) => ({type: 'Feature', properties: {t: NAMES[o].t, o, mw: mws[o]}, geometry: {type: 'Point', coordinates: NAMES[o].ll}}))});
     }
     function queueNames() { if (!cnRaf) cnRaf = requestAnimationFrame(syncCountryNames); }
@@ -1136,13 +1228,16 @@
       map.setLayoutProperty('o-rname', 'visibility', on ? 'visible' : 'none');
     }
     const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    function goTo(cam, ms) { // one smooth flight: eased, its length grown with the distance and the change of zoom
+    function goTo(cam, ms) { // one smooth flight. In view, or zooming out, or from the whole globe: a glide; else (a far place, close up) up, over and down again
       const o = {center: cam.center, zoom: cam.zoom, padding: padNow};
-      if (ms === 0 || reduceMotion()) { map.jumpTo(o); return; }
-      const c = map.getCenter(), d = d3.geoDistance([c.lng, c.lat], cam.center), dz = Math.abs(cam.zoom - map.getZoom());
-      const b = map.getBounds(), near = b.contains(cam.center) && dz <= 4.5; // already in view (country -> state -> district): one glide, no arc
-      if (near) { map.easeTo(Object.assign(o, {duration: ms || clamp(650 + dz * 170, 700, 1500), easing: easeIO, essential: true})); return; }
-      map.flyTo(Object.assign(o, {duration: ms || clamp(900 + d * 700 + dz * 110, 1000, 2600), curve: 1.42, easing: easeIO, essential: true}));
+      if (ms === 0 || reduceMotion()) { glideStop(); map.jumpTo(o); return; }
+      const z = map.getZoom(), dz = cam.zoom - z;
+      if (dz > 1) warmTiles(cam);
+      if (dz > 2.5 && cam.zoom > 4.5 && styleReady) { clearInterval(roadsT); roadsOff = true; roads(0, 0); }
+      if (dz < -1 || z < 3 || map.getBounds().contains(cam.center)) { glide(o); return; }
+      const c = map.getCenter(), d = d3.geoDistance([c.lng, c.lat], cam.center); glideStop();
+      map.flyTo(Object.assign(o, {duration: ms || clamp(1100 + d * 700 + Math.abs(dz) * 110, 1200, 2800), curve: 1.42, easing: easeIO, essential: true}));
+      if (roadsOff) map.once('moveend', roadsBack);
     }
     const fitTo = (pts, maxZoom, ms, fill) => { // frame points (lon, lat) in the space left by the panels
       let w = 180, e = -180, so = 90, n = -90; pts.forEach(([x, y]) => { w = Math.min(w, x); e = Math.max(e, x); so = Math.min(so, y); n = Math.max(n, y); });
