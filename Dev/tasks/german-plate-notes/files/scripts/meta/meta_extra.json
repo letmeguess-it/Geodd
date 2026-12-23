@@ -1,0 +1,670 @@
+{
+ "override": {
+  "France": {
+   "note": "'Rue' also appears in Belgium, Luxembourg, Switzerland and Monaco; check the plates (blue bands on both sides) to confirm France."
+  },
+  "Italy": {
+   "note": "'Via' is also used in San Marino and Ticino (Switzerland). Italian words end in vowels and only use accents like à è."
+  },
+  "Midway Atoll": {
+   "code": "UM"
+  }
+ },
+ "cam": {
+  "Albania": "Sky rift: a jagged purple / dark-blue stitching tear across the sky (Gen 3 camera quirk). Also seen in Montenegro.",
+  "Montenegro": "Sky rift: a jagged purple / dark-blue stitching tear across the sky (Gen 3 camera quirk). Also seen in Albania.",
+  "Switzerland": "Low camera: noticeably low, almost bumper-height viewpoint.",
+  "South Africa": "Google car: Gen 2 halo and round blur under the car; Gen 3 shows the back of a white car; Gen 4 a sky-blue car with a short black antenna.",
+  "Namibia": "Google car: white pickup with a short antenna on the front that leans slightly to the left (Oman's leans right).",
+  "Botswana": "Google car: the back of a white car is sometimes visible (the same car as South Africa, Eswatini and Lesotho).",
+  "Eswatini": "Google car: white car, back sometimes visible (same as South Africa).",
+  "Lesotho": "Google car: white car, back sometimes visible (same as South Africa).",
+  "Kenya": "Google car: a pickup or SUV with a thick black snorkel on the front right (older coverage); since 2022 a different truck that may show a snorkel, an antenna, both or neither.",
+  "Uganda": "Google car: boxy white SUV with a black bull bar on the front (often visible); in national parks a man with a rifle may follow the car.",
+  "Rwanda": "Google car: low camera on a black (sometimes white or grey) truck with heavy blurring; the camera mount is almost always visible.",
+  "Tanzania": "No car: trekker and boat coverage only; the trekker's shadow is sometimes visible.",
+  "Nigeria": "Google car: white or red pickup, roof rack sometimes with a yellow-and-black pattern; a police car or SUV (white, black, silver, red or tan) follows closely.",
+  "Ghana": "Google car: four silver roof-rack bars with black tape on the front-right bar (a rare car in central Ghana has none).",
+  "Senegal": "Sky rift: a jagged purple / dark-blue stitching tear across the sky, common outside Dakar (Gen 3). Gen 4 shows a white or silver truck cab.",
+  "Mali": "No car: Gen 3 trekker coverage only.",
+  "Tunisia": "Follow car: a light green Toyota north of Hammamet, a dark green Mazda south of it (none on Djerba).",
+  "Egypt": "No car: Gen 3 trekker only; a police escort is often in view.",
+  "Madagascar": "Coverage: mostly trekker and boat (west coast, Sambirano river); an ox cart and a short car stretch on the RN8.",
+  "São Tomé and Príncipe": "Google car: mostly a blurred black or green truck; on Príncipe a blue truck with a black antenna.",
+  "Réunion": "Google car: tape on the rear passenger-side roof bar (Ghana's tape sits on the front right)."
+ },
+ "twins": [
+  [
+   "Sweden",
+   "Norway",
+   "road",
+   "Sweden: ä ö, DASHED white outer lines, yellow-background warning triangles. Norway: æ ø, SOLID white outer lines, yellow centre line."
+  ],
+  [
+   "Denmark",
+   "Norway",
+   "script",
+   "Both use æ ø å. Danish \"vej / gade\" vs Norwegian \"vei / gate\". Danish roads have dashed edges and a white centre; Norwegian a yellow centre line."
+  ],
+  [
+   "Sweden",
+   "Denmark",
+   "script",
+   "Swedish ä ö vs Danish æ ø. Swedish \"gatan / vägen\" vs Danish \"vej / gade\"; Sweden has the thin blue-reflector bollard, Denmark the yellow one."
+  ],
+  [
+   "Sweden",
+   "Finland",
+   "pole",
+   "Both have plain wooden poles, but Swedish ones usually carry a small yellow number tag. Finnish words have double letters (aa, kk) and a yellow centre line."
+  ],
+  [
+   "Estonia",
+   "Finland",
+   "script",
+   "Both show ä ö, but õ and ü only exist in Estonian. Finland: double vowels, -katu / -tie."
+  ],
+  [
+   "Latvia",
+   "Lithuania",
+   "script",
+   "Latvian has macrons (ā ē ī ū) and comma consonants (ķ ļ ņ). Lithuanian has ogoneks and dots (ą ę ė į ų)."
+  ],
+  [
+   "Estonia",
+   "Latvia",
+   "plate",
+   "Baltic neighbours with the same EU-strip plate. Tell them apart by plate code (EST / LV) and letters: õ for Estonia, macrons for Latvia."
+  ],
+  [
+   "Faroe Islands",
+   "Iceland",
+   "script",
+   "Faroese has ð and ø; Icelandic has ð and þ but no ø."
+  ],
+  [
+   "Faroe Islands",
+   "Denmark",
+   "script",
+   "Danish has ø but no ð; the Faroes have both. Plate: Faroese blue band with FO."
+  ],
+  [
+   "Åland Islands",
+   "Finland",
+   "script",
+   "Åland is Swedish-only (-vägen, -gatan, å). Mainland Finland shows Finnish -tie / -katu and double vowels."
+  ],
+  [
+   "Germany",
+   "Austria",
+   "script",
+   "Both write ß. \"Gasse\" for small streets is far more common in Austria. Bollards: German white strip vs Austrian red reflector."
+  ],
+  [
+   "Germany",
+   "Luxembourg",
+   "boll",
+   "Identical bollards (angled black top, tall white strip). Luxembourg: yellow plates and French \"Rue\"."
+  ],
+  [
+   "Austria",
+   "Slovenia",
+   "boll",
+   "Same angled-top bollard, but Slovenia has a thinner red band. Slovenian č š ž and \"cesta\"; plate has a green border."
+  ],
+  [
+   "Germany",
+   "Switzerland",
+   "script",
+   "Germany and Austria write ß; Switzerland and Liechtenstein write \"Strasse\". Swiss front plates are very short."
+  ],
+  [
+   "Switzerland",
+   "Liechtenstein",
+   "script",
+   "Both write \"Strasse\" without ß. Liechtenstein plates are black with white text starting FL."
+  ],
+  [
+   "Belgium",
+   "Netherlands",
+   "plate",
+   "Flanders writes the same Dutch \"straat\". Netherlands: yellow plates and dashed edge lines; Belgium: white plates with dark-red characters."
+  ],
+  [
+   "Belgium",
+   "France",
+   "script",
+   "Wallonia writes French \"Rue\" like France. French plates have blue strips on both sides."
+  ],
+  [
+   "France",
+   "Monaco",
+   "script",
+   "Same French. Monaco has compact white plates with a shield and a dense coastal city."
+  ],
+  [
+   "France",
+   "Luxembourg",
+   "script",
+   "\"Rue\" also appears in Luxembourg; its plates are yellow and bollards are the German-style angled post."
+  ],
+  [
+   "France",
+   "Portugal",
+   "pole",
+   "Both have ladder-notched concrete poles; Portugal's notches are smaller and tighter, and France adds a small blue ID tag."
+  ],
+  [
+   "Italy",
+   "San Marino",
+   "plate",
+   "Same Italian \"Via\". San Marino plates are compact white with blue text and a crest."
+  ],
+  [
+   "Italy",
+   "Albania",
+   "boll",
+   "Same bollard (black top third, red rectangle) and both have double-strip plates. Albanian shows ë ç and \"Rruga\"."
+  ],
+  [
+   "Albania",
+   "Kosovo",
+   "script",
+   "Both write Albanian \"Rruga\". Kosovo often adds Serbian \"Ulica\" and has a single blue strip (RKS); Albania has strips on both sides."
+  ],
+  [
+   "Hungary",
+   "Romania",
+   "pole",
+   "Both holey concrete. Hungary: holes run to the ground. Romania: holes stop above a solid, often white base."
+  ],
+  [
+   "Czechia",
+   "Slovakia",
+   "boll",
+   "Identical bollards (angled top, two orange reflectors). Czech ř ě ů vs Slovak ä ľ ô; Slovak plates carry a crest."
+  ],
+  [
+   "Czechia",
+   "Poland",
+   "script",
+   "Czech ulice with ř ě ů vs Polish ulica with ł ż ś. Poland: red-band bollard with route numbers, slotted poles."
+  ],
+  [
+   "Poland",
+   "Slovakia",
+   "script",
+   "Polish ł ż ś vs Slovak ä ľ ô. Bollards: Poland red band vs Slovakia orange pair."
+  ],
+  [
+   "Croatia",
+   "Slovenia",
+   "script",
+   "Croatian ć đ (and č š ž) vs Slovenian only č š ž. Slovenian roads are \"cesta\"."
+  ],
+  [
+   "Croatia",
+   "Serbia",
+   "script",
+   "Croatia is Latin-only with đ ć. Serbia mixes Cyrillic (ђ ћ џ) and Latin."
+  ],
+  [
+   "Serbia",
+   "Montenegro",
+   "script",
+   "Both mix Latin and Cyrillic. Montenegrin spelling can add ś and ź; plates differ by code (SRB / MNE) and crest."
+  ],
+  [
+   "Serbia",
+   "Bosnia and Herzegovina",
+   "script",
+   "Latin and Cyrillic in both. Bosnia: Cyrillic mostly in Republika Srpska, plate code BIH, no regional codes."
+  ],
+  [
+   "Serbia",
+   "North Macedonia",
+   "script",
+   "Serbian Cyrillic uses ђ ћ џ; Macedonian uses ѓ ќ ѕ."
+  ],
+  [
+   "Bulgaria",
+   "Russia",
+   "script",
+   "Bulgarian has ъ щ (no ы э). Russian has ы э ё. Bollards: Russia has the diagonal black stripe, Bulgaria none documented."
+  ],
+  [
+   "Bulgaria",
+   "Greece",
+   "script",
+   "Greek letters (Λ Σ Ω) vs Bulgarian Cyrillic (Ж Ъ Щ). Both use EU-strip plates."
+  ],
+  [
+   "Russia",
+   "Ukraine",
+   "plate",
+   "Same poles and bollards. Russian plates have a separate region box and ы э ё; Ukrainian plates have a blue-yellow flag strip and і ї є ґ."
+  ],
+  [
+   "Russia",
+   "Belarus",
+   "plate",
+   "Same poles and bollards. Belarus: red-green flag strip, і ў. Russia: region box, ы э."
+  ],
+  [
+   "Belarus",
+   "Ukraine",
+   "script",
+   "Belarusian і ў vs Ukrainian і ї є ґ. Plates: red-green vs blue-yellow flag strip."
+  ],
+  [
+   "United Kingdom",
+   "Ireland",
+   "road",
+   "Both drive on the left. Ireland: dashed YELLOW outer lines, H-poles, bilingual Irish signs, EU-strip plates."
+  ],
+  [
+   "United Kingdom",
+   "Gibraltar",
+   "plate",
+   "Same UK-style plates and English signs, but Gibraltar drives on the right."
+  ],
+  [
+   "United Kingdom",
+   "Isle of Man",
+   "plate",
+   "Isle of Man has a GBM band and occasional Manx; otherwise very British."
+  ],
+  [
+   "United Kingdom",
+   "Jersey",
+   "script",
+   "Jersey keeps French \"Rue\" street names on UK-style signs."
+  ],
+  [
+   "Spain",
+   "Portugal",
+   "script",
+   "Spanish \"Calle\" and ñ vs Portuguese \"Rua\" with ã õ. Poles: waffle holes vs tighter ladder notches."
+  ],
+  [
+   "Spain",
+   "Andorra",
+   "script",
+   "Andorra is Catalan: \"Carrer\", \"Avinguda\", and the dotted l·l. Andorran plates are compact with a crest."
+  ],
+  [
+   "Malta",
+   "Cyprus",
+   "road",
+   "Both EU islands that drive on the left. Malta: Latin letters ċ ġ ħ ż and \"Triq\". Cyprus: Greek alphabet with Latin transliteration."
+  ],
+  [
+   "Monaco",
+   "San Marino",
+   "plate",
+   "Two microstates with compact white plates, blue text and a crest. Monaco is French (\"Rue\"), San Marino is Italian (\"Via\")."
+  ],
+  [
+   "Greece",
+   "Cyprus",
+   "script",
+   "Both Greek. Cyprus drives on the left and adds English on signs."
+  ],
+  [
+   "United States",
+   "Canada",
+   "road",
+   "Same English signs and yellow centre lines. US: SPEED LIMIT signs in mph, double yellow centre lines most often, yellow diamond dead-end signs. Canada: MAXIMUM signs in km/h, a single yellow centre line more often, black-and-yellow checkerboard dead-end signs, French in Quebec."
+  ],
+  [
+   "United States",
+   "Mexico",
+   "road",
+   "Both have yellow centre lines. Mexico: stop signs say ALTO, 'Tope' speed-bump signs, octagonal concrete poles, boxy plates with coloured state banners. US: STOP and SPEED LIMIT (mph), green street-name blades, wooden poles."
+  ],
+  [
+   "Mexico",
+   "Guatemala",
+   "plate",
+   "Both write ALTO on stop signs. Mexico: boxy plates with coloured state banners, octagonal concrete poles, Nahuatl names (-tepec, -tlán). Guatemala: white plates with a blue top band and a P prefix, poles marked pink and/or green at the bottom."
+  ],
+  [
+   "Costa Rica",
+   "Panama",
+   "script",
+   "Costa Rica's stop signs say ALTO, Panama's say PARE. Costa Rica: blue top band on plates, orange boards with three black circles instead of bollards, mostly Trekker coverage. Panama: plates rear-only on many cars, kilometre markers, round concrete poles with painted numbers."
+  ],
+  [
+   "Colombia",
+   "Ecuador",
+   "plate",
+   "Colombia: yellow plates front and rear, Calle plus Carrera addresses, octagonal poles with black-and-yellow bands. Ecuador: white plates (orange top for commercial) whose first letter is the province, square concrete poles with ladder holes, blue E-road shields."
+  ],
+  [
+   "Ecuador",
+   "Peru",
+   "script",
+   "Both write PARE. Peru: 'Jirón (Jr.)' street signs, mototaxis, black-and-white striped sign posts set in concrete, plates with a top stripe. Ecuador: province-letter plates, concrete roads with double guardrails, round white bollards with two red stripes."
+  ],
+  [
+   "Peru",
+   "Bolivia",
+   "road",
+   "Peru: mototaxis, 'Jirón', painted sign posts, yellow-topped bollards. Bolivia: pale plates with blue characters and a blue top band, signs on thick unpainted wooden posts, many paved roads with no lines at all, the high treeless Altiplano."
+  ],
+  [
+   "Argentina",
+   "Uruguay",
+   "plate",
+   "Both have Mercosur plates and Rioplatense Spanish. Argentina: red-on-white chevrons, no bollards, a solid yellow line beside white dashes, plain round concrete poles. Uruguay: white stone-block bollards with a yellow side, triple centre lines where overtaking is banned, trident-topped poles."
+  ],
+  [
+   "Argentina",
+   "Chile",
+   "road",
+   "Chile: white centre lines (unique in South America), long white plates with no blue band, slotted square concrete poles. Argentina: a yellow line beside white dashes, Mercosur plates with a blue top band, red-on-white chevrons."
+  ],
+  [
+   "Brazil",
+   "Paraguay",
+   "pole",
+   "Both have red soil and concrete poles with ladder slots. Brazil writes Portuguese (Rua, -ção, ã). Paraguay writes Spanish with Guaraní (ỹ, ẽ), often paints the pole base white, and numbers its routes PY01 to PY22."
+  ],
+  [
+   "Dominican Republic",
+   "Puerto Rico",
+   "script",
+   "Both speak Spanish and write PARE. Puerto Rico: US-style signs, speed limits in mph but distances in km, PR- route shields, plates reading PUERTO RICO. Dominican Republic: green street signs with a white border, square concrete poles, a roof-rack Google car with black caps."
+  ],
+  [
+   "Dominican Republic",
+   "Guatemala",
+   "car",
+   "Spanish with a roof-rack Google car: the Dominican rack has black rubber caps in the middle, Guatemala's is bare silver. Guatemala also writes ALTO on stop signs; the Dominican Republic writes PARE."
+  ],
+  [
+   "Canada",
+   "Saint Pierre and Miquelon",
+   "script",
+   "French and clapboard houses in both. Saint-Pierre and Miquelon: European signs (STOP with a thick white border), few road lines on reddish asphalt, French-style plates. Quebec: North American signs, ARRÊT stop signs, yellow centre lines."
+  ],
+  [
+   "Greenland",
+   "Denmark",
+   "script",
+   "Greenland's signs are mostly Greenlandic: long words with qq, rs and ss and almost no æ ø (those are Danish). Greenland has all-white road lines and yield signs where Denmark would put stop signs."
+  ],
+  [
+   "Thailand",
+   "Laos",
+   "script",
+   "Thai letters start with small loops and words run together; Laos is rounder with fewer loops and no tall tails, often with 'Ban' (village). Thailand drives on the LEFT, Laos on the right; Thai plates are white, Lao plates yellow."
+  ],
+  [
+   "Thailand",
+   "Cambodia",
+   "script",
+   "Khmer has tall 'crowns' and letters stacked below the line; Thai has small loops and fewer stacks. Thailand drives on the LEFT, Cambodia on the right; Cambodia's stone bollards have a red top third."
+  ],
+  [
+   "Cambodia",
+   "Vietnam",
+   "boll",
+   "Both have white stone posts with a red top: about a third of the post in Cambodia, about a fifth in Vietnam. Vietnamese uses Latin letters with tone marks (ư ơ đ); Khmer is its own script."
+  ],
+  [
+   "Malaysia",
+   "Indonesia",
+   "plate",
+   "Malaysia: plates always black, 'Jln' and 'Lebuhraya', thin white posts with two small reflectors. Indonesia: black or newer white plates, 'Jl.' and 'Gg.', round black-and-yellow striped posts, telescoping steel poles."
+  ],
+  [
+   "Malaysia",
+   "Singapore",
+   "plate",
+   "Malaysian plates are always black and never start with S. Singapore: black front and yellow rear (or both black) starting with S, spotless roads with yellow kerb lines, and no roadside posts or utility poles."
+  ],
+  [
+   "Japan",
+   "South Korea",
+   "script",
+   "Japanese mixes kana (の, ア) with kanji; Korean Hangul builds blocks with circles and boxes (ㅇ, ㅁ). Japan drives on the LEFT, South Korea on the right."
+  ],
+  [
+   "Japan",
+   "Taiwan",
+   "pole",
+   "Taiwan: black-and-orange diagonal bands right down to the ground, Traditional Chinese only, right-hand traffic. Japan: spiral-grooved poles with a reflective sleeve part-way up, kana on signs, left-hand traffic."
+  ],
+  [
+   "South Korea",
+   "Taiwan",
+   "pole",
+   "Both stripe their poles. South Korea: black-and-yellow stripes that stop above the ground, Hangul. Taiwan: black-and-orange bands right to the ground, Traditional Chinese."
+  ],
+  [
+   "Hong Kong",
+   "Macau",
+   "script",
+   "Both write Traditional Chinese and drive on the left. Hong Kong adds English to every sign and has white front, yellow rear plates. Macau adds Portuguese (Rua, Avenida) on blue-and-white tiles and has black plates starting with M."
+  ],
+  [
+   "India",
+   "Bangladesh",
+   "script",
+   "Bengali hangs from a continuous top line (ক খ গ); India writes Devanagari or other regional scripts plus English. Bangladesh plates use Bengali digits; green CNG auto-rickshaws are everywhere."
+  ],
+  [
+   "India",
+   "Nepal",
+   "script",
+   "Same Devanagari. Nepal: red plates with white Devanagari, black-and-white striped concrete bollards, rarely a second script. India: English beside regional scripts, flat striped posts with a red back, yellow-topped NH milestones."
+  ],
+  [
+   "India",
+   "Sri Lanka",
+   "script",
+   "Sri Lanka: round, loopy Sinhala with Tamil and English on the same sign, white front and yellow rear plates. India's Tamil Nadu writes Tamil too, but never Sinhala."
+  ],
+  [
+   "India",
+   "Pakistan",
+   "script",
+   "Both drive on the left. Pakistan writes Urdu (Arabic script with ٹ ڈ ڑ ے) and English, with decorated trucks and green motorway signs. India writes Devanagari or regional scripts."
+  ],
+  [
+   "Nepal",
+   "Bhutan",
+   "script",
+   "Nepali Devanagari has a straight top bar. Bhutan's Dzongkha uses the Tibetan script: letters hang and stack, with dots (་) between syllables; private plates are red."
+  ],
+  [
+   "Israel",
+   "Jordan",
+   "script",
+   "Israel: Hebrew, Arabic and English on one sign, yellow plates with a blue strip, red-white or blue-white kerbs. Jordan: Arabic and English only, white plates, thin white posts with a yellow front reflector."
+  ],
+  [
+   "Jordan",
+   "Lebanon",
+   "script",
+   "Jordan pairs Arabic with English only. Lebanon adds French (Rue), has white plates with a blue strip and a cedar, and uses metal lattice poles."
+  ],
+  [
+   "United Arab Emirates",
+   "Oman",
+   "script",
+   "UAE plates name the emirate (DUBAI, ABU DHABI); streets are 'Street' or 'St'. Oman: yellow private plates and bilingual signs numbering streets as 'Way 1234'."
+  ],
+  [
+   "United Arab Emirates",
+   "Qatar",
+   "plate",
+   "Qatar's plates carry QATAR in a maroon band and street signs show a street and a zone number. UAE plates name the emirate; there are no standard roadside posts, only black-and-white or yellow-and-black kerbs."
+  ],
+  [
+   "Kazakhstan",
+   "Kyrgyzstan",
+   "script",
+   "Kazakh Cyrillic adds ә ғ қ ң ө ұ ү һ і; Kyrgyz adds only ң ө ү ('көчөсү' = street). Kyrgyz plates have a red strip on the left; Kazakh plates a blue flag and a boxed region code."
+  ],
+  [
+   "Kazakhstan",
+   "Russia",
+   "script",
+   "Russian-only signs (ул.) appear in both. Kazakh letters ә ғ қ ң ө ұ ү mean Kazakhstan; ы and э alone point to Russia. Russian plates have a separate box for the region on the right."
+  ],
+  [
+   "Mongolia",
+   "Russia",
+   "script",
+   "Mongolian Cyrillic adds only ө and ү and doubles vowels (аа, үү). Mongolia: white plates with a red Soyombo symbol, bowling-pin bollards with red bands, wooden poles on concrete stubs."
+  ],
+  [
+   "Georgia",
+   "Armenia",
+   "script",
+   "Georgian (Mkhedruli) is very round with no capital letters (ა ბ გ). Armenian has hooked letters, capitals and many 'ու'. Both have yellow gas pipes along village roads."
+  ],
+  [
+   "Kenya",
+   "Uganda",
+   "plate",
+   "Both drive on the left with yellow rear plates. Kenya: KDA 123A, a snorkel on the Google car, yellow centre lines. Uganda: plates start with U (UBA 123A), road lines are rare and all white, Luganda names with Ka-, Na-, Bu-."
+  ],
+  [
+   "Kenya",
+   "Tanzania",
+   "script",
+   "Swahili (Barabara, Mtaa, Karibu) in both. Tanzania has no road coverage: only Trekker on Kilimanjaro and in Gombe Stream. A car on a road in Swahili country is Kenya."
+  ],
+  [
+   "Uganda",
+   "Rwanda",
+   "road",
+   "Rwanda drives on the RIGHT, Uganda on the left. Rwanda: a single yellow centre line, plates starting with R, Kigali street codes KN, KG, KK. Uganda: plates starting with U, rare all-white lines."
+  ],
+  [
+   "Ghana",
+   "Nigeria",
+   "plate",
+   "Both are English-speaking West Africa with right-hand traffic. Ghana: long white or yellow plates (GR 1234-20), Akan words with ɛ ɔ, black tape on the Google car's roof rack. Nigeria: North-American-size plates with the state name, Yoruba ọ ẹ ṣ, a police escort behind the car."
+  ],
+  [
+   "South Africa",
+   "Eswatini",
+   "road",
+   "Same road lines (white centre, yellow edges). Eswatini: siSwati names (Mb-, Ng-, -eni), MR route numbers, plates with black letters over hills. South Africa: N, R and M routes, Afrikaans (Straat, -fontein)."
+  ],
+  [
+   "South Africa",
+   "Lesotho",
+   "road",
+   "Same line style. Lesotho: treeless highlands with flat-topped hills, villages named 'Ha …', white plates with blue characters, A route numbers often left off signs. South Africa: N, R and M routes and Afrikaans."
+  ],
+  [
+   "South Africa",
+   "Botswana",
+   "road",
+   "Same white centre and yellow edges. Botswana: green signs with A routes (A1, A2), Setswana names (Mo-, Tl-, -ng), plates B 123 ABC, black-and-yellow kerbs. South Africa: N, R and M routes and Afrikaans."
+  ],
+  [
+   "Botswana",
+   "Namibia",
+   "plate",
+   "Namibia: yellow plates front and rear ending in town letters (W = Windhoek), German names (Swakopmund, -straße), roads lettered A to D (B1, C34). Botswana: white front, yellow rear plates (B 123 ABC) and A routes."
+  ],
+  [
+   "South Africa",
+   "Namibia",
+   "script",
+   "Afrikaans in both. German street and town names are only Namibia's; Namibia letters its roads A to D, South Africa uses N, R and M. Namibian plates are yellow front and rear."
+  ],
+  [
+   "Senegal",
+   "Mali",
+   "script",
+   "French in both. Mali has no road coverage, only Trekker at the great mud-brick mosques and the Dogon cliffs. Senegal has roads, blue plates with white letters, Wolof names (Keur-, Mb-) and French-style bollards."
+  ],
+  [
+   "Australia",
+   "New Zealand",
+   "road",
+   "New Zealand: Māori names (Wh-, Ng-, ā ō), SH state highways, a thin post with a red strip wrapped round it, square concrete poles with a possum guard. Australia: no Māori words, a flat white post with a red front reflector, green wooden or Stobie poles."
+  ],
+  [
+   "Australia",
+   "Christmas Island",
+   "boll",
+   "Christmas Island uses Australian signs and the standard Australian post, so look at the setting: thick rainforest, red crab crossing signs, and Malay and Chinese names in the Kampong and Poon Saan."
+  ],
+  [
+   "Christmas Island",
+   "Cocos (Keeling) Islands",
+   "script",
+   "Both are Australian territories with Malay names. Christmas Island has rainforest and Chinese names (路); Cocos is flat coral atolls with palms, where Home Island speaks Cocos Malay."
+  ],
+  [
+   "Guam",
+   "Northern Mariana Islands",
+   "pole",
+   "Same US-style signs and Chamorro names. Guam: almost always concrete poles, often very thick; plates read GUAM. Northern Mariana Islands: wooden poles, often with a crossbar."
+  ],
+  [
+   "Guam",
+   "American Samoa",
+   "script",
+   "Both US territories with US-style signs and right-hand traffic. Guam: Chamorro names with å and ñ (Hagåtña). American Samoa: Samoan words with macrons (ala = road, fale)."
+  ],
+  [
+   "Australia",
+   "South Africa",
+   "road",
+   "Both drive on the left. South Africa: solid yellow outer lines with a white (often triple) centre, slim posts with yellow and red strips, Afrikaans. Australia: white dashed outer lines, a flat white post with a red front reflector, eucalyptus."
+  ],
+  [
+   "Brazil",
+   "Portugal",
+   "script",
+   "Same language. Brazil: Mercosur plates, yellow centre lines, black sign backs, concrete ladder-slot poles. Portugal: EU plates with a blue strip, white centre lines, street names on blue-and-white azulejo tiles."
+  ]
+ ],
+ "groups": [
+  ["British and Irish", 0, {"Ireland": [0.13, 0], "United Kingdom": [0.47, 0], "Isle of Man": [0.84, 0], "Jersey": [0.3, 1], "Gibraltar": [0.7, 1]}],
+  ["Iberia and Brazil", 0, {"Andorra": [0.25, 0], "Spain": [0.75, 0], "Brazil": [0.25, 1], "Portugal": [0.75, 1], "Paraguay": [0.25, 2]}],
+  ["France and Low Countries", 0, {"Belgium": [0.25, 0], "France": [0.75, 0], "Netherlands": [0.25, 1], "Monaco": [0.75, 1]}],
+  ["Italy and Albania", 0, {"Italy": [0.25, 0], "San Marino": [0.75, 0], "Albania": [0.25, 1], "Kosovo": [0.75, 1]}],
+  ["Nordics", 1, {"Iceland": [0.13, 0], "Greenland": [0.38, 0], "Norway": [0.63, 0], "Åland Islands": [0.87, 0], "Faroe Islands": [0.13, 1], "Denmark": [0.38, 1], "Sweden": [0.63, 1], "Finland": [0.87, 1]}],
+  ["German-speaking", 1, {"Luxembourg": [0.18, 0], "Germany": [0.5, 0], "Switzerland": [0.82, 0], "Austria": [0.5, 1], "Liechtenstein": [0.82, 1]}],
+  ["Balkans", 1, {"Croatia": [0.18, 0], "Slovenia": [0.5, 0], "North Macedonia": [0.82, 0], "Bosnia and Herzegovina": [0.18, 1], "Serbia": [0.5, 1], "Montenegro": [0.82, 1]}],
+  ["Baltics", 2, {"Estonia": [0.18, 0], "Latvia": [0.5, 0], "Lithuania": [0.82, 0]}],
+  ["Central Europe", 2, {"Poland": [0.5, 0], "Czechia": [0.2, 1], "Slovakia": [0.8, 1]}],
+  ["Hungary and Romania", 2, {"Hungary": [0.28, 0], "Romania": [0.72, 0]}],
+  ["Cyrillic", 2, {"Kyrgyzstan": [0.82, 0], "Belarus": [0.18, 1], "Ukraine": [0.5, 1], "Kazakhstan": [0.82, 1], "Bulgaria": [0.18, 2], "Russia": [0.5, 2], "Mongolia": [0.82, 2]}],
+  ["Greek and Malta", 2, {"Greece": [0.18, 0], "Cyprus": [0.5, 0], "Malta": [0.82, 0]}],
+  ["South Asia", null, {"Pakistan": [0.18, 0], "India": [0.5, 0], "Bangladesh": [0.82, 0], "Sri Lanka": [0.18, 1], "Nepal": [0.5, 1], "Bhutan": [0.82, 1]}],
+  ["Mainland Southeast Asia", null, {"Laos": [0.13, 0], "Thailand": [0.38, 0], "Cambodia": [0.63, 0], "Vietnam": [0.87, 0]}],
+  ["Malaysia and neighbours", null, {"Indonesia": [0.18, 0], "Malaysia": [0.5, 0], "Singapore": [0.82, 0]}],
+  ["East Asia", null, {"Japan": [0.5, 0], "South Korea": [0.2, 1], "Taiwan": [0.8, 1]}],
+  ["Hong Kong and Macau", null, {"Hong Kong": [0.28, 0], "Macau": [0.72, 0]}],
+  ["Levant", null, {"Israel": [0.18, 0], "Jordan": [0.5, 0], "Lebanon": [0.82, 0]}],
+  ["Gulf", null, {"Oman": [0.18, 0], "United Arab Emirates": [0.5, 0], "Qatar": [0.82, 0]}],
+  ["Caucasus", null, {"Georgia": [0.28, 0], "Armenia": [0.72, 0]}],
+  ["Southern Africa", null, {"Botswana": [0.3, 0], "Namibia": [0.7, 0], "Eswatini": [0.18, 1], "South Africa": [0.5, 1], "Lesotho": [0.82, 1]}],
+  ["East Africa", null, {"Rwanda": [0.13, 0], "Uganda": [0.38, 0], "Kenya": [0.63, 0], "Tanzania": [0.87, 0]}],
+  ["Ghana and Nigeria", null, {"Ghana": [0.28, 0], "Nigeria": [0.72, 0]}],
+  ["Senegal and Mali", null, {"Senegal": [0.28, 0], "Mali": [0.72, 0]}],
+  ["North America", null, {"Canada": [0.25, 0], "Saint Pierre and Miquelon": [0.68, 0], "United States": [0.25, 1], "Mexico": [0.75, 1]}],
+  ["Guatemala and Caribbean", null, {"Guatemala": [0.14, 0], "Dominican Republic": [0.48, 0], "Puerto Rico": [0.85, 0]}],
+  ["Costa Rica and Panama", null, {"Costa Rica": [0.28, 0], "Panama": [0.72, 0]}],
+  ["Andes", null, {"Colombia": [0.13, 0], "Ecuador": [0.38, 0], "Peru": [0.63, 0], "Bolivia": [0.87, 0]}],
+  ["Southern Cone", null, {"Uruguay": [0.18, 0], "Argentina": [0.5, 0], "Chile": [0.82, 0]}],
+  ["Australia and New Zealand", null, {"New Zealand": [0.25, 0], "Australia": [0.75, 0], "Cocos (Keeling) Islands": [0.25, 1], "Christmas Island": [0.75, 1]}],
+  ["US Pacific", null, {"Northern Mariana Islands": [0.18, 0], "Guam": [0.45, 0], "American Samoa": [0.76, 0]}]
+ ],
+ "photos": {
+  "DE": [["plate", "shared/data/photos/de-plate.webp", "A real German plate: blue strip with a white D, district letters (KA is Karlsruhe), a round state seal, then more letters and numbers.", "https://commons.wikimedia.org/wiki/File:Germany_(D)_European_Union_license_plate_-_Number_KA_PA_777.jpg", "Mhi, Wikimedia Commons, public domain"]]
+ },
+ "snapshot": "2026-11-30",
+ "_about": "Kept outside the sheet tables: per-country overrides (a sheet export drops a leading apostrophe), camera notes, look-alike pairs, our own photos (country code, then for each: clue, file under site/, text, source page, credit), and the hand-picked groups the pairs are drawn in (name, column on the Europe view, then each country with its place in the group: left to right 0-1, row)."
+}
