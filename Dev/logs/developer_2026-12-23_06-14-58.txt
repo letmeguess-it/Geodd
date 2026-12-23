@@ -1,0 +1,11 @@
+Developer: developer
+Task: remove-clue-drawings
+Time: 2026-12-23T06:14:58+00:00
+Status: in-development
+
+Summary:
+Removed the pole, bollard, road and plate drawing code from render.js (unused since 15 Dec); kept the flags and the reader for the coded columns as clueParts; removed the help line about drawings
+
+Files in the task (2):
+  site/desktop/app.js
+  site/shared/engine/render.js
