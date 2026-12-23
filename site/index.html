@@ -31,8 +31,39 @@
 <link rel="stylesheet" href="desktop/study.css">
 <link rel="stylesheet" href="desktop/practice.css">
 <link rel="stylesheet" href="desktop/start.css">
+<link rel="stylesheet" href="shared/opening/opening.css">
 </head>
 <body>
+<section id="opening" aria-label="Welcome to Geodd"><!-- the landing page, shown when the address has no tab in it, while the globe gets ready behind it (shared/opening/) -->
+  <div class="op-pl">
+    <div class="op-ph" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <header><p class="op-n">Geodd</p>
+      <nav aria-label="Main"><a href="#globe">Globe</a><a href="#study">Study</a><a href="#look-alikes">Look-alikes</a><a href="#practice">Practice</a></nav></header>
+    <div class="op-clues"></div>
+    <div class="op-tell" id="op-tell" role="tabpanel" aria-label="The country on the plate"><h2></h2><p class="s"></p><p class="b"></p><p class="a"></p></div>
+    <a class="op-go" href="#globe">Open the Globe</a>
+    <p class="op-cr">Photos: Plonk It contributors, CC BY-NC-SA 4.0; imagery &copy; Google</p>
+    <div class="op-dial" role="tablist" aria-label="Countries by internet domain"><b></b></div>
+  </div>
+  <div class="op-in">
+    <h2>Learn the clues, compare, then test yourself.</h2>
+    <a class="op-t op-globe" href="#globe"><span class="im"><img src="shared/opening/globe.webp" alt="The Globe tab: Earth with the name of every country" loading="lazy" width="1000" height="1000"></span>
+      <span class="w"><b>Globe</b><span>Turn the Earth, pick a country and read its roadside clues.</span><i>Open the Globe</i></span></a>
+    <a class="op-t op-look" href="#look-alikes"><span class="op-pic"><img class="lt" src="shared/opening/look-alikes.webp" alt="The Look-alikes tab: flags of similar countries joined by lines" loading="lazy" width="1044" height="840"><img class="dk" src="shared/opening/look-alikes-dark.webp" alt="The Look-alikes tab: flags of similar countries joined by lines" loading="lazy" width="1044" height="840"></span>
+      <span class="w"><b>Look-alikes</b><span>See which countries get mixed up, and what tells them apart.</span><i>Open Look-alikes</i></span></a>
+    <a class="op-t op-study" href="#study"><span class="op-pic"><img class="lt" src="shared/opening/study.webp" alt="The Study tab: a list of steps from beginner to pro" loading="lazy" width="1150" height="861"><img class="dk" src="shared/opening/study-dark.webp" alt="The Study tab: a list of steps from beginner to pro" loading="lazy" width="1150" height="861"></span>
+      <span class="w"><b>Study</b><span>Learn the clues step by step, from driving side to regions.</span><i>Open Study</i></span></a>
+    <a class="op-t op-prac" href="#practice"><span class="op-pic"><img class="lt" src="shared/opening/practice.webp" alt="The Practice tab: a street photo and four countries to choose from" loading="lazy" width="1150" height="866"><img class="dk" src="shared/opening/practice-dark.webp" alt="The Practice tab: a street photo and four countries to choose from" loading="lazy" width="1150" height="866"><img class="live" data-p="qatar/Qatar_Roadlines.png" alt="" loading="lazy"></span>
+      <span class="w"><b>Practice</b><span>One real photo, four countries. Cards you miss come back sooner.</span><i>Open Practice</i></span></a>
+  </div>
+  <footer><b>Geodd</b><p>An unofficial fan project, not connected with GeoGuessr.</p>
+    <p>Photos: <a href="https://www.plonkit.net/">Plonk It</a> contributors, CC BY-NC-SA 4.0; street imagery &copy; Google. Globe: NASA Blue Marble.</p></footer>
+  <p class="op-r" role="status"></p>
+</section>
+<script src="shared/opening/countries.js"></script>
+<script src="shared/opening/plate.js"></script>
+<script src="shared/opening/opening.js"></script><!-- plain, not deferred: decides before the first paint -->
 <div class="app">
   <div class="body">
   <aside class="side" aria-label="Search, views and filters">
