@@ -1,0 +1,8 @@
+Test: test_sharp_photo
+Test file: Test/tasks/sharp-terrain-photo/test_sharp_photo.py
+Task: sharp-terrain-photo
+Time: 2026-12-23_19-38-42
+Result: FAILED
+
+Problems (1):
+- works: the run stopped: page.waitForFunction: Timeout 40000ms exceeded.

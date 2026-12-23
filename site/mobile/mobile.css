@@ -381,6 +381,8 @@ html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right{bo
 html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right{right:calc(360px + 35px)}
 html[data-ui="mobile"][data-orient="landscape"] .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show){right:10px}
 html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show){right:calc(360px + 28px)}
+html[data-ui="mobile"] .app:has(.card.open) .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show){right:56px} /* with a card open, opened credits stop beside the map buttons */
+html[data-ui="mobile"][data-orient="landscape"] .app:has(.card.open) .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show){right:calc(360px + 74px)}
 html[data-ui="mobile"].sheet-full .maplibregl-ctrl-bottom-right{visibility:hidden}
 @media (prefers-reduced-motion: reduce){html[data-ui="mobile"] .body:has(.stage.on-globe:not(.landing)) .side{transition:none}}
 /* a long press on a Key Card tab or clue chip shows its tooltip: no text-selection or callout menu there */

@@ -1,0 +1,17 @@
+Developer: developer
+Task: sharp-terrain-photo
+Time: 2026-12-23T19:38:40+00:00
+Status: in-development
+
+Summary:
+Design review must-fix: on small phones with a Key Card open, the opened credits covered the Map layers button; they now stop beside the buttons (mobile.css), with a test
+
+Files in the task (8):
+  CREDITS.md
+  docs/notes.md
+  site/desktop/app.js
+  site/desktop/globe.css
+  site/index.html
+  site/mobile/mobile.css
+  site/shared/data/credits.js
+  site/shared/engine/map.js

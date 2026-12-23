@@ -1,0 +1,17 @@
+Test: test_sharp_photo
+Test file: Test/tasks/sharp-terrain-photo/test_sharp_photo.py
+Task: sharp-terrain-photo
+Time: 2026-12-23_19-26-20
+Result: FAILED
+
+Problems (1):
+- the test itself crashed:
+Traceback (most recent call last):
+  File "/home/user/Geodd/Test/run_tests.py", line 79, in run_task
+    problems = list(m.run(stage, changed) or [])
+                    ~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/Geodd/Test/tasks/sharp-terrain-photo/test_sharp_photo.py", line 9, in run
+    node = shutil.which('node')
+           ^^^^^^
+NameError: name 'shutil' is not defined. Did you forget to import 'shutil'?
+

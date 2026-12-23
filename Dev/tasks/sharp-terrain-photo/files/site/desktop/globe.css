@@ -1,0 +1,116 @@
+/* globe */
+.globewrap{position:absolute;inset:0}
+.gmap{position:absolute;inset:0;background:transparent}
+.gmap .maplibregl-canvas{outline:none}
+.gpin{display:flex;flex-direction:column;align-items:center;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.gpin svg{width:27px;height:41px;order:2}
+.gpin span{order:1;margin-bottom:3px;background:#fff;color:#202124;font:600 12px/1.3 system-ui,sans-serif;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+/* the red pin where the map was clicked to open a district, state or country (map.js syncSelPin): it drops in at each new spot */
+.gpin.spin svg{width:22px;height:33px}
+.gpin.spin.drop{animation:pinDrop .32s cubic-bezier(.3,1.4,.6,1)}
+@keyframes pinDrop{from{transform:translateY(-18px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.gpin.spin.drop{animation:none}}
+.gmap .maplibregl-ctrl-attrib{font-size:10px;background:rgba(255,255,255,.75)}
+.globe{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.globe.pt{cursor:pointer}
+.globe.grabbing{cursor:grabbing}
+.cn.lined{stroke-width:1.5;stroke-linejoin:round}
+.ctx{fill:var(--ctx);stroke:var(--surface);stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.cn,.mk{cursor:pointer;transition:opacity .15s}
+.cn{stroke:var(--surface);stroke-width:.8;vector-effect:non-scaling-stroke}
+.mk{stroke:var(--surface);stroke-width:1.4}
+.cn.dr,.mk.dr{fill:var(--s1)}
+.cn.dl,.mk.dl{fill:var(--s2)}
+.cn.off,.mk.off{opacity:.2}
+.hl{fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke:var(--focus)}
+.hl.sel{stroke-width:3}
+.lab{fill:var(--text);font-weight:600;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--surface);stroke-linejoin:round;opacity:.92}
+.lab.off{opacity:.3}
+.gctl{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+html[data-ui="desktop"] .gctl>.ib{width:32px;height:32px} /* one size for every round map button, so their centres line up */
+html[data-ui="desktop"] .gzs{height:32px}
+html[data-ui="desktop"] .maplibregl-ctrl-bottom-right{right:2px;bottom:2px} /* plus MapLibre's own 10px: the credits end on the 12px line too */
+html[data-ui="desktop"] .maplibregl-ctrl-bottom-right{left:392px} /* long credits wrap instead of covering the zoom slider */
+.gmsg{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:var(--pop);border:1px solid var(--line-2);font-size:var(--fs-sm);color:var(--text-2);box-shadow:var(--shadow);transition:opacity .5s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.gmsg.hide{opacity:0}
+.cn.wk,.mk.wk{opacity:.5}
+.lab.wk{opacity:.6}
+/* zoom slider beside the + and − buttons */
+.gctl{align-items:center}
+.gzs{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 12px;border-radius:999px;cursor:pointer;
+  background:color-mix(in srgb,var(--surface) var(--glass-a),transparent);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  border:1px solid var(--line-2);box-shadow:inset 0 1px 0 var(--glass-hi)}
+.gzs input[type=range]{--p:0%;-webkit-appearance:none;appearance:none;width:150px;height:4px;margin:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(90deg,var(--s1) var(--p),color-mix(in srgb,var(--text) 18%,transparent) var(--p))}
+.gzs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--surface);border:2px solid var(--s1);box-shadow:0 1px 4px rgb(0 0 0 / .25);transition:transform .12s}
+.gzs input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--s1);box-shadow:0 1px 4px rgb(0 0 0 / .25)}
+.gzs input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.gzs input[type=range]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.gzs output{min-width:34px;text-align:right;font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.gctl{transition:left .25s ease}
+.body.immersive .gctl{bottom:12px}
+/* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .gzs input[type=range]{width:96px}
+:where(html[data-ui="mobile"]) .gctl{bottom:44px}
+:where(html[data-ui="mobile"]) .gmsg{bottom:88px} /* above the map's credit line */
+/* map controls: Terrain sits just above the whole-globe button, so the row stays short */
+/* the map toggles live in one Layers panel (2026-12-14): the button sits on top of the zoom row, the panel opens above it */
+#g-lay{position:absolute;left:0;bottom:calc(100% + 6px);width:32px;height:32px}
+#g-lay .lyr-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px var(--surface)}
+#g-lay .lyr-dot[hidden]{display:none}
+#g-lay[aria-expanded="true"]{background:var(--surface-3);border-color:var(--text-2)}
+.lyrs{position:absolute;left:0;bottom:calc(100% + 44px);min-width:210px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;display:grid;gap:1px;z-index:6}
+.lyrs[hidden]{display:none}
+.lyrs-h{font-size:var(--fs-xs);color:var(--muted);font-weight:600;padding:4px 8px 4px;text-transform:uppercase;letter-spacing:.04em}
+.gctl .lyr{width:auto;height:auto;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:7px 8px;border:0;background:none;border-radius:var(--r-md);font:inherit;font-size:var(--fs-sm);color:var(--text);text-align:left}
+.gctl .lyr[hidden]{display:none}
+.gctl .lyr:hover,.gctl .lyr:focus-visible{background:var(--surface-2)}
+.gctl .lyr[aria-pressed="true"]{background:none;border:0}
+.gctl .lyr[aria-pressed="true"]:hover{background:var(--surface-2)}
+.lyr-n{flex:1}
+.lyr-sw{width:30px;height:18px;border-radius:999px;background:var(--line-2);position:relative;flex:none;transition:background .15s}
+.lyr-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.lyr[aria-pressed="true"] .lyr-sw{background:var(--s1)}
+.lyr[aria-pressed="true"] .lyr-sw::after{transform:translateX(12px)}
+@media (prefers-reduced-motion: reduce){.lyr-sw,.lyr-sw::after{transition:none}}
+.bio-leg{position:absolute;left:40px;bottom:calc(100% + 6px);max-height:calc(600% + 36px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);padding:5px 8px;font-size:var(--fs-sm);color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.12);min-width:150px} /* beside the button column, shown while Biomes is on */
+.bio-leg[hidden]{display:none}
+.bio-leg summary{cursor:pointer;font-weight:600;color:var(--text)}
+.bio-leg ul{list-style:none;margin:4px 0 2px;padding:0;display:grid;gap:2px}
+.bio-leg li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bio-leg i{width:11px;height:11px;border-radius:var(--r-xs);flex:none;opacity:.8;outline:1px solid rgba(0,0,0,.08)}
+.bio-leg p{margin:2px 0 0;color:var(--muted);font-size:var(--fs-sm)}
+/* mobile layout (data-ui, set by shared/engine/layout.js) */:where(html[data-ui="mobile"]) .gctl{gap:4px}
+:where(html[data-ui="mobile"]) .gzs input[type=range]{width:56px}
+/* the globe button and the Back button beside the zoom controls */
+.gctl .ib svg{width:17px;height:17px;display:block}
+/* the zoom percentage: press it to type a number */
+.gzs output{cursor:text;border-radius:var(--r-sm);padding:1px 3px;width:40px;min-width:40px;box-sizing:border-box;flex:none}
+.gzs output:hover,.gzs output:focus-visible{background:color-mix(in srgb,var(--s1) 14%,transparent);color:var(--text)}
+/* the typing box sits exactly where the number was, the same size: the slider never moves */
+.gzi{width:40px;min-width:40px;height:20px;box-sizing:border-box;flex:none;margin:0;border:1px solid var(--s1);border-radius:var(--r-sm);background:var(--surface);color:var(--text);
+  font-family:inherit;font-size:var(--fs-sm);font-weight:600;line-height:18px;text-align:right;padding:0 3px;font-variant-numeric:tabular-nums;outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--s1) 25%,transparent)}
+/* desktop: the driving-side filter as one button at the map's top-left (2026-12-14); its menu picks both sides, right or left */
+.gfilt{display:none}
+html[data-ui="desktop"] .stage.on-globe .gfilt{display:block;position:absolute;top:12px;left:12px;z-index:30}
+html[data-ui="mobile"] .stage.on-globe .gfilt{display:block;position:absolute;top:10px;left:10px;z-index:30} /* 15 Dec: phones too, under the search line */
+html[data-ui] .stage.landing.on-globe .gfilt{display:none} /* not over the start screen */
+html[data-ui="mobile"] .gfilt-m{max-width:calc(100vw - 20px)}
+.gfilt-b{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:var(--pop);color:var(--text-2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);position:relative}
+.gfilt-b svg{width:18px;height:18px}
+.gfilt-b:hover{color:var(--text)}
+.gfilt-b[aria-pressed="true"]{color:var(--s1);border-color:var(--s1)}
+.gfilt-b i{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px var(--pop)}
+.gfilt-b i[hidden]{display:none}
+.gfilt-m{position:absolute;top:calc(100% + 6px);left:0;min-width:230px;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+.gfilt-m[hidden]{display:none}
+.gfilt-m>b{font-size:var(--fs-xs);color:var(--muted);font-weight:600;padding:4px 8px 2px;text-transform:uppercase;letter-spacing:.04em}
+.gfilt-m button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:var(--r-md);padding:7px 8px;font:inherit;font-size:var(--fs-sm);color:var(--text);cursor:pointer;text-align:left}
+.gfilt-m button:hover,.gfilt-m button:focus-visible{background:var(--surface-2)}
+.gfilt-m button::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line-2);flex:none;box-sizing:border-box}
+.gfilt-m button[aria-checked="true"]::before{border:4px solid var(--s1)}
+.gfilt-m .n{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}
+html[data-ui="desktop"] .stage.on-globe .gfilt{top:12px;left:60px;transition:left .26s cubic-bezier(.2,.8,.2,1)}
+html[data-ui="desktop"] .body:has(.sbar:is(:hover,:focus-within),.sbar .sin:not(:placeholder-shown)) .stage.on-globe .gfilt{left:calc(12px + min(380px, 100vw - 640px) + 8px)}
+html[data-ui="desktop"] .stage.on-globe .gfilt-b{width:40px;height:40px;border-radius:50%}
+html[data-ui="desktop"] .gfilt-m{left:0}
+@media (prefers-reduced-motion: reduce){html[data-ui="desktop"] .sbar,html[data-ui="desktop"] .stage.on-globe .gfilt{transition:none}}
