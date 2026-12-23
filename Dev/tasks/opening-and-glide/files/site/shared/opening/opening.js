@@ -51,7 +51,7 @@
       if (side) {
         var s = Math.min(W / 844, H / 390); un = .7; place = {x: W * .29, y: H * .485, s: .42 * s};
         var at = function (x, y, w) { return [place.x + (x - 245) * s, place.y + (y - 189) * s, w * s, w * .5625 * s]; };
-        S = [at(26, 84, 176).concat([place.x - 219 * s, place.y - 110 * s, 176 * s, 1]), at(296, 92, 158).concat([place.x + 51 * s, place.y - 102 * s, 176 * s, 1]), at(262, 230, 174).concat([place.x - 219 * s, place.y + 62 * s, 226 * s])];
+        S = [at(26, 84, 176).concat([place.x - 219 * s, place.y - 110 * s, 240 * s, 1]), at(296, 92, 158).concat([place.x + 51 * s, place.y - 102 * s, 176 * s, 1]), at(262, 230, 174).concat([place.x - 219 * s, place.y + 62 * s, 226 * s])];
       } else {
         un = Math.min(W / 1366, H / 732); var X = function (x) { return W / 2 + (x - 683) * un; }, y0 = (H - 732 * un) * .45; place = {x: W / 2, y: y0 + 372 * un, s: .9 * un};
         S = [[136, 106, 372, 209, 136, 98, 400, 1], [896, 116, 330, 186, 896, 108, 340, 1], [768, 462, 312, 175.5, 1096, 500, 226]].map(function (r) { return [X(r[0]), y0 + r[1] * un, r[2] * un, r[3] * un, X(r[4]), y0 + r[5] * un, r[6] * un, r[7]]; });

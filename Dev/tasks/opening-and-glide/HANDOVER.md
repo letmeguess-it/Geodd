@@ -1,6 +1,6 @@
 # Hand-over to testing: opening-and-glide
 
-Time: 2026-12-23T07:00:31+00:00
+Time: 2026-12-23T07:05:53+00:00
 main: 5bb4ed4
 
 ## Expected result
@@ -41,6 +41,7 @@ main: 5bb4ed4
 - `site/shared/opening/study.webp`
 
 ## Development logs
+- `Dev/logs/caption-fix_2026-12-23_07-05-51.txt`
 - `Dev/logs/developer_2026-12-22_20-23-03.txt`
 - `Dev/logs/developer_2026-12-22_20-31-40.txt`
 - `Dev/logs/developer_2026-12-22_21-58-11.txt`
