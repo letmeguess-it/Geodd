@@ -617,3 +617,44 @@ Files going to main:
   site/desktop/play.js
   site/shared/data/data.js
   site/shared/data/photos/de-plate.webp
+========================================================================
+Task: remove-clue-drawings
+Time: 2026-12-23T07:20:55+00:00
+Confirmed by: Ajeeth
+Batch approval (one message for 2 tasks): remove-clue-drawings, opening-and-glide
+Confirmation message:
+  lets go (answering: "Are both of these good to go to the official site? 1. This home page with the smoother globe. 2. The removal of the leftover code for drawn metas")
+Passing test report: Test/reports/remove-clue-drawings_2026-12-23_06-14-59.md
+UI review: Test/ui-reviews/remove-clue-drawings_2026-12-23_06-15-57.md
+main at approval: 5bb4ed4
+Files going to main:
+  site/desktop/app.js
+  site/shared/engine/render.js
+========================================================================
+Task: opening-and-glide
+Time: 2026-12-23T07:20:55+00:00
+Confirmed by: Ajeeth
+Batch approval (one message for 2 tasks): remove-clue-drawings, opening-and-glide
+Confirmation message:
+  lets go (answering: "Are both of these good to go to the official site? 1. This home page with the smoother globe. 2. The removal of the leftover code for drawn metas")
+Passing test report: Test/reports/opening-and-glide_2026-12-23_07-15-16.md
+UI review: Test/ui-reviews/opening-and-glide_2026-12-23_07-18-30.md
+main at approval: 5bb4ed4
+Files going to main:
+  CREDITS.md
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/start.js
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/countries.js
+  site/shared/opening/globe.webp
+  site/shared/opening/look-alikes-dark.webp
+  site/shared/opening/look-alikes.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js
+  site/shared/opening/plate.js
+  site/shared/opening/practice-dark.webp
+  site/shared/opening/practice.webp
+  site/shared/opening/study-dark.webp
+  site/shared/opening/study.webp
