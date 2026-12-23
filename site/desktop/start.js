@@ -1,11 +1,11 @@
-/* Geodd: the start screen (parked since 17 Dec). Uses app.js; its study progress comes from study.js, loaded on demand. */
+/* Geodd: shows and hides the landing page (shared/opening/opening.js) as S.landing says, and holds the older start screen,
+   parked since 17 Dec (#land; see Dev/IDEAS.md, start-screen). Uses app.js. */
 'use strict';
 /* ---------- START SCREEN: three ways in, with the progress kept in this browser ---------- */
-let landShown = false;
+let landShown = null;
 function syncLanding() {
-  const el = $('#land'), on = !!S.landing;
-  if (on && !landShown) loadScreen('study').then(paintLanding).catch(() => {});
-  landShown = on; el.hidden = !on; el.inert = !on;
+  const on = !!S.landing; if (on === landShown) return;
+  landShown = on; if (window.LANDING) LANDING[on ? 'open' : 'close']();
   $('#stage').classList.toggle('landing', on);
 }
 function leaveLanding(push) { if (!S.landing) return; S.landing = false; syncChrome(); if (push) syncURL(true); }

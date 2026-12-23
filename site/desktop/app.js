@@ -7,7 +7,7 @@
 const D = window.GEO_DATA;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const parse = geo2d.parse;
+const parse = window.clueParts;
 
 /* ---------- data ---------- */
 const SHORT = (n) => n.replace(/ \(.*\)$/, '');
@@ -194,7 +194,7 @@ const catOf = (lens, c) => { const k = lens.cls(c); return k ? lens.catById[k] :
 const swHTML = (cat) => `<span class="sw ${cat ? `h${cat.hue} p${cat.pat}` : 'nd'}"></span>`;
 
 /* ---------- state ---------- */
-const S = {view: 'globe', sel: null, hover: null, drive: null, tsort: {col: 0, dir: 1}, q: '', hl: null, hw: null, hlq: '', why: null, hp: null, cmp: null, landing: false}; // cmp: two country names side by side; landing: the start screen is showing // hp: the regions and towns a search points to // hl: countries a search points to, hw: weaker matches
+const S = {view: 'globe', sel: null, hover: null, drive: null, tsort: {col: 0, dir: 1}, q: '', hl: null, hw: null, hlq: '', why: null, hp: null, cmp: null, landing: false}; // cmp: two country names side by side; landing: the landing page is showing (shared/opening/) // hp: the regions and towns a search points to // hl: countries a search points to, hw: weaker matches
 const VIEWS = [['globe', 'Globe'], ['study', 'Study'], ['look-alikes', 'Look-alikes'], ['practice', 'Practice']]; // 15 Dec: Table removed; Practice (desktop/play.js) uses Plonk It photos
 const sideOf = (c) => (c.side === 'L' ? 'L' : 'R');
 const matches = (c) => !S.drive || sideOf(c) === S.drive;
@@ -228,7 +228,7 @@ function buildChrome() {
   $('#t3d').setAttribute('aria-pressed', String(on3d));
   $('#gfilt-m').innerHTML = `<b>Show countries that drive on</b><button type="button" role="menuitemradio" data-fd="" aria-checked="true">Both sides <span class="n">${C.length}</span></button><button type="button" role="menuitemradio" data-fd="R" aria-checked="false">The right <span class="n">${nR}</span></button><button type="button" role="menuitemradio" data-fd="L" aria-checked="false">The left <span class="n">${nL}</span></button>`;
   $('#drive').innerHTML = `<button class="dchip" data-d="R" aria-pressed="false" title="Show only right-hand traffic">Right <span class="n">${nR}</span></button><button class="dchip" data-d="L" aria-pressed="false" title="Show only left-hand traffic">Left <span class="n">${nL}</span></button>`;
-  $('#about').innerHTML = `<p><b>How to use</b>: drag the map, zoom with + / −, the scroll wheel or a pinch, click a country to open its Key Card. Hover a drawing in the card for the details.</p>
+  $('#about').innerHTML = `<p><b>How to use</b>: drag the map, zoom with + / −, the scroll wheel or a pinch, click a country to open its Key Card.</p>
     <p><b>Photos</b>: a Key Card's Clues tab shows the photos and notes from the country's Plonk It guide, one sub-tab per clue (plates, bollards, poles, road lines, signs and more). Hover or tap a photo for a larger view and its note; click it to open the guide on Plonk It. A country without a guide shows the sheet's words for each clue instead.</p>
     <p>The map is NASA satellite imagery (Blue Marble), with mountains shaded from elevation data; up close, roads and names come in over it. The Map layers button, bottom left, switches Terrain, 3D, Day and night, Rivers and Biomes, each with its own switch. Hover a country to see whether it is on the sheet; the filter button at the top of the map greys out the countries that drive on the other side. Click anywhere on land: a pin drops there, the map zooms to the state or province under it, and the Key Card opens for that country with its clues narrowed to that state (its language, and the Plonk It notes that name it or the whole country). Hover a district to see its calling code where known (≈ marks the code of a nearby town). Type something you read (a street word, letter, route, region, town, phone area code or .domain) in the search line and the countries it could be light up on the globe. A region gets its outline and a town gets a dot. Press / to jump to the search line.</p>
     <p><b>Compare</b> puts look-alikes side by side and marks where they differ: press Compare on a pair in Look-alikes. Every view, country and comparison has its own link, so you can share it, and the browser's Back button steps back through them. The title brings you back to the start screen.</p>
@@ -415,7 +415,7 @@ function mountView() {
 }
 
 /* ---------- address bar: every view, country, comparison, search and filter has its own link ---------- */
-// #globe/jp?vs=jp,kr&q=Kerala&side=l  (no hash at all = the start screen). Opening a view, a country or a comparison adds a
+// #globe/jp?vs=jp,kr&q=Kerala&side=l  (no hash at all = the landing page). Opening a view, a country or a comparison adds a
 // history step, so the browser's Back button walks back through them; typing in the search line or the driving-side chips
 // only rewrite the current step.
 let urlMute = 0;
@@ -448,13 +448,12 @@ function applyURL() { // put the page in the state the address bar describes (fi
   const u = readURL();
   urlMute++;
   try {
+    S.landing = u.landing && !!window.LANDING; // no hash: the landing page (shared/opening/) over the globe, which gets ready behind it. First, so the page never closes and opens again at the start
     S.drive = u.drive;
     if (u.view !== S.view || !VIEW) { S.view = u.view; mountView(); }
     if (searchSet && (u.q || '') !== ($('#sq').value || '').trim()) searchSet(u.q);
     if (u.sel !== S.sel) { S.sel = u.sel; if (u.sel) openCountryData(u.sel); renderCard(); }
     S.cmp = u.cmp; renderCompare();
-    S.landing = false; // 17 Dec: the start screen (welcome and suggested activities) is parked; the Globe opens straight away (see Dev/IDEAS.md, start-screen)
-    if (S.landing && VIEW && VIEW.home) VIEW.home();
     refresh();
     if (/^#(table|games)(?=$|[/?])/.test(location.hash)) history.replaceState(history.state, '', stateHash() || '#globe'); // the Table view was removed on 15 Dec, the Games tab parked on 14 Dec: the address bar shows where the link landed
   } finally { urlMute--; }
