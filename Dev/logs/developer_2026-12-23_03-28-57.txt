@@ -1,0 +1,20 @@
+Developer: developer
+Task: german-plate-notes
+Time: 2026-12-23T03:28:57+00:00
+Status: in-development
+
+Summary:
+Data: four pole/bollard notes in 2D Visual Clues; Germany's plate photo (public domain, Wikimedia Commons) in meta_extra.json photos and site/shared/data/photos; data.js rebuilt. Frontend: Key Card, Compare and Practice show our own photo before Plonk It's, with its own link and credit.
+
+Files in the task (11):
+  CREDITS.md
+  data/csv/2D Visual Clues.csv
+  scripts/meta/README.md
+  scripts/meta/build_data.py
+  scripts/meta/meta_extra.json
+  site/desktop/boot.js
+  site/desktop/compare.js
+  site/desktop/keycard.js
+  site/desktop/play.js
+  site/shared/data/data.js
+  site/shared/data/photos/de-plate.webp

@@ -1,0 +1,12 @@
+2026-12-23T03:27:53+00:00  in-development
+2026-12-23T03:28:58+00:00  ready-for-test
+2026-12-23T03:30:11+00:00  tests-passed
+2026-12-23T03:30:26+00:00  ready-for-test
+2026-12-23T03:31:39+00:00  tests-passed
+2026-12-23T03:38:38+00:00  UI review pass: Plate photo and four notes look right on desktop, phone and dark; no blockers. P2: Compare's bottom credit line still calls the German plate a Plonk It photo (Test/ui-reviews/german-plate-notes_2026-12-23_03-33-32.md)
+2026-12-23T03:38:38+00:00  ui-review-passed
+2026-12-23T03:39:04+00:00  in-development
+2026-12-23T03:39:06+00:00  ready-for-test
+2026-12-23T03:40:19+00:00  tests-passed
+2026-12-23T03:46:17+00:00  UI review pass: Second review: Compare and Look-alikes credit the German plate photo correctly; no new problems, no blockers (Test/ui-reviews/german-plate-notes_2026-12-23_03-40-39.md)
+2026-12-23T03:46:17+00:00  ui-review-passed
