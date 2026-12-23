@@ -24,23 +24,23 @@ const CMP_ROWS = [
 function pkBest(c, cat) { // the one Plonk It tip shown for a clue: the one the guide marks important, else its first (null: none loaded)
   const P = (window.PLONKIT || {})[c.code]; if (!P) return null;
   const r = P.tips.find((t) => t[1] === cat && t[5]) || P.tips.find((t) => t[1] === cat); if (!r) return null;
-  return {tid: r[0], img: r[2].split('|')[0], note: r[3].split('\n')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1, url: `https://www.plonkit.net/${encodeURIComponent(P.slug)}#${encodeURIComponent(r[0])}`};
+  return {tid: r[0], img: r[2].split('|')[0], note: r[3].split('\n')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1, own: r[6], url: pkUrl(P, r)};
 }
 function pkTip(c, cat, verb) { return pkTipOf(c, pkBest(c, cat), verb); } // a clue's best Plonk It photo, large with its whole note
 function pkTipId(c, tid, verb) { // one particular Plonk It tip (a Practice answer's photo), large with its whole note
   const P = (window.PLONKIT || {})[c.code], r = P && P.tips.find((t) => t[0] === tid); if (!r) return '';
-  return pkTipOf(c, {img: r[2].split('|')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1}, verb);
+  return pkTipOf(c, {img: r[2].split('|')[0], text: r[3], sec: r[4] || '', more: r[2].split('|').length - 1, own: r[6]}, verb);
 }
 function pkTipOf(c, b, verb) { // a Plonk It photo shown large with its whole note (hover on desktop, a long press on phones)
   if (!b) return '';
   const paras = b.text.split('\n').filter(Boolean).map((x) => `<div class="tp">${esc(x)}</div>`).join('');
-  return `<div class="tph"><img src="${esc(PK_IMG(b.img, 600))}" alt=""></div><div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}${b.sec ? ' · ' + esc(b.sec) : ''}</div>${paras}${b.more ? `<div class="tp tmore">+${b.more} more photo${b.more > 1 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">Photo and text: Plonk It contributors · CC BY-NC-SA 4.0 · ${verb || 'click'} to open on Plonk It</div>`;
+  return `<div class="tph"><img src="${esc(PK_IMG(b.img, 600))}" alt=""></div><div class="tt"><span class="fl">${c.flag}</span>${esc(c.short)}${b.sec ? ' · ' + esc(b.sec) : ''}</div>${paras}${b.more ? `<div class="tp tmore">+${b.more} more photo${b.more > 1 ? 's' : ''} on Plonk It</div>` : ''}<div class="tcr">${pkBy(b.own)} · ${verb || 'click'} to open on ${pkSite(b.own)}</div>`;
 }
 function cmpPhoto(c, cat, links = true) {
   const b = pkBest(c, cat); if (!b) return '';
   const {note, url} = b;
-  if (!links) return `<div class="cmp-phw"><div class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" aria-label="${esc(c.short)}: ${esc(note)}"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async" draggable="false"></div><p class="pl-phcr">Photo: Plonk It contributors · CC BY-NC-SA 4.0</p></div>`; // Practice: no link, a credit line under the photo
-  return `<a class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" ${photoLink(url)} aria-label="${esc(c.short)}: ${esc(note)} (Plonk It, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
+  if (!links) return `<div class="cmp-phw"><div class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" aria-label="${esc(c.short)}: ${esc(note)}"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async" draggable="false"></div><p class="pl-phcr">${b.own ? pkBy(b.own) : 'Photo: Plonk It contributors · CC BY-NC-SA 4.0'}</p></div>`; // Practice: no link, a credit line under the photo
+  return `<a class="cmp-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" ${photoLink(url)} aria-label="${esc(c.short)}: ${esc(note)} (${pkSite(b.own)}, opens in a new tab)"><img src="${esc(PK_IMG(b.img, 450))}" alt="${esc(note)}" loading="lazy" decoding="async"></a>`;
 }
 function cmpPartner(n) { // a sensible second country: its first look-alike, else a neighbour on the same continent
   const c = BY.get(n), tw = twinsOf(c);
@@ -98,7 +98,7 @@ function renderCompare() {
     ${pair ? `<div class="cmp-pair"><span class="kind">Look-alike · ${esc(KIND_LABEL[pair.k] || pair.k)}</span>${esc(pair.t)}</div>` : ''}
     <div class="cmp-grid${CMP_DIFF ? ' only-diff' : ''}"><div class="cmp-row cmp-hd"><div class="cmp-k cmp-sum">${nDiff} of ${nRows} rows differ</div>${head(a, 0)}${head(b, 1)}</div>${rows}</div>
     ${nSame ? `<button type="button" class="cmp-fold"${CMP_DIFF ? '' : ' hidden'}>${nSame} ${nSame === 1 ? 'row is' : 'rows are'} the same · show ${nSame === 1 ? 'it' : 'them'}</button>` : ''}
-    <p class="cmp-note">“Same” and “Differs” compare the sheet's groups (plate colours, pole and bollard families, line colours); look at the photos for the finer details. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net, not copied; each opens its guide.</p></div>`;
+    <p class="cmp-note">“Same” and “Differs” compare the sheet's groups (plate colours, pole and bollard families, line colours); look at the photos for the finer details. Photos and notes: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net, not copied; each opens its guide. ${pkOwnNote()}</p></div>`;
   el.querySelectorAll('.cmp-sel').forEach((sl) => { sl.onchange = () => { const v = S.cmp.slice(); v[+sl.dataset.i] = sl.value; if (v[0] === v[1]) v[1 - sl.dataset.i] = cmpPartner(sl.value); S.cmp = v; syncURL(true); renderCompare(); el.querySelectorAll('.cmp-sel')[+sl.dataset.i].focus(); }; });
   el.querySelectorAll('.cmp-open').forEach((bt) => { bt.onclick = () => { const n = bt.dataset.n; S.cmp = null; renderCompare(); select(n); }; });
   $('#cmp-sw', el).onclick = () => { S.cmp = [S.cmp[1], S.cmp[0]]; syncURL(false); renderCompare(); $('#cmp-sw').focus(); };
