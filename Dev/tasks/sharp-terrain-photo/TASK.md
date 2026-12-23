@@ -7,7 +7,7 @@ main at start: 6a3bce6
 ## Layers (bottom to top: finish each before the next)
 - [x] 1. Data / backend: n/a (the photo is streamed; no data table or script changes)
 - [x] 2. Middle: site/shared/engine/map.js (the sharp photo, sea colours, layer order, fallback), site/shared/data/credits.js
-- [x] 3. Frontend: site/index.html (allowed servers), site/desktop/app.js (About text), site/desktop/globe.css (credits wrap beside the zoom slider), CREDITS.md, docs/notes.md
+- [x] 3. Frontend: site/index.html (allowed servers), site/desktop/app.js (About text), site/desktop/globe.css (credits wrap beside the zoom slider), site/mobile/mobile.css (opened credits stay clear of the map buttons), CREDITS.md, docs/notes.md
 
 Mark a layer "n/a" if the task does not touch it.
 

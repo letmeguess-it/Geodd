@@ -51,6 +51,18 @@ const ok = (c, t) => { if (!c) errors.push(t); };
     ok(asked === before, 'the dead service is still being asked after giving up: ' + (asked - before) + ' more');
     ok(await g.evaluate(() => !!__map.getLayer('b-sat')), 'the old photo is gone');
   }
+  if (mode === 'works') for (const [w, h] of [[780, 390], [320, 640]]) { // a small phone, a Key Card open and the credits opened: the map buttons stay free
+    const m = await (await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true })).newPage();
+    await m.addInitScript(() => localStorage.setItem('geo.tier.v1', 'high'));
+    await m.route((u) => u.hostname !== '127.0.0.1', (r) => (r.request().url().startsWith('https://tiles.maps.eox.at/') ? r.fulfill({ contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: tile }) : r.abort()));
+    await m.goto(url + '#globe', { waitUntil: 'load' });
+    await m.waitForFunction(() => window.__app && window.__map && __map.getLayer('b-sharp'), null, { timeout: 40000 }); await m.evaluate(() => __app.select('Switzerland'));
+    await m.waitForFunction(() => window.__map && __map.getLayer('b-sharp') && document.querySelector('.card.open'), null, { timeout: 40000 }); await m.waitForTimeout(3000);
+    const over = await m.evaluate(() => { const c = document.querySelector('.maplibregl-ctrl-attrib'); c.classList.add('maplibregl-compact-show'); const a = c.getBoundingClientRect();
+      if (!/EOxCloudless/.test(c.textContent)) return ['(no credit)'];
+      return [...document.querySelectorAll('.gctl button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && r.right > a.left && r.left < a.right && r.bottom > a.top && r.top < a.bottom; }).map((b) => b.id || b.className); });
+    ok(!over.length, `phone ${w}x${h}: the opened credits cover ${over}`);
+  }
   await browser.close();
   console.log(JSON.stringify({ errors }));
 })().catch((e) => { console.log(JSON.stringify({ errors: errors.concat('the run stopped: ' + e.message) })); process.exit(0); });

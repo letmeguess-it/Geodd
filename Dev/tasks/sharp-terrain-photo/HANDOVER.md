@@ -1,6 +1,6 @@
 # Hand-over to testing: sharp-terrain-photo
 
-Time: 2026-12-23T19:28:47+00:00
+Time: 2026-12-23T19:41:52+00:00
 main: 6a3bce6
 
 ## Expected result
@@ -16,15 +16,17 @@ main: 6a3bce6
   a dead service gives up after a few tiles, with full shading back.
 - shared test_offline: tiles.maps.eox.at added to the known outside servers (its fallback is Blue Marble).
 
-## Files to test (7)
+## Files to test (8)
 - `CREDITS.md`
 - `docs/notes.md`
 - `site/desktop/app.js`
 - `site/desktop/globe.css`
 - `site/index.html`
+- `site/mobile/mobile.css`
 - `site/shared/data/credits.js`
 - `site/shared/engine/map.js`
 
 ## Development logs
 - `Dev/logs/developer_2026-12-23_19-26-18.txt`
 - `Dev/logs/developer_2026-12-23_19-28-46.txt`
+- `Dev/logs/developer_2026-12-23_19-38-40.txt`
