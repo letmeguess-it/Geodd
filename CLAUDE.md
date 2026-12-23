@@ -14,6 +14,8 @@ This branch is Layer 1 of a two-layer workflow. **`workflow.md` is the ruleset: 
   `Test/Good-to-go.txt` (skill: promote).
 - Anything people see follows the style-guide skill (`.claude/skills/style-guide/`); `?v=` stamps are added when the
   site is published, not by hand (workflow.md Rule 3). Parallel helpers follow Rule 15.
+- Web design and design reviews go to the Web Designer (agent: web-designer, using the web-design skill; workflow.md
+  Rule 15A). On files it shares with another helper it goes first; otherwise they work at the same time.
 - On this branch, edit only files inside `Dev/` and `Test/` and the workflow files. The project files stay identical to `main`.
 - Never push to `main` and never merge a pull request; the owner merges by hand.
 - Every finished development step gets `Dev/logs/<dev name>_<date & time>.txt`; every failed test gets
@@ -28,5 +30,5 @@ Task, main changes, files, tests run (passed/failed), bugs fixed, Dev/logs and T
 open issues; mark each item done, unverified or waiting for approval.
 
 ## Command words
-`.claude/commands/` holds /question, /idea, /go, /plan-only, /dev, /test, /ui-review, /fix, /bug, /data, /db, /project-status,
+`.claude/commands/` holds /question, /idea, /go, /plan-only, /design, /dev, /test, /ui-review, /fix, /bug, /data, /db, /project-status,
 /preview, /good-to-go, /sync, /park, /audit, /explain, /research, /report, /undo, /session.

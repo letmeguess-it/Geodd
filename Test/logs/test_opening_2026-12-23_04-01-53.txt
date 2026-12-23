@@ -1,0 +1,11 @@
+Test: test_opening
+Test file: Test/tasks/opening-and-glide/test_opening.py
+Task: opening-and-glide
+Time: 2026-12-23_04-01-53
+Result: FAILED
+
+Problems (1):
+- phone: Error: page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:50)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)

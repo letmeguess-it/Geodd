@@ -1,0 +1,20 @@
+Developer: developer
+Task: opening-and-glide
+Time: 2026-12-22T20:31:40+00:00
+Status: ui-review-passed
+
+Summary:
+After the first UI review: the name changes colour as the sky does, so it stays readable; a deeper morning blue in dark mode; the sun rises inside the picture on every screen shape (phones too). Style guide states the wait.
+
+Files in the task (11):
+  CREDITS.md
+  scripts/imagery/build_opening.py
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/day-s.webp
+  site/shared/opening/day.webp
+  site/shared/opening/draw.js
+  site/shared/opening/night-s.webp
+  site/shared/opening/night.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js

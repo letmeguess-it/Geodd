@@ -40,6 +40,12 @@ The Tester writes tests for what the task itself should do (for example "Japan's
 Each file has `run(stage, changed)` returning a list of problems (empty = passed); `stage` is `Test/staging/<task>`,
 `changed` the task's files. It may `raise Skip('reason')`.
 
+## Design review (`Test/design-reviews/`, workflow.md Rule 15A)
+For a task with `Design change: yes`, or any page the owner names, the Web Designer agent (`.claude/agents/web-designer.md`,
+command word `/design`) goes through the review checklist of the web-design skill and writes
+`Test/design-reviews/<task or page>_<date & time>.md`: exact findings, each marked **must fix** or **suggestion**. Must-fix
+findings go back to development before the UI review below. It records no status: pass or fail stays with the UI Reviewer.
+
 ## UI review (`Test/ui-reviews/`, workflow.md Rule 7A), text first
 After a task's tests pass, the UI Reviewer agent (`.claude/agents/ui-reviewer.md`, command word `/ui-review`) checks
 its look with the Impeccable design skill (`.claude/skills/impeccable/`) and the style-guide skill. `Test/ui_review.py <task-id>`:

@@ -22,6 +22,8 @@ Run from the repository root, on the dev-test branch:
                                                                   all or nothing (every task's tests and UI review must have passed)
   python3 -I Dev/devtool.py promote <task-id> [<task-id> ...]     merge the approved tasks' files onto main, line by line, into branch
                                                                   promote/<task-id> (one task) or promote/batch-<date & time> (several)
+  python3 -I Dev/devtool.py overlap <task-id> [<repo/path> ...]   which unfinished tasks hold the same files (the Web Designer
+                                                                  goes first on those, workflow.md Rule 15A)
   python3 -I Dev/devtool.py status                                list every task and its status
 
 Statuses, in order: in-development -> ready-for-test -> tests-failed | tests-passed
@@ -657,6 +659,29 @@ def cmd_status():
             print('%-40s %s' % (t, get_status(t)))
 
 
+def cmd_overlap(tid, paths):
+    """List the unfinished tasks that hold the same files as this task (or as the given paths), so the lead can set
+    the working order (workflow.md Rule 15A)."""
+    mine = set(p.replace(os.sep, '/') for p in paths) or set(task_files(tid))
+    if not mine:
+        sys.exit('%s has no files yet: name the files it will change' % tid)
+    shared = busy = 0
+    for t in sorted(os.listdir(TASKS)):
+        if t == tid or not os.path.isdir(os.path.join(TASKS, t)) or get_status(t) == 'promoted':
+            continue
+        both = sorted(mine & set(task_files(t)))
+        if both:
+            shared += 1
+            busy += get_status(t) not in ('ui-review-passed', 'approved')
+            print('%s (%s): %s' % (t, get_status(t), ', '.join(both)))
+    if busy:
+        print('%d task(s) still being worked on share files with %s: the Web Designer goes first on those files' % (busy, tid))
+    elif shared:
+        print('only finished tasks waiting for the owner share files with %s: it can start; their lines are merged later' % tid)
+    else:
+        print('no shared files: %s can run at the same time as the others' % tid)
+
+
 def main(a):
     if not a or a[0] in ('-h', '--help'):
         print(__doc__); return
@@ -673,6 +698,7 @@ def main(a):
     elif c == 'approve' and len(r) == 3: cmd_approve(*r)
     elif c == 'approve-batch' and len(r) >= 3: cmd_approve_batch(r[0], r[1], r[2:])
     elif c == 'promote' and len(r) >= 1: cmd_promote(r)
+    elif c == 'overlap' and len(r) >= 1: cmd_overlap(r[0], r[1:])
     elif c == 'status' and not r: cmd_status()
     else: sys.exit(__doc__)
 

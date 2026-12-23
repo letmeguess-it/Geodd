@@ -1,0 +1,23 @@
+Developer: developer
+Task: opening-and-glide
+Time: 2026-12-23T04:11:29+00:00
+Status: ui-review-failed
+
+Summary:
+After the look review: phones too old to draw the Earth get the phone layout too; bigger buttons on phones on their side
+
+Files in the task (14):
+  CREDITS.md
+  scripts/imagery/build_opening.py
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/start.js
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/day-s.webp
+  site/shared/opening/day.webp
+  site/shared/opening/draw.js
+  site/shared/opening/night-s.webp
+  site/shared/opening/night.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js

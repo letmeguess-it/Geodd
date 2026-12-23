@@ -10,7 +10,7 @@ The ruleset is `workflow.md` at the root of dev-test; where this skill and it di
 **Who may change what.** Every helper uses what this page lists, without asking. A brand-new colour, text size,
 button style or animation is a lead job (workflow.md Rule 15): the lead adds it to the shared styles and to this
 page in the same task, so the two never drift apart. A helper that needs one says so in its hand-over instead of
-inventing it.
+inventing it. That includes the Web Designer (Rule 15A): in a redesign it proposes new values, and the lead adds them here.
 
 Where the values live today: the `:root` block at the top of the `<style>` in `site/index.html` (after the file
 split, the shared stylesheet; this page names the variables, so it stays right when the file moves). Phone-only rules
@@ -75,6 +75,14 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
   no endless animation on controls or text.
 - Animate `transform` and `opacity`, not layout sizes, where possible.
 - Every animation and transition has a `@media (prefers-reduced-motion: reduce)` rule that turns it off.
+
+- One exception, the landing page (`site/shared/opening/`, 23 Dec): a real Earth that turns slowly for half a minute, then only by hand
+  (drag, let go, it runs out); the sun follows the pointer. Its four tabs are sliding panels, one open at a time (`transform` and
+  `clip-path` together, 0.62 s `cubic-bezier(.22,.85,.25,1)`); the Earth turns to the open one's labels. The way into the Globe tab is one
+  flight (1.7 s; 1.3 s from a label). Reduce motion: no turning, no sliding, no flight, a plain swap. Used there only, in light and
+  dark: night `#060b18`, "Geodd" and the buttons `#ffc53d` (hover `#ffd569`, text `#1d1503`), panel `#0b1326` with 17% of the tab's
+  colour, text `#eef1f8`, `#dfe5f1`, `#cfd6e6` and `#b3bed3`, the tab icons in their dark-mode colours, and the big serif name.
+- The map camera moves only through `glide()` / `goTo()` in `map.js` (a spring with no overshoot); never call `easeTo` for a new control.
 
 ## Contrast and text
 - Text at least 4.5:1 against its background (3:1 for 24 px or 18.66 px bold and up), in light and dark.

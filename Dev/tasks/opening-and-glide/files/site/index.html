@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.plonkit.net; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://s3.amazonaws.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="shared/engine/layout.js?v=2026-12-16a"></script><!-- picks desktop or mobile before the first paint -->
+<link rel="stylesheet" href="mobile/mobile.css?v=2026-12-17a"><!-- mobile layout only (rules scoped to data-ui="mobile") -->
+<title>Geodd</title>
+<meta name="description" content="Learn to tell every country apart in GeoGuessr: driving side, plates, scripts, poles, bollards, road lines and the look-alike pairs that cost the most points, on one globe.">
+<!-- link previews (WhatsApp, Discord, X, iMessage): the card shown when someone shares the site -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Geodd">
+<meta property="og:title" content="Geodd: learn to tell every country apart">
+<meta property="og:description" content="GeoGuessr meta on one globe: plates, scripts, poles, bollards, road lines and the look-alike pairs, with practice from real photos.">
+<meta property="og:url" content="https://letmeguess-it.github.io/Geodd/">
+<meta property="og:image" content="https://letmeguess-it.github.io/Geodd/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Geodd: learn to tell every country apart. 143 countries, 99 look-alike pairs, 130 Plonk It guides.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://letmeguess-it.github.io/Geodd/"><!-- the main address; the Cloudflare mirror (docs/MIRROR.md) points search engines here -->
+<link rel="stylesheet" href="shared/vendor/maplibre-gl.css?v=6.21.0">
+<link rel="modulepreload" href="shared/vendor/maplibre-gl.mjs?v=6.21.0"><!-- MapLibre starts downloading at once, not after maplibre-boot.js -->
+<link rel="preconnect" href="https://www.plonkit.net"><link rel="dns-prefetch" href="https://www.plonkit.net"><!-- the Key Card's photos: the connection is open before the first card -->
+<link rel="stylesheet" href="desktop/shared.css">
+<link rel="stylesheet" href="desktop/topbar.css">
+<link rel="stylesheet" href="desktop/globe.css">
+<link rel="stylesheet" href="desktop/keycard.css">
+<link rel="stylesheet" href="desktop/compare.css">
+<link rel="stylesheet" href="desktop/lookalikes.css">
+<link rel="stylesheet" href="desktop/study.css">
+<link rel="stylesheet" href="desktop/practice.css">
+<link rel="stylesheet" href="desktop/start.css">
+<link rel="stylesheet" href="shared/opening/opening.css">
+</head>
+<body>
+<section id="opening" aria-label="Welcome to Geodd"><!-- the landing page: an Earth to play with and the ways in, while the globe gets ready behind it (shared/opening/) -->
+  <canvas aria-hidden="true"></canvas>
+  <div class="op-w">
+    <p class="op-t">Geodd</p>
+    <nav class="op-tabs" aria-label="What is inside"><!-- one is always open; opening.js slides them -->
+      <div class="op-tab" data-v="globe">
+        <button type="button" aria-expanded="false" aria-controls="op-globe"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.3" ry="7.5"/><path d="M2.8 7.5h14.4M2.8 12.5h14.4"/></svg><span>Globe</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <div class="op-in" id="op-globe"><p>Pick any country and see its clues.</p><ul><li>Plates</li><li>Bollards</li><li>Poles</li><li>Signs</li><li>Language</li><li>Landscape</li></ul><a href="#globe">Open the Globe</a></div>
+      </div>
+      <div class="op-tab" data-v="study">
+        <button type="button" aria-expanded="false" aria-controls="op-study"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5 10 3l7 2.5-7 2.5z"/><path d="M6 7v4.5c0 1.3 1.8 2.5 4 2.5s4-1.2 4-2.5V7"/><path d="M17 5.5v5"/></svg><span>Study</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <div class="op-in" id="op-study"><p>Ten steps in the order that helps most.</p><ul><li><b>Beginner</b> Read the signs</li><li><b>Amateur</b> Read the roadside</li><li><b>Pro</b> Split the hard pairs</li></ul><a href="#study">Open Study</a></div>
+      </div>
+      <div class="op-tab" data-v="look-alikes">
+        <button type="button" aria-expanded="false" aria-controls="op-look-alikes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="10" r="3.5"/><circle cx="13.5" cy="10" r="3.5"/></svg><span>Look-alikes</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <div class="op-in" id="op-look-alikes"><p>Countries people mix up, side by side.</p><ul><li>Thailand and Laos</li><li>Japan and South Korea</li><li>Norway and Sweden</li><li>Estonia and Latvia</li></ul><a href="#look-alikes">Open Look-alikes</a></div>
+      </div>
+      <div class="op-tab" data-v="practice">
+        <button type="button" aria-expanded="false" aria-controls="op-practice"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v2M10 15v2M3 10h2M15 10h2"/><circle cx="10" cy="10" r="4.5"/><circle cx="10" cy="10" r="1.3"/></svg><span>Practice</span><svg class="op-ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <div class="op-in" id="op-practice"><p>One real photo, four countries.</p><ul><li>Pick the clues you want to train</li><li>See what you missed, side by side</li><li>The ones you miss come back sooner</li></ul><a href="#practice">Open Practice</a></div>
+      </div>
+    </nav>
+  </div>
+  <p class="op-c" aria-hidden="true"></p>
+  <p class="op-r" role="status"></p>
+</section>
+<template id="opening-files"><!-- fetched by opening.js; listed here so the publishing step stamps them -->
+<script src="shared/opening/draw.js" data-f="draw"></script>
+<img src="shared/opening/night.webp" data-f="night" alt=""><img src="shared/opening/day.webp" data-f="day" alt="">
+<img src="shared/opening/night-s.webp" data-f="night-s" alt=""><img src="shared/opening/day-s.webp" data-f="day-s" alt="">
+</template>
+<script src="shared/opening/opening.js"></script><!-- plain, not deferred: decides before the first paint -->
+<div class="app">
+  <div class="body">
+  <aside class="side" aria-label="Search, views and filters">
+    <div class="sbar" id="sbar" role="search">
+    <div class="sbox" id="sbox"><svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10l4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input class="sin" id="sq" type="text" role="combobox" aria-expanded="false" aria-controls="ssug" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search a sign or country" aria-label="Decode text from a sign: a street, route, region, town, letters, script, domain or country name. Matching countries, regions and towns light up on the globe.">
+      <span class="sacts"><button class="ib sx" id="sx" aria-label="Clear the search" title="Clear the search" hidden>✕</button><button class="scl" id="scl" type="button" aria-label="Close suggestions" title="Close suggestions (Esc)" hidden>Close</button></span>
+      <ul class="sug" id="ssug" role="listbox" hidden></ul></div>
+    <div class="sres" id="sres" aria-live="polite" hidden></div>
+    </div>
+    <div class="fgrp" id="fgrp" title="Filter the globe and lists by driving side"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg><b id="drive-l" class="fsr">Filter by driving side</b><div class="dchips" id="drive" role="group" aria-labelledby="drive-l"></div><button class="fclr" id="fclr" type="button" aria-label="Clear the driving-side filter" title="Clear the filter" hidden>✕</button></div>
+    <nav class="tabs" role="tablist" aria-label="Views" aria-orientation="horizontal" id="tabs"></nav>
+    <button class="t3d" id="t3d" type="button" aria-pressed="false" title="3D view of the map: it tilts as you zoom in, mountains and buildings rise. Right-drag or two fingers to turn and tilt."></button>
+    <div class="sgn">
+      <button class="sgn-b" id="sgn" type="button" aria-expanded="false" aria-controls="sgn-pop" title="Sign in to keep your Study progress"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg><span class="sgn-t">Sign in with Google</span></button>
+      <div class="sgn-pop" id="sgn-pop" role="status" hidden><b>Sign-in is coming soon</b><p>It will keep your Study progress across devices. For now, progress is saved in this browser only.</p></div>
+    </div>
+    <button class="abt" id="info" aria-expanded="false" title="About and how to use"><span class="ib" aria-hidden="true">i</span><span class="abt-t">About &amp; help</span></button>
+    <div class="about" id="about" hidden></div>
+  </aside>
+  <main class="stage" id="stage">
+    <h1 class="ttl" id="ttl"><a class="home" id="home" href="#globe" title="Home" aria-label="Geodd: home"><span class="hn">Geodd</span></a></h1>
+    <div class="gfilt" id="gfilt"><button class="gfilt-b" id="gfilt-b" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gfilt-m" aria-pressed="false" title="Filter countries by driving side"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg><i hidden></i><span class="fsr">Filter</span></button>
+      <div class="gfilt-m" id="gfilt-m" role="menu" aria-label="Show countries that drive on" hidden></div></div>
+    <div id="view"></div>
+    <aside class="card" id="card" aria-label="Country Key Card" aria-hidden="true"></aside>
+    <section class="land" id="land" aria-label="Start" hidden></section>
+    <div class="cmpv" id="cmp" hidden></div>
+  </main>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script defer src="shared/vendor/d3.min.js?v=2026-11-24a"></script>
+<script defer src="shared/engine/render.js?v=2026-11-30a"></script>
+<script defer src="shared/data/flags.js?v=2026-11-24a"></script>
+<script defer src="shared/data/data.js?v=2026-11-30b"></script>
+<script defer src="desktop/welcome.js?v=2026-12-03a"></script>
+<script defer src="shared/data/capitals.js?v=2026-12-02a"></script>
+<script defer src="shared/data/region_capitals.js?v=2026-12-13b"></script>
+<script defer src="shared/geo/geo_lite.js?v=2026-12-13a"></script>
+<script defer src="shared/geo/world.js?v=2026-12-13a"></script>
+<script defer src="shared/data/clues.js?v=2026-11-24a"></script>
+<script defer src="shared/geo/clues_world.js?v=2026-12-13a"></script>
+<script defer src="shared/data/names_extra.js?v=2026-12-13b"></script>
+<script defer src="shared/data/plonkit/index.js?v=2026-12-15a"></script><!-- which countries have a Plonk It guide (3 KB); each guide loads with its Key Card -->
+<script defer src="shared/engine/search.js?v=2026-12-13b"></script>
+<script defer src="shared/engine/globe.js?v=2026-11-24a"></script>
+<!-- Every script is deferred (MapLibre 6 is an ES module, deferred too): all download at once, then run in this order once the page is parsed. Plain blocking scripts were fetched one after another, one round trip each. -->
+<script type="module" src="shared/vendor/maplibre-boot.js?v=6.21.0"></script>
+<script defer src="shared/engine/tier.js?v=2026-12-13a"></script>
+<script defer src="shared/data/credits.js?v=2026-12-15a"></script>
+<script defer src="shared/engine/layers.js?v=2026-12-13c"></script>
+<script defer src="shared/engine/map.js?v=2026-12-16a"></script>
+<script defer src="desktop/play.js?v=2026-12-16c"></script><!-- Practice: before app.js, which mounts it -->
+<script defer src="shared/engine/recent.js?v=2026-12-18a"></script><!-- recent searches, kept in this browser: before app.js -->
+<script defer src="desktop/app.js?v=2026-12-18a"></script><!-- the core: data, state, top bar, address bar; the screen files below use it -->
+<script defer src="desktop/globe-view.js"></script>
+<script defer src="desktop/search-ui.js"></script>
+<script defer src="desktop/keycard.js"></script>
+<script defer src="desktop/compare.js"></script>
+<script defer src="desktop/start.js"></script>
+<script defer src="desktop/boot.js"></script><!-- starts the page: after every screen file above -->
+<template id="screen-scripts"><!-- loaded by app.js the first time each screen opens; listed here so the publishing step stamps them -->
+<script src="desktop/lookalikes.js" data-screen="lookalikes"></script>
+<script src="desktop/study.js" data-screen="study"></script>
+</template>
+<script defer src="mobile/keycard.js?v=2026-12-16d"></script>
+<script defer src="mobile/nav.js?v=2026-12-16b"></script>
+</body>
+</html>

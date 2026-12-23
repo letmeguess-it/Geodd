@@ -45,7 +45,8 @@ When `main` has moved on (after a merge), `python3 -I Dev/devtool.py sync` bring
    (`.github/workflows/dev-tests.yml`), or run it at once with `python3 -I Test/run_tests.py`.
 6. **Failures go back to development.** Each failed test writes `Test/logs/<test name>_<date & time>.txt`.
    Fix the copies, log the fix, mark it `ready` again. Nothing moves on until a full run passes.
-7. **The UI Reviewer checks the look** (workflow.md Rule 7A), text first. After the tests pass, the `ui-reviewer` agent
+7. **The UI Reviewer checks the look** (workflow.md Rule 7A), text first. A task with `Design change: yes` gets the Web
+   Designer's design review before it (Rule 15A). After the tests pass, the `ui-reviewer` agent
    (command word `/ui-review`) runs `python3 -I Test/ui_review.py <task-id>` (Impeccable's detector, screenshots, a
    pixel comparison and accessibility checks, task copy against `main`), reads the text results, opens pictures only of
    the screens they flag, reviews them with the Impeccable skill and the style-guide skill, writes
@@ -61,6 +62,13 @@ When `main` has moved on (after a merge), `python3 -I Dev/devtool.py sync` bring
    and a pull request is opened from it. Where `main` or an earlier task in the list changed the same file, the newer
    lines are merged in and the shared tests run again on the result; a clash on the same lines stops it. The owner merges it.
 
+## The Web Designer (workflow.md Rule 15A)
+Web design and design reviews are done by the `web-designer` agent (command word `/design`), using the web-design skill.
+It keeps its design sheet and mockups in `Dev/tasks/<task-id>/design/` and logs with the dev name `web-designer`. Check the
+working order first: `python3 -I Dev/devtool.py overlap <task-id> [<repo path> ...]` lists the unfinished tasks that hold
+the same files. None: everyone works at the same time. Some: the Web Designer goes first on those files, and the
+other helpers continue on top of its work.
+
 ## Task statuses
 `in-development` → `ready-for-test` → `tests-failed` (back to development) or `tests-passed` → `ui-review-failed`
 (back to development) or `ui-review-passed` → `approved` → `promoted`.
@@ -74,3 +82,4 @@ See them all with `python3 -I Dev/devtool.py status`. `Dev/tasks/<task>/HISTORY.
 - `Dev/DATASET_PLAN.md`: how the dataset is kept and grown.
 - `.claude/skills/`: the Developer, Tester and Promote skills that Claude follows on this branch, the shared
   style-guide skill, and the Impeccable design skill. `.claude/agents/ui-reviewer.md`: the UI Reviewer agent.
+- `.claude/agents/web-designer.md` and `.claude/skills/web-design/`: the Web Designer agent and its rulebook.

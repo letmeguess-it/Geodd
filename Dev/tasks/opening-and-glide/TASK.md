@@ -1,0 +1,57 @@
+# opening-and-glide
+
+Idea: An interactive landing page whose links lead into the tabs (the Globe first), and one smooth glide for every zoom and pin drop
+Started: 2026-12-22T20:13:13+00:00
+main at start: 3232c5c
+
+## Layers (bottom to top: finish each before the next)
+- [x] 1. Data / backend: scripts/imagery/build_opening.py (new): the Earth by day and night as one picture each
+- [x] 2. Middle: site/shared/opening/draw.js (the Earth); map.js: one glide for every zoom and flight
+- [x] 3. Frontend: the landing page (site/shared/opening/, index.html) and its place in the navigation (app.js, boot.js, start.js)
+
+Mark a layer "n/a" if the task does not touch it.
+
+Design change: yes
+(write "yes" if the task changes how a screen looks on purpose: a new layout, colours, spacing or motion; the UI Reviewer
+then looks at every changed screen's pictures, not only the ones its checks flag)
+
+## Files in this task
+Working copies live in `files/`, at their repository path (files/site/desktop/app.js = site/desktop/app.js).
+`base/` keeps main's copy of each file as it was at checkout, so main's later changes can be merged in (refresh).
+
+Owner's go-ahead: "Alright, let's do both. But, I dont want the landing page to be a random AI slop. I want the best motion,
+graphics, animations, etc in it yet, have it less than 1mb, so that the landing page is instant and the background loading
+happens smoothly and quickly." (project thread, 23 Dec 2026, answering "build both on dev-test")
+
+Owner's second message (23 Dec 2026): "Geodd (In Unique color) / write "Adventure" and then strike it out visually and write next to
+it "Oddventure" and color 'Odd' in different color. / Below that the subject line or a description: "Let's learn the countries based
+on their meta, shall we?" / 1. opening shot is, a man & a woman along with their dog & a cat carrying backpacks with a map on their
+hand trying to figure out the location. 2. as they point out a location on their map (Which says 'Geodd' by the way), the flate map
+should turn into a glbe and then open the Globe tab automatically. / This animation should be light weight, more detailed and smooth.
+Use blender to create something beautful."
+
+Owner's third message (23 Dec 2026), which replaces the travellers: "This looks ugly. Forget it. Just create an interactive landing page
+within navigations that takes the user to the Globe tab". The words from the second message (Geodd, Adventure struck out, Oddventure,
+the line below) are kept.
+
+Owner's fourth message (23 Dec 2026), on the first landing page: "Remove 'Adventure, 'Oddventure', 'short description line'. Instead
+vertical sliding or expanding tabs below the Title "Geodd" with each sliding tab featuring what it has within it and make the sliding
+smoother and fluid in motion."
+
+## Expected result (what the owner should see)
+- Opening the site with no tab in the address: a landing page with "Geodd" in gold and, under it, four panels: Globe (open at the start),
+  Study, Look-alikes, Practice. Pointing at one (a tap on a phone) slides it open and shows what is inside and a button into it; the
+  others slide along in one fluid motion, also when the pointer changes its mind half way. A mouse click on a panel's head goes in.
+- Beside them a real Earth: drag to spin it, the sun follows the pointer, it turns to the open panel's labels, clicking a label
+  opens its country.
+- Open the Globe: the Earth flies to the map's own first view with no jump, the name goes to the top bar, the Globe tab is open.
+- The "Geodd" title in the top bar and the Back button lead to the landing page again. Links to a tab or a country skip it.
+- Works on a phone upright and sideways, by keyboard, in light and dark. Reduce motion: nothing moves by itself. Under 1 MB.
+- A pin drop is one continuous flight (no slide, stop, fly). The + and - buttons, the slider, the wheel and flights to a place in
+  view share one soft glide; pressing again on the way bends it. Streets are fetched at the click and fade in on arrival.
+- The spin from the Americas at the start is gone, and a missing imagery tile is sea blue, not cream.
+
+## Task-specific tests the Tester should add
+- test_opening: the landing page shows, its links and labels open the right place, lands on the map's own view, under 1 MB, title and
+  Back return to it, keyboard, phone, skipped for links, Reduce motion; a pin drop is one unbroken movement; the wheel keeps the
+  place under the pointer.

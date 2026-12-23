@@ -1,0 +1,40 @@
+2026-12-22T20:13:13+00:00  in-development
+2026-12-22T20:23:04+00:00  ready-for-test
+2026-12-22T20:24:31+00:00  tests-passed
+2026-12-22T20:29:47+00:00  UI review pass: Opening looks finished on computer and phone, light and dark, and lands on the real globe without a jump; no blocking problems, 2 P2 suggestions (Test/ui-reviews/opening-and-glide_2026-12-22_20-24-55.md)
+2026-12-22T20:29:47+00:00  ui-review-passed
+2026-12-22T20:31:42+00:00  ready-for-test
+2026-12-22T20:33:05+00:00  tests-passed
+2026-12-22T20:39:49+00:00  UI review pass: Dark-mode sky, sun on every shape and style guide are good; in light mode the name still dips for about 0.1 s (P3); nothing blocking (Test/ui-reviews/opening-and-glide_2026-12-22_20-34-44.md)
+2026-12-22T20:39:49+00:00  ui-review-passed
+2026-12-22T21:58:28+00:00  ready-for-test
+2026-12-22T21:59:57+00:00  tests-passed
+2026-12-22T22:07:34+00:00  UI review fail: Coral 'Odd' on the opening is 2.7:1 against the hill on common laptop windows (needs 3:1); lighten it or darken the film behind the words. Rest is good. (Test/ui-reviews/opening-and-glide_2026-12-22_22-00-39.md)
+2026-12-22T22:07:34+00:00  ui-review-failed
+2026-12-22T22:09:37+00:00  ready-for-test
+2026-12-22T22:11:07+00:00  tests-passed
+2026-12-22T22:12:28+00:00  ready-for-test
+2026-12-22T22:13:53+00:00  tests-passed
+2026-12-22T22:25:21+00:00  UI review pass: Odd now 5.0:1 or better at 12 window sizes in both films; words fade out at take-off; no blocking problems (smoothness not verified: no GPU) (Test/ui-reviews/opening-and-glide_2026-12-22_22-14-01.md)
+2026-12-22T22:25:21+00:00  ui-review-passed
+2026-12-23T03:17:35+00:00  in-development
+2026-12-23T03:23:24+00:00  ready-for-test
+2026-12-23T03:24:43+00:00  tests-passed
+2026-12-23T03:26:52+00:00  ready-for-test
+2026-12-23T03:28:11+00:00  tests-passed
+2026-12-23T03:35:07+00:00  UI review fail: Phone: the 5 bottom-bar buttons stay focusable and in the screen reader list, unseen, behind the landing page (lock() in opening.js must also make .mnav and .mnav-more inert); rest looks finished (Test/ui-reviews/opening-and-glide_2026-12-23_03-28-26.md)
+2026-12-23T03:35:07+00:00  ui-review-failed
+2026-12-23T03:36:10+00:00  ready-for-test
+2026-12-23T03:37:31+00:00  tests-passed
+2026-12-23T03:43:36+00:00  UI review pass: Second review: phone tab bar out of reach behind the landing page, short sideways phones fit, words readable, wording and focus fixed; standard text checks not rerun; one P3 left (phone focus after leaving by keyboard) (Test/ui-reviews/opening-and-glide_2026-12-23_03-43-35.md)
+2026-12-23T03:43:36+00:00  ui-review-passed
+2026-12-23T04:01:52+00:00  ready-for-test
+2026-12-23T04:03:15+00:00  tests-failed
+2026-12-23T04:04:21+00:00  ready-for-test
+2026-12-23T04:05:43+00:00  tests-passed
+2026-12-23T04:11:08+00:00  UI review fail: Upright phone with an older browser (no OffscreenCanvas): the open panel's button is cut off, no way in by touch; set 'tall' before the early return in opening.js draw() (Test/ui-reviews/opening-and-glide_2026-12-23_04-11-08.md)
+2026-12-23T04:11:08+00:00  ui-review-failed
+2026-12-23T04:11:30+00:00  ready-for-test
+2026-12-23T04:12:53+00:00  tests-passed
+2026-12-23T04:16:04+00:00  UI review pass: Fixes confirmed: every Open button works on upright phones without OffscreenCanvas; sideways phones have no clipping; normal layouts fine (ui_review.py not run) (Test/ui-reviews/opening-and-glide_2026-12-23_04-16-04.md)
+2026-12-23T04:16:04+00:00  ui-review-passed

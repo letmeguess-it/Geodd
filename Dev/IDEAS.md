@@ -32,6 +32,7 @@ Once an idea is developed, tested and live on `main`, it is removed from this fi
 
 ## start-screen: bring back the welcome / "what to do next" screen (fixed)
 - **Status:** parked (2026-12-17); removed from the live site (task `remove-landing`) because it has bugs
+- **23 Dec 2026:** the task `opening-and-glide` adds a new landing page (`site/shared/opening/`) in this place; this older one stays parked.
 - **Owner's words:** "Remove the landing tab that welcomes and suggests activities to do and park that as an idea in the repo.
   It has bugs and we will fix and push it later."
 - **What it was:** the first screen on a fresh visit (`#land`, built by `paintLanding()` in `desktop/app.js`): "Learn to tell

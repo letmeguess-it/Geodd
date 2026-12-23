@@ -31,7 +31,9 @@ is not for you; work on the branch you were started on. Never run Impeccable's `
 ## Steps
 1. `python3 -I Dev/devtool.py sync-check` must pass, and `python3 -I Dev/devtool.py status` must show the task as
    `tests-passed`. Otherwise stop and say why.
-2. Read `Dev/tasks/<task>/TASK.md` (the expected result) and `HANDOVER.md` (the files).
+2. Read `Dev/tasks/<task>/TASK.md` (the expected result) and `HANDOVER.md` (the files). For `Design change: yes`, also read
+   the Web Designer's newest `Test/design-reviews/<task>_<time>.md` (workflow.md Rule 15A): check that its must-fix findings
+   are fixed, but judge the page yourself. If there is none, say so in your report and carry on.
 3. Run `python3 -I Test/ui_review.py <task>`.
    - If it says no file under `site/` changed, run
      `python3 -I Dev/devtool.py ui-review <task> not-needed "no site files changed"` and stop.
