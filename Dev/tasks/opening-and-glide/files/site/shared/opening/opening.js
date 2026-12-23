@@ -130,10 +130,10 @@
 
     function draw() {
       W = window.innerWidth; H = window.innerHeight;
+      var tall = H > W * .9; box.classList.toggle('tall', tall); // first: the words and the links need it even when nothing can be drawn
       if (!W || !window.Worker || !window.OffscreenCanvas || !cv.transferControlToOffscreen) { box.classList.add('bare'); return; }
-      var tall = H > W * .9, dpr = Math.min(window.devicePixelRatio || 1, 2); dpr = Math.min(dpr, Math.sqrt(4e6 / (W * H))); // at most about 4 million pixels
+      var dpr = Math.min(window.devicePixelRatio || 1, 2); dpr = Math.min(dpr, Math.sqrt(4e6 / (W * H))); // at most about 4 million pixels
       var small = phone || net.saveData || navigator.deviceMemory < 4 || W * dpr < 1000;
-      box.classList.toggle('tall', tall);
       var pose = {lon: 30, lat: 24}, t = name.getBoundingClientRect(), n = box.querySelector('.op-tabs').getBoundingClientRect(), c = cap.getBoundingClientRect();
       if (tall) { var room = n.top - t.bottom; pose.limb = Math.min(W * .47, Math.max(60, (room - c.height - 36) / 2)); pose.cx = W / 2; pose.cy = t.bottom + 14 + pose.limb; } // between the words and the links
       else { var left = Math.max(t.right, n.right) + 30; pose.limb = Math.min(H * .455, (H - c.height - 32) / 2, (W - left) * .54); pose.cx = Math.min(W - pose.limb * .9, left + (W - left) / 2 + pose.limb * .06); pose.cy = Math.min(H * .47, H - c.height - 26 - pose.limb); }

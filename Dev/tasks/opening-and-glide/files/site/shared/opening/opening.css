@@ -48,8 +48,8 @@ html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-
 #opening.tall .op-in a{min-height:44px;margin-bottom:2px}
 @media (max-height:720px){#opening.tall .op-tabs{--h:46px;--p:118px}#opening.tall .op-in ul{display:none}#opening.tall .op-in{padding-bottom:12px}}
 /* a phone on its side: the panels keep the sentence and the way in */
-@media (max-height:520px){#opening:not(.tall) .op-tabs{--h:44px;--p:104px;--gap:0px;width:min(23rem,44vw);margin-top:6px}#opening:not(.tall) .op-in ul{display:none}#opening:not(.tall) .op-in{padding-bottom:10px}#opening:not(.tall) .op-in p{font-size:var(--fs-sm)}#opening:not(.tall) .op-c{font-size:var(--fs-sm)}}
-@media (max-height:370px){#opening:not(.tall) .op-tabs{--h:40px;--p:88px;margin-top:2px}#opening:not(.tall) .op-t{font-size:min(3rem,13vh)}#opening:not(.tall) .op-in{padding-bottom:4px}}
+@media (max-height:520px){#opening:not(.tall) .op-tabs{--h:44px;--p:104px;--gap:0px;width:min(23rem,44vw);margin-top:6px}#opening:not(.tall) .op-in ul{display:none}#opening:not(.tall) .op-in{padding-bottom:10px}#opening:not(.tall) .op-in p{font-size:var(--fs-sm)}#opening:not(.tall) .op-in a{min-height:44px}#opening:not(.tall) .op-c{font-size:var(--fs-sm)}}
+@media (max-height:370px){#opening:not(.tall) .op-tabs{--h:40px;--p:92px;margin-top:2px}#opening:not(.tall) .op-t{font-size:min(3rem,13vh)}#opening:not(.tall) .op-in{padding-bottom:6px}}
 @keyframes op-wait{to{transform:rotate(1turn)}}
 /* into the globe: the name goes to its place in the top bar, the rest clears */
 #opening.go .op-t{color:var(--text);transition:transform var(--op-ms) cubic-bezier(.65,0,.2,1),color calc(var(--op-ms)*.25) linear calc(var(--op-ms)*.25),opacity .3s ease}

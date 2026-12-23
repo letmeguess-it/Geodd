@@ -54,6 +54,10 @@ const ok = (c, t) => { if (!c) errors.push(t); };
     let hit = false; for (const [x, y] of [[0, 0], [-40, -40], [0, -40], [40, -40], [-40, -70], [0, -70], [40, -70], [0, 80], [-20, 80]]) { await g.touchscreen.tap(box[0] + x, box[1] + y); await g.waitForTimeout(300); if (await g.evaluate(() => !LANDING.state || LANDING.state.want)) { hit = true; break; } }
     ok(hit, 'no word on the Earth answers a tap'); if (hit) { await over(g, 'a word'); await g.waitForFunction(() => __app.S.sel, null, { timeout: 8000 }).catch(() => errors.push('a tapped word did not open its country')); }
     ok(g.size < 5e5, 'the landing page is over 500 KB on a phone: ' + g.size);
+    // an older phone that cannot draw the Earth: the panels and their links still work
+    const o = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), q = await o.newPage(); await q.addInitScript(() => { delete window.OffscreenCanvas; });
+    await q.goto(url); await q.waitForFunction(() => window.__app, null, { timeout: 25000 }); await q.tap(head('look-alikes')); await q.waitForTimeout(900);
+    await q.tap(link('look-alikes'), { timeout: 5000 }).catch(() => errors.push('without the drawing, the button into Look-alikes cannot be tapped')); await over(q, 'without the drawing');
   } else if (mode === 'skip') {
     for (const [h, t] of [['#globe/jp', 'a link to a country'], ['#study', 'a link to Study']]) {
       const g = await open({}, h); await g.waitForFunction(() => window.__app, null, { timeout: 20000 });
