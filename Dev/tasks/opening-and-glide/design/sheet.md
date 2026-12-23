@@ -1,0 +1,13 @@
+# Home page "One plate" (design/plate)
+- Goal: a home page that shows in five seconds what Geodd trains, then leads to the Globe or another tab. It never leaves by itself.
+- Audience: GeoGuessr players, beginner to pro.
+- One idea: the name GEODD as each country's own number plate, lying on its flag and on three real roadside photos; a press line turns one country into the next.
+- Mood: pressed metal, cloth, roadside.
+- Type: the system's monospace, weights 500, 600 and 700. Country name 32 to 68 px, script sample 18 to 30, text 15 to 18, captions 12 to 17, credit 11 to 12.
+- Colours: the real flag, toned so white text keeps 4.5:1 (dark mode: about half the light); white text; button white with `#15181b`. Below: Geodd's page colours and night `#0b1326`.
+- Space: side margin 20 to 64 px; the scene scales with the page; 12-column grid and 72 px rows below. Corners 8, 9 and 12 px.
+- Motion: letters pressed once (1.4 s), two changes by itself in five seconds, then rest; cloth moves only with the press line; 1.35 s flight into the Globe. Reduced motion: plain swaps.
+- By hand: sideways drag, arrow keys, the dial. The wheel scrolls the page.
+- Clues: only photos and words; the plate is the one drawing. Photos come from plonkit.net after the first paint, for the shown and the next country.
+- Limits: no web fonts, no framework, under 1 MB without the photos; without WebGL a plain plate on the flag.
+- `tab-practice*.webp` holds Plonk It photos, so it stays out of the repository; the real page needs a Practice picture without them.
