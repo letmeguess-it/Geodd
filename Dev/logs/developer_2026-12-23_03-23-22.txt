@@ -1,0 +1,23 @@
+Developer: developer
+Task: opening-and-glide
+Time: 2026-12-23T03:23:22+00:00
+Status: in-development
+
+Summary:
+Travellers removed at the owner's word; interactive landing page built: a real Earth to spin with the tabs' links beside it, flying into the Globe tab
+
+Files in the task (14):
+  CREDITS.md
+  scripts/imagery/build_opening.py
+  site/desktop/app.js
+  site/desktop/boot.js
+  site/desktop/start.js
+  site/index.html
+  site/shared/engine/map.js
+  site/shared/opening/day-s.webp
+  site/shared/opening/day.webp
+  site/shared/opening/draw.js
+  site/shared/opening/night-s.webp
+  site/shared/opening/night.webp
+  site/shared/opening/opening.css
+  site/shared/opening/opening.js

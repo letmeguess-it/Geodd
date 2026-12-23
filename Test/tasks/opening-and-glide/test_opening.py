@@ -1,7 +1,8 @@
-"""The opening screen shows, lands on the map's own first view and gets out of the way; the map moves in one glide.
+"""The landing page shows, its links and its Earth lead to the right places, and the map moves in one glide.
 
-Opens the staged site in headless Chromium: a first visit on a computer and on a phone, a key press to hurry, a link to a
-country and Reduce motion (no opening), then a pin drop, the + button pressed twice and the mouse wheel.
+Opens the staged site in headless Chromium: the landing page on a computer (words, pointing at a link, the flight into the
+Globe tab, the title and Back leading to it again, the keyboard) and on a phone (link sizes, a tap on a word opens its
+country), links that skip it, Reduce motion, then a pin drop, the + button pressed twice and the mouse wheel.
 """
 import functools, http.server, json, os, shutil, socketserver, subprocess, threading
 
@@ -24,7 +25,7 @@ def run(stage, changed):
     cjs = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'opening.cjs')
     bad = []
     try:
-        for pair in (('first', 'phone'), ('skip', 'glide')):  # two browsers at a time
+        for pair in (('landing', 'phone'), ('skip', 'glide')):  # two browsers at a time
             runs = [(m, subprocess.Popen([node, cjs, url, m], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)) for m in pair]
             for m, p in runs:
                 out, err = p.communicate(timeout=200)

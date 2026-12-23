@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Make the opening screen's pictures of the Earth (site/shared/opening/) from the globe's own imagery tiles.
+"""Make the landing page's pictures of the Earth (site/shared/opening/) from the globe's own imagery tiles.
 
-The opening screen (site/shared/opening/) draws the same Earth as the map, so one melts into the other. It needs the whole
-world as one picture, longitude and latitude evenly spaced, by day. It is unrolled from the zoom 4 tiles in
+The landing page (site/shared/opening/) draws the same Earth as the map, so one melts into the other. It needs the whole
+world as one picture, longitude and latitude evenly spaced, by day and by night. Both are unrolled from the zoom 4 tiles in
 site/shared/imagery/ (NASA Blue Marble and Black Marble, public domain; see CREDITS.md and build_tiles.py).
   day.webp, night.webp      4,096 x 2,048, computers
   day-s.webp, night-s.webp  2,048 x 1,024, phones
@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 
 SRC, OUT, N = 'site/shared/imagery', 'site/shared/opening', 4096
-QUALITY = {'day': 60}
+QUALITY = {'day': 60, 'night': 62}
 
 
 def unroll(kind):

@@ -1,55 +1,77 @@
-/* Geodd: the opening screen's last act. Takes the paper map out of the travellers' hands (the film leaves it out from there on),
-   curls it into a ball and lands it as the map's own first view. Runs in a worker of its own (opening.js starts it), so it keeps
-   moving while the page is busy starting the map.
-   One sheet of points does it all: with curvature k a place (lon, lat) sits at (cos(lat k) sin(lon k), sin(lat k), cos(lat k) cos(lon k) - 1) / k,
-   which is the flat map for k = 0 and the globe for k = 1. The first camera is Blender's (pose.json, through opening.js), the last
-   is MapLibre's (focal length D px, sphere radius R px, centre cx, cy), and both are met exactly. The satellite picture spreads from the pin.
-   In:  {t:'init', canvas, W, H, dpr, map, pin} {t:'day', buf} {t:'go', from, end, ms}
-   Out: 'ready' (the paper map can be shown), 'up' (it is on screen), 'landed', 'fail' (no WebGL2, or a picture is broken) */
+/* Geodd: draws the landing page's Earth. Runs in a worker of its own (opening.js starts it), so it answers the hand at once
+   while the page's main thread is busy starting the map.
+   The scene: the real Earth in space. It can be dragged and spun; the sun follows the pointer, so day and the city lights of
+   the night sweep over it. The labels on it belong to the tab whose link is pointed at, and show where the sun is up.
+   On the way in, the camera moves until the last frame is the map's own opening view, pixel for pixel: it is the same
+   perspective camera MapLibre uses (focal length D px, sphere radius R px, centre cx, cy).
+   In:  {t:'init', canvas, W, H, dpr, D, still, night, pose, page, sets, font} {t:'day', buf} {t:'night', buf} {t:'set', i}
+        {t:'ptr', x, y} (no x: the pointer left) {t:'drag', dx, dy} {t:'drop', vx, vy} {t:'tap', x, y} {t:'go', end, ms}
+   Out: 'first' (a frame is on screen), 'landed' (the map's view is reached), 'fail' (no WebGL2, or a picture is broken),
+        {over: label or null} the label under the pointer, {tap: label or null} the label clicked */
 'use strict';
-const NX = 160, NY = 80, RAD = Math.PI / 180;
 const VS = `#version 300 es
-in vec2 a; uniform float k, pivot, depth, F, wave, time; uniform vec2 mid, off, view; uniform mat3 rot;
-out vec2 uv; out vec3 N, P;
-vec3 at(vec2 q){ // q: lon, lat in radians
-  float j = max(k, 1e-4); vec3 p = vec3(cos(q.y * j) * sin(q.x * j), sin(q.y * j), cos(q.y * j) * cos(q.x * j) - 1.) / j;
-  p.z += wave * (sin(q.x * 1.7 - time * 9.) * .14 + sin(q.x * .9 + q.y * 1.6 - time * 7.) * .1) * abs(q.x) / 3.14; return p; }
-void main(){
-  vec2 q = a; vec3 p = at(q), n = normalize(cross(at(q + vec2(.01, 0.)) - p, at(q + vec2(0., .01)) - p));
-  uv = vec2(q.x / 6.2831853 + .5, .5 - q.y / 3.14159265);
-  vec3 v = rot * (p + vec3(0., 0., pivot)) + vec3(off, -depth); N = rot * n; P = v;
-  vec2 s = mid + vec2(v.x, -v.y) * F / -v.z;                                     // CSS px on the page
-  float z = -v.z, near = depth * .4, far = depth * 1.8;
-  gl_Position = vec4((s.x / view.x * 2. - 1.) * z, (1. - s.y / view.y * 2.) * z, (far + near) / (far - near) * z - 2. * far * near / (far - near), z); }`;
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
 const FS = `#version 300 es
-precision highp float; in vec2 uv; in vec3 N, P; uniform sampler2D mapT, dayT; uniform vec3 gain; uniform vec2 pinLL; uniform float shade, front, calm; out vec4 o;
+precision highp float;
+uniform vec2 res; uniform float px, D, R, lon0, lat0, flatLight, sky, dayIn, lod; uniform vec2 c; uniform vec3 sun, page;
+uniform sampler2D dayT, nightT; out vec4 o;
+const float PI = 3.14159265;
+float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){
-  vec3 n = normalize(N) * (gl_FrontFacing ? 1. : -1.), paper = gl_FrontFacing ? texture(mapT, uv).rgb : vec3(.94, .88, .75);
-  float l = .5 + .62 * max(dot(n, normalize(vec3(-.45, .55, .7))), 0.);
-  vec3 c = paper * mix(gain, vec3(l), shade);
-  if (gl_FrontFacing && front > 0.) {
-    vec2 q = vec2((uv.x - .5) * 6.2831853, (.5 - uv.y) * 3.14159265);
-    float d = acos(clamp(sin(q.y) * sin(pinLL.y) + cos(q.y) * cos(pinLL.y) * cos(q.x - pinLL.x), -1., 1.)), w = smoothstep(front, front - .34, d), rim = smoothstep(.34, 0., abs(d - front + .17)) * calm;
-    vec3 day = texture(dayT, uv).rgb;
-    c = mix(c, day * mix(1., l, calm * .7), w) + vec3(1., .74, .36) * rim * .5;  // a warm edge where the paper turns into the real world
+  vec2 s = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / px, p = vec2(s.x - c.x, c.y - s.y);   // CSS px from the globe's centre
+  float r = length(p), limb = D * R / sqrt((R + D) * (R + D) - R * R);
+  // the sky: night, a little light round the sun, then the page's own colour
+  vec3 night = mix(vec3(.012, .02, .05), vec3(.03, .055, .12), clamp(1. - s.y / (res.y / px), 0., 1.) * .35 + .2);
+  vec2 cell = floor(s / 3.); float st = h2(cell);
+  float star = st > .9965 ? smoothstep(1.3, .2, length(s - (cell + .5) * 3.)) * (.25 + .75 * fract(st * 7919.)) : 0.;
+  vec3 col = night + star * vec3(.8, .87, 1.) * .75;
+  vec2 dir = p / max(r, 1.);
+  float edge = dot(vec3(dir * sqrt(1. - pow(R / (R + D), 2.)), R / (R + D)), sun);               // is the sun up at this point of the edge?
+  float up = smoothstep(-.34, .12, edge), alt = max(r - limb, 0.) / limb;
+  vec3 air = mix(vec3(1., .42, .16), vec3(.36, .62, 1.), smoothstep(-.12, .2, edge));
+  col += air * up * (exp(-alt * 60.) * .85 + exp(-alt * 13.) * .28);
+  if (sun.z < -.05) {                                                                             // the sun itself, once it clears the edge
+    vec2 q = sun.xy / -sun.z * D; float ds = length(p - q);
+    float seen = smoothstep(limb - 14., limb + 26., length(q));
+    col += vec3(1., .78, .52) * exp(-ds / 120.) * .55 * (.25 + .75 * seen) + vec3(1., .93, .8) * (smoothstep(17., 9., ds) + exp(-ds / 26.) * .8) * seen;
   }
-  o = vec4(c, 1.); }`;
-const PVS = `#version 300 es
-uniform vec4 at; uniform vec2 view; void main(){ gl_Position = vec4(at.x / view.x * 2. - 1., 1. - at.y / view.y * 2., -1., 1.); gl_PointSize = at.z; }`;
-const PFS = `#version 300 es
-precision highp float; uniform vec4 at; out vec4 o; void main(){ vec2 p = gl_PointCoord * 2. - 1.; float r = length(p), a = smoothstep(1., 1. - 3. / at.z, r) * at.w; float l = .62 + .5 * max(0., dot(vec3(p.x, -p.y, sqrt(max(0., 1. - r * r))), normalize(vec3(-.45, .55, .7)))); o = vec4(vec3(.85, .2, .12) * l, 1.) * a; }`;
+  col = mix(mix(col, mix(vec3(.16, .3, .46), vec3(.6, .78, .93), page.r), smoothstep(0., .55, sky)), page, smoothstep(.4, 1., sky)); // night, morning blue (a deep one in dark mode, so the name stays readable), the page
+  // the Earth
+  vec3 rd = normalize(vec3(p, -D)), ro = vec3(0., 0., R + D);
+  float b = dot(ro, rd), disc = b * b - (dot(ro, ro) - R * R);
+  float cover = smoothstep(limb + .5 / px, limb - .5 / px, r);
+  if (cover > 0.) {
+    vec3 n = normalize(ro + rd * (-b - sqrt(max(disc, 0.))));
+    float sl = sin(lat0), cl = cos(lat0), z = n.z * cl - n.y * sl;
+    float lat = asin(clamp(n.y * cl + n.z * sl, -1., 1.)), lon = atan(n.x, z) + lon0;
+    vec2 uv = vec2(lon / (2. * PI) + .5, .5 - lat / PI);
+    float nv = clamp(dot(n, -rd), 0., 1.), l = lod + .5 * log2(1. / max(nv, .08));
+    vec3 dc = textureLod(dayT, uv, l).rgb * dayIn, nc = textureLod(nightT, uv, l).rgb;
+    float nl = dot(n, sun), lit = smoothstep(-.07, .3, nl);
+    float sea = smoothstep(.02, .12, dc.b - dc.r) * dayIn;
+    vec3 low = mix(vec3(1.25, .62, .34), vec3(1.12), smoothstep(-.02, .3, nl));
+    vec3 e = dc * low * lit * (1. + .25 * lit);
+    float lum = dot(nc, vec3(.4, .4, .2));                                                          // land by moonlight: a quiet slate; the cities in lamp colour
+    e += (lum * vec3(.5, .72, 1.1) + vec3(.012, .02, .045) + vec3(1.2, .84, .44) * 1.5 * pow(smoothstep(.13, .75, max(nc.r, nc.g)), 1.1)) * (1. - smoothstep(-.16, .06, nl));
+    e += vec3(1., .74, .46) * pow(clamp(dot(reflect(-sun, n), -rd), 0., 1.), 38.) * sea * lit * .55;   // sunlight on the sea
+    e += air * pow(1. - nv, 3.2) * smoothstep(-.3, .25, nl) * .75;                                    // the air at the edge
+    e = mix(e, dc, flatLight);
+    col = mix(col, e, cover);
+  }
+  o = vec4(col + (h2(gl_FragCoord.xy * .731) - .5) / 255., 1.);
+}`;
+const WVS = `#version 300 es
+in vec2 a; uniform vec2 view; uniform vec4 box, src; out vec2 t;
+void main(){ vec2 k = a * .5 + .5, s = box.xy + k * box.zw; t = src.xy + k * src.zw; gl_Position = vec4(s.x / view.x * 2. - 1., 1. - s.y / view.y * 2., 0., 1.); }`;
+const WFS = `#version 300 es
+precision mediump float; in vec2 t; uniform sampler2D w; uniform float al; uniform vec3 tint; out vec4 o; void main(){ vec4 k = texture(w, t); o = vec4(k.rgb * tint, k.a) * al; }`;
 
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, lmix = (a, b, k) => Math.exp(mix(Math.log(a), Math.log(b), k));
+const RAD = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
 const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const inOut = (k) => k * k * k * (k * (6 * k - 15) + 10); // starts and stops with no speed and no jerk
-// rotations as quaternions [x, y, z, w]
-const axis = (x, y, z, a) => { const s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; };
-const times = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
-const slerp = (a, b, t) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map((x) => -x); d = -d; } const o = Math.acos(Math.min(1, d)); if (o < 1e-4) return b; const s = Math.sin(o), p = Math.sin((1 - t) * o) / s, q = Math.sin(t * o) / s; return a.map((x, i) => x * p + b[i] * q); };
-const matrix = ([x, y, z, w]) => [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]];
-const quat = (m) => { const w = Math.sqrt(Math.max(0, 1 + m[0][0] + m[1][1] + m[2][2])) / 2; return [(m[2][1] - m[1][2]) / (4 * w), (m[0][2] - m[2][0]) / (4 * w), (m[1][0] - m[0][1]) / (4 * w), w]; }; // enough for turns under half a circle
+let gl, cv, O, U = {}, WU = {}, prog, wprog, tex = {}, atlas = null, places = [], raf = 0, stopped = false;
+let t0 = 0, last = 0, dayAt = 0, go = null, first = true, big = false, scale = 1, slow = 0, frames = 0;
 
-let gl, cv, O, U = {}, PU = {}, prog, pprog, day = null, go = null, stopped = false, count = 0, sheet, slow = 0, last = 0, scale = 1, frames = 0;
 function program(vs, fs, names, into) {
   const g = gl.createProgram();
   for (const [k, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(g, s); }
@@ -58,59 +80,124 @@ function program(vs, fs, names, into) {
   names.split(' ').forEach((n) => { into[n] = gl.getUniformLocation(g, n); });
   return g;
 }
-async function texture(unit, buf) {
-  const im = await createImageBitmap(new Blob([buf], {type: 'image/webp'})), t = gl.createTexture(), x = gl.getExtension('EXT_texture_filter_anisotropic');
-  gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-  im.close(); return t;
+function texture(img, wrap) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
 }
-function size() { const w = Math.round(O.W * O.dpr * scale), h = Math.round(O.H * O.dpr * scale); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); }
-function plan() { // both cameras in the same words: a pivot on screen, its distance in map radians, a focal length
-  const f = go.from, e = go.end, u = f.map / (2 * Math.PI), v = f.view, z = -v[2][3] / u;
-  go.a = {q: quat(v), depth: z, A: f.F / z, mx: f.cx, my: f.cy, ox: v[0][3] / u, oy: v[1][3] / u};
-  const dz = (e.D + e.R) / e.R; go.b = {q: times(axis(1, 0, 0, e.lat * RAD), axis(0, 1, 0, -e.lon * RAD)), depth: dz, A: e.D / dz, mx: e.cx, my: e.cy, ox: 0, oy: 0};
+const picture = (buf) => createImageBitmap(new Blob([buf], {type: 'image/webp'}));
+
+function makeWords() { // every label drawn once into one picture, at the screen's own sharpness
+  const k = O.dpr, W = 2048, H = 1024, c = new OffscreenCanvas(W, H), g = c.getContext('2d');
+  let x = 0, y = 0, row = 0; g.textBaseline = 'middle';
+  O.sets.forEach((set, si) => set.items.forEach((it) => {
+    const fs = set.px, lh = Math.ceil(fs * 1.9); g.font = `600 ${fs * k}px ${O.font}`;
+    const w = Math.ceil(g.measureText(it.t).width) + 20 * k; if (x + w > W) { x = 0; y += row; row = 0; } row = Math.max(row, Math.ceil(lh * k));
+    g.shadowColor = 'rgba(4,8,20,.95)'; g.shadowBlur = 5 * k; g.fillStyle = '#fff'; g.fillText(it.t, x + 10 * k, y + lh * k / 2); g.fillText(it.t, x + 10 * k, y + lh * k / 2);
+    places.push({it, set: si, tint: set.tint, lon: it.lon * RAD, lat: it.lat * RAD, src: [x / W, y / H, w / W, lh * k / H], w: w / k, h: lh, al: 0, up: 0}); x += w;
+  }));
+  atlas = texture(c, false);
+}
+
+// where the Earth is and how it is turned; vlon, vlat: its spin in degrees a second; to: a place to turn to
+const A = {lon: 0, lat: 0, vlon: 0, vlat: 0, to: null, drag: false, drift: true, since: 0};
+let set = 0, ptr = null, over = null, sun = [-0.45, 0.35, 0.82], still = 0, sharp = false, dirty = true;
+const unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+const spin = (l) => ((l + 540) % 360 + 360) % 360 - 180;
+function radius() { const D = O.D, s = O.pose.limb / Math.hypot(O.pose.limb, D); return D * s / (1 - s); }
+function aim() { // the way the sun should shine from: over the viewer's shoulder, leaning to the pointer
+  if (!ptr || go) return go ? [0, 0.1, 1] : [-0.45, 0.35, 0.82];
+  const x = clamp((ptr[0] - O.pose.cx) / O.pose.limb, -1.5, 1.5), y = clamp((O.pose.cy - ptr[1]) / O.pose.limb, -1.2, 1.2), far = Math.max(1, Math.hypot(x, y));
+  return unit([x / far * 1.05, y / far * 0.9, 0.42]);
+}
+function step(dt, sec) { // the Earth's turning
+  const ease = O.still ? 1 : 1 - Math.exp(-dt * 6);
+  if (go) return;
+  if (A.to) {
+    const e = O.still ? 1 : 1 - Math.exp(-dt * 3.4), dl = spin(A.to[0] - A.lon), da = A.to[1] - A.lat; A.ramp = Math.min(1, (A.ramp || 0) + dt * 2.2);
+    A.lon += dl * e * A.ramp; A.lat += da * e * A.ramp; if (Math.abs(dl) + Math.abs(da) < 0.05) A.to = null;
+  } else if (!A.drag) {
+    const drift = O.still || !A.drift ? 0 : 2.2 * smooth(0, 2, sec) * (1 - smooth(24, 30, sec)); // a slow turn for the first half minute, until someone takes over
+    A.lon += (A.vlon + drift) * dt; A.lat = clamp(A.lat + A.vlat * dt, -62, 62); const f = Math.exp(-dt * 2.1); A.vlon *= f; A.vlat *= f;
+  }
+  const want = aim(); sun = unit(sun.map((v, i) => mix(v, want[i], ease)));
 }
 function frame(now) {
   if (stopped) return;
-  if (!go.at) { go.at = now; plan(); }
-  const dt = (now - last) / 1000; last = now;
-  if (++frames > 3) { slow = slow * 0.8 + Math.min(dt, 0.2) * 0.2; if (slow > 0.026 && scale > 0.5) { scale = Math.max(0.5, scale * 0.75); slow = 0; frames = 0; } } // a weak graphics chip: fewer pixels, same motion
-  size();
-  const t = clamp((now - go.at) / go.ms, 0, 1), e = inOut(t), a = go.a, b = go.b, k = smooth(0.1, 0.8, e), depth = lmix(a.depth, b.depth, e), lift = Math.sin(Math.PI * smooth(0, 1, t));
-  const A = lmix(a.A, b.A, e), F = A * depth, q = slerp(a.q, b.q, smooth(0, 1, e)), m = matrix(q), piv = smooth(0.05, 0.9, e), mx = mix(a.mx, b.mx, e), my = mix(a.my, b.my, e) - lift * O.H * 0.05, ox = mix(a.ox, b.ox, e), oy = mix(a.oy, b.oy, e), wave = Math.sin(Math.PI * smooth(0.02, 0.6, t)) * (1 - k);
-  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(prog);
-  gl.uniform1f(U.k, k); gl.uniform1f(U.pivot, piv); gl.uniform1f(U.depth, depth); gl.uniform1f(U.F, F); gl.uniform1f(U.wave, wave); gl.uniform1f(U.time, t * go.ms / 1000);
-  gl.uniform2f(U.mid, mx, my); gl.uniform2f(U.off, ox, oy); gl.uniform2f(U.view, O.W, O.H); gl.uniformMatrix3fv(U.rot, false, [m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]]);
-  gl.uniform1i(U.mapT, 0); gl.uniform1i(U.dayT, 1); gl.uniform3f(U.gain, ...O.gain); gl.uniform2f(U.pinLL, O.pin[0], O.pin[1]); gl.uniform1f(U.shade, smooth(0, 0.35, t)); gl.uniform1f(U.calm, 1 - smooth(0.72, 0.97, t));
-  gl.uniform1f(U.front, day ? smooth(0.3, 0.86, t) * (Math.PI + 0.4) : 0);
-  gl.bindVertexArray(sheet); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-  const gone = 1 - smooth(0.22, 0.38, t); // the pin's head: it sinks into the place it marks, and the real world spreads from there
-  if (gone > 0) {
-    const [lo, la] = O.pin, j = Math.max(k, 1e-4), h = 0.085 / (go.from.map / (2 * Math.PI)) * gone, n = [Math.cos(la * j) * Math.sin(lo * j), Math.sin(la * j), Math.cos(la * j) * Math.cos(lo * j)], p = [n[0] / j + n[0] * h, n[1] / j + n[1] * h, (n[2] - 1) / j + n[2] * h + piv];
-    const x = m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2] + ox, y = m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2] + oy, z = depth - (m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2]);
-    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pprog); gl.uniform2f(PU.view, O.W, O.H);
-    gl.uniform4f(PU.at, mx + x * F / z, my - y * F / z, 2 * 0.034 / (go.from.map / (2 * Math.PI)) * F / z * O.dpr * scale * mix(0.4, 1, gone), Math.min(1, gone * 3)); gl.bindVertexArray(null); gl.drawArrays(gl.POINTS, 0, 1);
+  raf = self.requestAnimationFrame ? requestAnimationFrame(frame) : setTimeout(() => frame(performance.now()), 16);
+  const dt = Math.min(0.1, (now - last) / 1000), real = (now - last) / 1000; last = now;
+  const sec = (now - t0) / 1000, was = [A.lon, A.lat, ...sun];
+  step(dt, sec);
+  // nothing moved: the last picture stays, and the graphics chip rests
+  const moved = Math.abs(was[0] - A.lon) + Math.abs(was[1] - A.lat) > 0.002 || Math.abs(was[2] - sun[0]) + Math.abs(was[3] - sun[1]) + Math.abs(was[4] - sun[2]) > 0.0008;
+  if (go || first || moved || dirty || now - dayAt < 900) still = 0; else still += dt;
+  dirty = false; if (still > 1) { if (scale === 1 || sharp) return; sharp = true; } else sharp = false; // a chip drawing fewer pixels draws the last, resting picture in full
+  if (!first && !sharp && ++frames > 4) { slow = slow * 0.85 + Math.min(0.3, real) * 0.15; if (slow > 0.026 && scale > 0.5) { scale = Math.max(0.5, scale * 0.75); slow = 0; frames = 0; } } // a weak graphics chip: fewer pixels, same motion
+  const sc = sharp ? 1 : scale, cw = Math.round(O.W * O.dpr * sc), ch = Math.round(O.H * O.dpr * sc); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  let q = {R: radius(), cx: O.pose.cx, cy: O.pose.cy, lon: A.lon, lat: A.lat}, k = 0, D = O.D;
+  if (go) {
+    if (!go.at) { go.at = now; go.sun = sun; go.lon = q.lon + spin(go.end.lon - q.lon); }
+    k = clamp((now - go.at) / go.ms, 0, 1); const e = inOut(k), E = go.end, s = aim();
+    q = {R: Math.exp(mix(Math.log(q.R), Math.log(E.R), e)), cx: mix(q.cx, E.cx, e), cy: mix(q.cy, E.cy, e), lon: mix(q.lon, go.lon, e), lat: mix(q.lat, E.lat, e)};
+    D = mix(D, E.D, e); sun = unit(go.sun.map((v, i) => mix(v, s[i], inOut(clamp(k * 1.4, 0, 1)))));
   }
-  if (!go.up) { go.up = true; postMessage('up'); }
-  if (t >= 1) { stopped = true; postMessage('landed'); return; }
-  self.requestAnimationFrame ? requestAnimationFrame(frame) : setTimeout(() => frame(performance.now()), 16);
+  const flat = smooth(0.4, 0.95, k), sky = smooth(0.18, 0.8, k), dayIn = dayAt ? clamp((now - dayAt) / 600, 0, 1) : 0;
+  gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.useProgram(prog);
+  gl.uniform2f(U.res, cw, ch); gl.uniform1f(U.px, O.dpr * sc); gl.uniform1f(U.D, D); gl.uniform1f(U.R, q.R); gl.uniform2f(U.c, q.cx, q.cy);
+  gl.uniform1f(U.lon0, q.lon * RAD); gl.uniform1f(U.lat0, q.lat * RAD); gl.uniform1f(U.flatLight, flat); gl.uniform1f(U.sky, sky); gl.uniform1f(U.dayIn, dayIn);
+  gl.uniform1f(U.lod, Math.max(0, Math.log2((big ? 4096 : 2048) / (2 * Math.PI) / (q.R * O.dpr * sc)))); gl.uniform3f(U.sun, ...sun); gl.uniform3f(U.page, ...O.page);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.day || tex.night); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.night);
+  gl.uniform1i(U.dayT, 0); gl.uniform1i(U.nightT, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  // the labels of the open set, where the sun is up and the place is well inside the edge
+  const fade = 1 - smooth(0, 0.25, k), ease = O.still ? 1 : 1 - Math.exp(-dt * 9);
+  if (atlas && fade > 0) {
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(wprog); gl.uniform2f(WU.view, O.W, O.H);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(WU.w, 0);
+    const rim = q.R / (q.R + D), taken = [];
+    for (const w of places) {
+      const dl = w.lon - q.lon * RAD, a = q.lat * RAD, x = Math.cos(w.lat) * Math.sin(dl), y = Math.sin(w.lat) * Math.cos(a) - Math.cos(w.lat) * Math.cos(dl) * Math.sin(a), z = Math.sin(w.lat) * Math.sin(a) + Math.cos(w.lat) * Math.cos(dl) * Math.cos(a);
+      const m = D * q.R / (D + q.R - q.R * z); w.x = q.cx + m * x; w.y = q.cy - m * y;
+      const want = w.set !== set ? 0 : smooth(rim + 0.05, rim + 0.13, z) * smooth(0.0, 0.13, x * sun[0] + y * sun[1] + z * sun[2]);
+      const clash = want > 0 && taken.some((b) => Math.abs(b[0] - w.x) < (b[2] + w.w) / 2 - 14 && Math.abs(b[1] - w.y) < w.h * 0.8);
+      w.al += ((clash ? 0 : want) - w.al) * ease; w.up += ((over === w ? 1 : 0) - w.up) * ease;
+      if (want > 0 && !clash) taken.push([w.x, w.y, w.w]);
+      if (w.al < 0.01) continue;
+      const g = 1 + w.up * 0.22, t = w.tint;
+      gl.uniform4f(WU.box, w.x - w.w * g / 2, w.y - w.h * g / 2, w.w * g, w.h * g); gl.uniform4f(WU.src, ...w.src); gl.uniform1f(WU.al, w.al * fade);
+      gl.uniform3f(WU.tint, mix(t[0], O.hot[0], w.up), mix(t[1], O.hot[1], w.up), mix(t[2], O.hot[2], w.up)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    if (ptr && !A.drag && !go) look();
+  }
+  if (first) { first = false; postMessage('first'); }
+  if (go && k >= 1) { stopped = true; postMessage('landed'); }
 }
+function hit(x, y, pad) { // the label at a point
+  let best = null, d0 = 1e9;
+  for (const w of places) if (w.al > 0.5 && Math.abs(w.x - x) < w.w / 2 + pad && Math.abs(w.y - y) < w.h / 2 + pad) { const d = Math.hypot(w.x - x, w.y - y); if (d < d0) { d0 = d; best = w; } }
+  return best;
+}
+function look() { const w = hit(ptr[0], ptr[1], 0); if (w !== over) { over = w; dirty = true; postMessage({over: w && w.it}); } }
 
 onmessage = async (ev) => {
   const m = ev.data;
   try {
     if (m.t === 'init') {
-      O = m; cv = m.canvas; gl = cv.getContext('webgl2', {alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance'});
+      O = m; cv = m.canvas; gl = cv.getContext('webgl2', {alpha: false, antialias: false, powerPreference: 'high-performance'});
       if (!gl) throw new Error('no WebGL2');
-      prog = program(VS, FS, 'k pivot depth F wave time mid off view rot mapT dayT gain pinLL shade front calm', U); pprog = program(PVS, PFS, 'at view', PU);
-      const v = new Float32Array((NX + 1) * (NY + 1) * 2), f = new Uint16Array(NX * NY * 6); let i = 0;
-      for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { v[i++] = (x / NX - 0.5) * 2 * Math.PI; v[i++] = (0.5 - y / NY) * Math.PI; }
-      for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const p = y * (NX + 1) + x; f.set([p, p + NX + 1, p + 1, p + 1, p + NX + 1, p + NX + 2], count); count += 6; }
-      sheet = gl.createVertexArray(); gl.bindVertexArray(sheet); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, f, gl.STATIC_DRAW); gl.bindVertexArray(null);
-      await texture(0, m.map); size(); postMessage('ready');
-    } else if (m.t === 'day') { while (!sheet) await new Promise((f) => setTimeout(f, 10)); day = await texture(1, m.buf); }
-    else if (m.t === 'go') { if (!go) { go = m; last = performance.now(); frame(last); } else go.ms = Math.min(go.ms, m.ms); }
+      prog = program(VS, FS, 'res px D R lon0 lat0 flatLight sky dayIn lod c sun page dayT nightT', U); wprog = program(WVS, WFS, 'view box src w al tint', WU);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const im = await picture(m.night); tex.night = texture(im, true); im.close();
+      makeWords(); A.lon = O.pose.lon; A.lat = O.pose.lat; t0 = last = performance.now(); frame(t0);
+    } else if (m.t === 'day') { const im = await picture(m.buf); while (!tex.night) await new Promise((f) => setTimeout(f, 10)); big = im.width > 2048; tex.day = texture(im, true); im.close(); dayAt = performance.now(); }
+    else if (m.t === 'night') { const im = await picture(m.buf), old = tex.night; tex.night = texture(im, true); gl.deleteTexture(old); im.close(); } // the sharper night takes over from the small one
+    else if (m.t === 'set') { set = m.i; A.to = O.sets[m.i].face; A.ramp = 0; A.vlon = A.vlat = 0; A.drift = false; over = null; dirty = true; }
+    else if (m.t === 'ptr') { ptr = m.x == null ? null : [m.x, m.y]; if (m.on) A.drift = false; dirty = true; if (!ptr && over) { over = null; postMessage({over: null}); } }
+    else if (m.t === 'drag') { const g = 1 / radius() / RAD; A.drag = true; A.to = null; A.drift = false; A.lon = spin(A.lon - m.dx * g); A.lat = clamp(A.lat + m.dy * g, -62, 62); dirty = true; }
+    else if (m.t === 'drop') { const g = 1 / radius() / RAD; A.drag = false; A.vlon = O.still ? 0 : clamp(-m.vx * g, -260, 260); A.vlat = O.still ? 0 : clamp(m.vy * g, -90, 90); dirty = true; }
+    else if (m.t === 'tap') { const w = hit(m.x, m.y, m.pad); postMessage({tap: w && w.it}); }
+    else if (m.t === 'go') { if (!go) go = m; }
   } catch (e) { stopped = true; postMessage('fail'); }
 };

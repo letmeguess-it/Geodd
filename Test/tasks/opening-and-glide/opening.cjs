@@ -1,4 +1,4 @@
-// node opening.cjs <url> first|phone|skip|glide  -> {"errors": [...]}
+// node opening.cjs <url> landing|phone|skip|glide  -> {"errors": [...]}
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { process.exit(3); }
 const [, , url, mode] = process.argv, errors = [];
 const ok = (c, t) => { if (!c) errors.push(t); };
@@ -10,28 +10,49 @@ const ok = (c, t) => { if (!c) errors.push(t); };
     g.on('response', async (r) => { if (/shared\/opening\//.test(r.url())) g.size += (await r.body().catch(() => '')).length; });
     await g.goto(url + hash, { waitUntil: 'commit' }); return g;
   };
-  const over = (g) => g.waitForFunction(() => window.__opening && __opening.over && !document.querySelector('#opening'), null, { timeout: 25000 });
-  if (mode === 'first' || mode === 'phone') {
-    const g = await open(mode === 'phone' ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : {});
-    await g.waitForFunction(() => { const v = document.querySelector('#opening video'); return v && v.currentTime > 0.1; }, null, { timeout: 15000 }).catch(() => errors.push('the film never played'));
-    const words = await g.evaluate(() => { const o = document.querySelector('#opening'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
-    for (const t of ['Geodd', 'Adventure', 'Oddventure', "Let's learn the countries based on their meta, shall we?"]) ok(words.includes(t), 'the opening does not say "' + t + '": ' + words);
-    await g.waitForSelector('#opening.act', { timeout: 20000 }).catch(() => errors.push('they never found the place'));
-    await g.waitForSelector('#opening.go', { timeout: 20000 }).catch(() => errors.push('the map never took off'));
-    await over(g);
-    const s = await g.evaluate(() => { const c = __map.getCenter(); return { inert: document.querySelector('.app').inert, attr: document.documentElement.hasAttribute('data-opening'), lng: c.lng, lat: c.lat, r: 512 * 2 ** __map.getZoom() / (2 * Math.PI * Math.cos(c.lat * Math.PI / 180)), side: Math.min(__map.getCanvas().clientWidth, __map.getCanvas().clientHeight) }; });
-    ok(!s.inert && !s.attr, 'the page is still locked after the opening');
-    ok(Math.abs(s.lng - 68) < 0.1 && Math.abs(s.lat - 38) < 0.1, 'the globe does not start at the home view: ' + s.lng + ', ' + s.lat);
-    ok(Math.abs(s.r - (s.side / 2 - 8)) < 3, 'the globe does not start at its home size: radius ' + s.r + ' in ' + s.side);
-    ok(g.size > 1000 && g.size < 1e6, 'the opening is not under 1 MB: ' + g.size);
-    if (mode === 'phone') { await g.reload(); await g.waitForSelector('#opening.again', { timeout: 15000 }); await g.keyboard.press('Space'); await over(g); }
+  const up = (g) => g.waitForFunction(() => window.LANDING && LANDING.state && LANDING.state.drawn && window.__app, null, { timeout: 25000 }).catch(() => errors.push('the landing page never drew its Earth'));
+  const over = (g, t) => g.waitForFunction(() => window.__app && window.LANDING && !LANDING.state && getComputedStyle(document.querySelector('#opening')).display === 'none', null, { timeout: 25000 }).catch(() => errors.push(t + ': the landing page never left'));
+  const state = (g) => g.evaluate(() => ({ hash: location.hash, view: __app.S.view, sel: __app.S.sel, inert: document.querySelector('.app').inert, attr: document.documentElement.hasAttribute('data-opening') }));
+  const link = (v) => '.op-nav a[href="#' + v + '"]';
+  if (mode === 'landing') {
+    const g = await open({}); await up(g); await g.waitForTimeout(2500);
+    let s = await state(g); ok(s.hash === '' && s.inert, 'the landing page should keep the plain address and lock the page behind it: ' + JSON.stringify(s));
+    const words = await g.evaluate(() => document.querySelector('#opening').innerText.replace(/\s+/g, ' '));
+    for (const t of ['Geodd', 'Adventure', 'Oddventure', "Let's learn the countries based on their meta, shall we?", 'Open the Globe', 'Study', 'Look-alikes', 'Practice']) ok(words.includes(t), 'the landing page does not say "' + t + '": ' + words);
+    const cap = () => g.evaluate(() => document.querySelector('.op-c').textContent), was = await cap();
+    await g.hover(link('look-alikes')); ok((await cap()) !== was, 'pointing at Look-alikes changes nothing');
+    await g.hover(link('globe')); await g.waitForTimeout(2600);
+    await g.evaluate(() => { const o = document.querySelector('#opening'); window.flew = false; new MutationObserver(() => { if (o.classList.contains('go')) window.flew = true; }).observe(o, { attributes: true }); });
+    await g.click(link('globe')); await over(g, 'Open the Globe'); s = await state(g);
+    ok(s.hash === '#globe' && s.view === 'globe' && !s.inert && !s.attr, 'Open the Globe did not open the Globe tab: ' + JSON.stringify(s));
+    ok(await g.evaluate(() => window.flew), 'the way in was not the flight');
+    const m = await g.evaluate(() => { const c = __map.getCenter(); return { lng: c.lng, lat: c.lat, r: 512 * 2 ** __map.getZoom() / (2 * Math.PI * Math.cos(c.lat * Math.PI / 180)), side: Math.min(__map.getCanvas().clientWidth, __map.getCanvas().clientHeight) }; });
+    ok(Math.abs(m.lng - 68) < 0.1 && Math.abs(m.lat - 38) < 0.1 && Math.abs(m.r - (m.side / 2 - 8)) < 3, 'the globe does not start at its home view: ' + JSON.stringify(m));
+    ok(g.size > 1000 && g.size < 1e6, 'the landing page is not under 1 MB: ' + g.size);
+    await g.click('#home'); await up(g); s = await state(g); ok(s.hash === '' && s.inert, 'the Geodd title does not lead back to the landing page: ' + JSON.stringify(s));
+    await g.goBack(); await over(g, 'Back'); s = await state(g); ok(s.hash === '#globe' && !s.inert, 'Back does not return to the Globe: ' + JSON.stringify(s));
+    await g.goForward(); await up(g);
+    for (let i = 0; i < 9 && !(await g.evaluate(() => (document.activeElement.getAttribute('href') || '') === '#practice')); i++) await g.keyboard.press('Tab');
+    await g.keyboard.press('Enter'); await over(g, 'Practice by keyboard'); s = await state(g); ok(s.view === 'practice' && !s.inert, 'the keyboard does not open Practice: ' + JSON.stringify(s));
+  } else if (mode === 'phone') {
+    const g = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }); await up(g); await g.waitForTimeout(2500);
+    const low = await g.evaluate(() => [...document.querySelectorAll('.op-nav a')].filter((a) => { const r = a.getBoundingClientRect(); return r.height < 44 || r.bottom > innerHeight || r.right > innerWidth; }).length);
+    ok(!low, low + ' links are too small or off the screen');
+    // a tap on a word opens its country: the middle of the Earth is tried first, then around it
+    const box = await g.evaluate(() => { const l = document.querySelector('.op-l').getBoundingClientRect(), c = document.querySelector('.op-c').getBoundingClientRect(); return [innerWidth / 2, (l.bottom + c.top) / 2]; });
+    let hit = false; for (const [x, y] of [[0, 0], [-40, -40], [0, -40], [40, -40], [-40, -70], [0, -70], [40, -70], [0, 80], [-20, 80]]) { await g.touchscreen.tap(box[0] + x, box[1] + y); await g.waitForTimeout(300); if (await g.evaluate(() => !LANDING.state || LANDING.state.want)) { hit = true; break; } }
+    ok(hit, 'no word on the Earth answers a tap'); if (hit) { await over(g, 'a word'); await g.waitForFunction(() => __app.S.sel, null, { timeout: 8000 }).catch(() => errors.push('a tapped word did not open its country')); }
+    ok(g.size < 5e5, 'the landing page is over 500 KB on a phone: ' + g.size);
   } else if (mode === 'skip') {
-    for (const [o, h, t] of [[{}, '#globe/jp', 'a link to a country'], [{}, '#study', 'a link to Study'], [{ reducedMotion: 'reduce' }, '', 'Reduce motion']]) {
-      const g = await open(o, h); await g.waitForFunction(() => window.__app, null, { timeout: 20000 });
-      ok(!(await g.$('#opening')) && g.size < 40000, 'the opening shows for ' + t); await g.context().close();
+    for (const [h, t] of [['#globe/jp', 'a link to a country'], ['#study', 'a link to Study']]) {
+      const g = await open({}, h); await g.waitForFunction(() => window.__app, null, { timeout: 20000 });
+      ok(!(await g.evaluate(() => LANDING.state)) && !(await state(g)).inert && g.size < 60000, 'the landing page shows for ' + t); await g.context().close();
     }
+    const g = await open({ reducedMotion: 'reduce' }); await up(g);
+    ok(await g.evaluate(() => document.querySelector('#opening').getAnimations({ subtree: true }).length) === 0, 'something moves with Reduce motion');
+    await g.click(link('study')); await over(g, 'Study with Reduce motion'); ok((await state(g)).view === 'study', 'the Study link does not open Study');
   } else {
-    const g = await open({}); await over(g);
+    const g = await open({}, '#globe'); await g.waitForFunction(() => window.__app && window.__map && __map.isStyleLoaded(), null, { timeout: 25000 }); await g.waitForTimeout(1500);
     await g.evaluate(() => { const m = __map; window.log = []; window.ends = 0; m.on('move', () => log.push(m.getZoom())); m.on('moveend', (e) => { if (!e.glide) ends++; }); });
     const rest = async (what) => { await g.waitForFunction(() => window.ends > 0, null, { timeout: 25000 }).catch(() => errors.push(what + ': never came to rest')); await g.waitForTimeout(700); };
     const start = () => g.evaluate(() => { log.length = 0; ends = 0; return __map.getZoom(); });
