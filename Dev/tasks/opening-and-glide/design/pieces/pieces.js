@@ -21,6 +21,8 @@
         var la1=Math.asin(ck*Math.sin(la)+v*sk*Math.cos(la)/k),lo1=lo+Math.atan2(u*sk,k*Math.cos(la)*ck-v*Math.sin(la)*sk);
         G[j*1.5]=lo1;G[j*1.5+1]=Math.sin(la1);G[j*1.5+2]=Math.cos(la1)}
       p.pts.push(F);p.sph.push(G)});
+    var ar=0;p.pts.forEach(function(F){for(var j=0,m=F.length;j<m;j+=2){var n=(j+2)%m;ar+=F[j]*F[n+1]-F[n]*F[j+1]}});
+    p.thin=Math.abs(ar)/2<.12*(b-a)*(d-c);   // scattered islands: drawn with an outline, or they vanish
     p.w=b-a;p.h=d-c;p.c=[0,1,2,3,4][(i*7+(i>>2))%5];
     p.st={x:0,y:0,s:0,vx:0,vy:0,vs:0};p.to={x:0,y:0,s:0};p.k=1;p.g=0;
   });
@@ -91,7 +93,7 @@
   function draw(p){var s=p.st.s*(1+(p.lift||0)*(one?0:.14)),m=s*Math.max(p.w,p.h),x=p.st.x,y=p.st.y;if(m<.6)return;
     var f=Math.max(0,Math.min(1,(m-10)/18));                       // coloured while it is a candidate, sea grey once it is ruled out
     if(f>.3&&m>26){put(p,x,y+Math.min(6,m*.028+(p.lift||0)*6),s);g.globalAlpha=f;g.fillStyle=mix(col[p.c],col.edge,.5);g.fill(p.path);g.globalAlpha=1}   // a card's thickness, not a glow
-    put(p,x,y,s);g.fillStyle=f<1?mix(col.out,col[p.c],f):col[p.c];g.fill(p.path);}
+    put(p,x,y,s);g.fillStyle=f<1?mix(col.out,col[p.c],f):col[p.c];g.fill(p.path);if(p.thin&&f>0){g.strokeStyle=g.fillStyle;g.lineWidth=2.4*f/s;g.stroke(p.path)}}
   var mc={};function hex(h){return mc[h]||(mc[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)])}
   function mix(a,b,t){a=hex(a);b=hex(b);return'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*t)})+')'}
   // ---- the way in: every piece flies to its own place on the map's first view
@@ -101,7 +103,7 @@
     box.classList.add('leave');GT.img.style.opacity=0;
     P.forEach(function(p){var c=GT.project(p.o[0],p.o[1],q);p.dly=.02+Math.min(1,Math.hypot(c[0]-p.st.x,c[1]-p.st.y)/Math.max(W,H))*.22+(p.in?0:.05)+(p===pick?.12:0);p.back=c[2]<0});
     fly={t0:performance.now(),q:q,ms:1500,pick:pick};wake()}
-  function flight(t){var x=(t-fly.t0)/fly.ms,q=fly.q,sla=Math.sin(q.lat*RAD),cla=Math.cos(q.lat*RAD),lo0=q.lon*RAD,sea=ease(Math.min(1,x/.4));
+  function flight(t){var x=Math.max(0,t-fly.t0)/fly.ms,q=fly.q,sla=Math.sin(q.lat*RAD),cla=Math.cos(q.lat*RAD),lo0=q.lon*RAD,sea=ease(Math.min(1,x/.4));
     var fade=Math.max(0,Math.min(1,(x-.93)/.32));
     g.globalAlpha=(1-Math.max(0,Math.min(1,(x-.42)/.34)))*Math.min(1,x*4);var r=q.r*(.72+.28*sea),gr=g.createRadialGradient(q.cx-r*.3,q.cy-r*.35,r*.1,q.cx,q.cy,r);gr.addColorStop(0,'#2a5f86');gr.addColorStop(1,'#0d2f55');g.fillStyle=gr;g.beginPath();g.arc(q.cx,q.cy,r,0,7);g.fill();
     P.forEach(function(p){var e=ease(Math.max(0,Math.min(1,(x-p.dly)/.72))),al=p.back?1-Math.max(0,Math.min(1,e/.3)):1,s=p.st.s,X=p.st.x,Y=p.st.y;if(al<=0)return;var arc=Math.sin(e*Math.PI)*H*.05;

@@ -27,7 +27,7 @@ h1{top:clamp(20px,5vh,56px)}
 .menu button:hover{background:color-mix(in srgb,var(--rule) 34%,transparent)}
 .menu [aria-checked=true]{color:var(--word);font-weight:650}
 .menu [disabled]{opacity:.42;cursor:default;background:none!important}
-nav{position:absolute;left:var(--pad);top:calc(clamp(20px,5vh,56px) + var(--fs)*3.36 + 28px);display:flex;align-items:center;gap:30px;font:550 17px/1 var(--sans)}
+nav{position:absolute;left:var(--pad);top:calc(clamp(20px,5vh,56px) + var(--fs)*3.36 + 28px);display:flex;align-items:center;gap:30px;font:550 clamp(17px,1.15vw,24px)/1 var(--sans)}
 nav a{color:var(--ink);text-decoration:none;padding:15px 0;border-bottom:1.5px solid transparent}
 nav a:not(.go):hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
 nav .go{background:var(--ink);color:var(--sea);border-radius:10px;padding:17px 26px 18px;font-weight:650;border:0;transition:transform .15s ease,background .15s}
