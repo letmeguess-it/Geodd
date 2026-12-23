@@ -36,3 +36,5 @@
 2026-12-23T04:11:08+00:00  ui-review-failed
 2026-12-23T04:11:30+00:00  ready-for-test
 2026-12-23T04:12:53+00:00  tests-passed
+2026-12-23T04:16:04+00:00  UI review pass: Fixes confirmed: every Open button works on upright phones without OffscreenCanvas; sideways phones have no clipping; normal layouts fine (ui_review.py not run) (Test/ui-reviews/opening-and-glide_2026-12-23_04-16-04.md)
+2026-12-23T04:16:04+00:00  ui-review-passed
