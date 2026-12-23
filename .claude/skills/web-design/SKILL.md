@@ -1,57 +1,58 @@
 ---
 name: web-design
-description: Geodd's web design rulebook, made from "The Web Designer's Vocabulary" (17 chapters of design terms, usual ranges, a design sheet and a review checklist). Use when planning, designing, redesigning or design-reviewing a page or screen, or when turning vague feedback ("it looks cheap") into exact settings. The Web Designer agent follows it.
+description: Geodd's web design rules on one page, trimmed from the owner's "The Web Designer's Vocabulary". Use when designing, redesigning or design-reviewing a page or screen, or when turning vague feedback ("it looks cheap") into exact settings. The Web Designer agent follows it.
 ---
 
-# Web design rulebook
+# Web design rules (one page, read once per job)
 
-This is the full text of the owner's PDF, "The Web Designer's Vocabulary" (23 December 2026), one file per chapter in
-`reference/`, plus how to use it on Geodd. `workflow.md` at the root of dev-test wins over this skill.
+Trimmed from the owner's PDF "The Web Designer's Vocabulary"; this page is all of it that is needed. Read it once at the start and
+do not reopen it. When rules differ: the owner's words, `workflow.md`, the style-guide skill, then this page.
 
-## Which chapter to read (the one or two the job needs, never the whole guide)
-| Job | Chapters |
+## Ways of working (these save credits)
+- **Decide, don't ask.** Take the smaller decisions yourself and say which in one line.
+- **One design, not three.** More only when the owner asks for options. Keep improving the chosen draft; never start over unasked.
+- Read only the files being changed. Batch the checks into one script and look at one contact sheet, not at single screenshots.
+- Fix what a check finds, then re-check only that.
+- **No drawn metas:** never draw bollards, poles, road lines or signs, and no characters or mascots. Clues are the site's
+  photos or words. The one exception the owner asked for: "GEODD" on a number plate on the landing page (23 December 2026).
+- Nothing invented: no made-up facts, quotes, numbers or users.
+
+## Page
+One goal, one main button, one focal point per screen, one idea people remember. A stranger can say what it is in 5 seconds. Order:
+picture or headline, main button, supporting text, the rest quieter.
+
+## Settings
+| What | Usual range |
 |---|---|
-| Start any design | `17-design-sheet-and-review-checklist.md` (the sheet), `03-goals-message-and-conversion.md`, `13-styles-and-moods.md` |
-| A landing page | the row above, and `04-the-parts-of-a-landing-page.md`, `06-visual-hierarchy-and-composition.md` |
-| Layout, spacing, corners, shadows | `05-layout-and-grid.md`, `09-space-shape-and-depth.md` |
-| Text and colour | `07-typography.md`, `08-colour.md`, `14-words-on-the-page.md` |
-| Pictures, icons, 3D | `10-images-icons-and-3d.md` |
-| Buttons, tabs, menus, states | `11-components-and-states.md` |
-| Animation and interaction | `12-motion-and-interaction.md` |
-| Phones, access, speed | `15-screens-accessibility-and-speed.md` |
-| The owner says how something feels | `16-feedback-from-vague-to-precise.md` |
-| Any review | `17-design-sheet-and-review-checklist.md` (the checklist), then the chapter behind each finding |
-| The process, the units | `02-how-a-senior-designer-works.md`, `01-how-to-use-this-guide.md` |
+| Content width, text column | 1100 to 1280 px; 600 to 720 px, 45 to 75 characters a line |
+| Side margin | 48 to 96 px desktop, 16 to 24 px phone |
+| Spacing steps | 4, 8, 12, 16, 24, 32, 48, 64, 96; less inside a group than between groups |
+| Headline | 48 to 96 px desktop, 32 to 48 px phone; line height 0.95 to 1.15; tracking -0.01 to -0.04em |
+| Body text | 16 to 18 px, line height 1.4 to 1.6; small labels 13 to 14 px |
+| Fonts | 1 or 2 typefaces, 2 or 3 weights |
+| Colour | 1 or 2 main hues and neutrals; accent on 5 to 10% of the page, each colour one job |
+| Corners, shadows | 2 to 4 corner sizes; soft shadows tinted with the background |
+| Buttons | 40 to 56 px high, 1 to 4 words starting with a verb, 8 px or more apart |
+| Motion | feedback 100 ms, panels 200 to 300 ms, large moves up to 400 ms, one showpiece 600 to 1500 ms |
 
-## Rules
-0. **Decide, don't ask, and make one design, not three.** Take the smaller decisions yourself and say which in one line.
-   Several directions only when the owner asks for options. Keep the design sheet under 20 lines.
-1. **Sheet first.** No design starts without the chapter 17 design sheet filled in. Every answer comes from the owner's
-   words, the page's real content or a stated reason. Mark your own guesses "my suggestion".
-2. **Name it and number it.** Every design decision and every finding uses the vocabulary's word and an exact value:
-   "headline 72 px, tracking −0.03em", never "bigger and nicer".
-3. **One goal, one main action, one focal point per screen, one memorable idea** (chapters 3 and 6).
-4. **Ranges are starting points.** Leaving a usual range is allowed with a one-line reason. Numbers marked ★ come from a
-   published standard and are the limit for anything new. Exceptions the style guide already lists, or things already on
-   `main`, are reported as suggestions.
-5. **Every state and size.** Hover, focus, pressed, loading, disabled and error where they apply (chapter 11), at 360,
-   390, 768, 1366 and 1920 px, a phone on its side, light and dark, and with reduced motion.
-6. **Not a template.** Check the design against "Signs of a template look" (chapter 13) and change what matches.
-7. **No drawn metas.** Never draw or illustrate number plates, bollards, poles, road lines or signs, and no characters or
-   mascots. Clues are shown as the site's own photos or as words (owner, 23 December 2026).
-8. **No tricks and nothing invented:** no dark patterns, no made-up quotes, numbers or users.
+## Hard limits (for anything new)
+Text contrast 4.5:1, large text and control edges 3:1. Tap areas 24 px at least, 44 px for main ones. Visible keyboard focus. Works at
+200% zoom and 320 px wide. Anything moving by itself over 5 seconds can be stopped. No more than 3 flashes a second. Reduced
+motion respected. Main thing visible within 2.5 s, nothing jumps while loading.
 
-## When two rules differ on Geodd
-1. The owner's own words.
-2. `workflow.md`: no new framework, build step, outside server or web font; works offline.
-3. The style-guide skill (`.claude/skills/style-guide/`): the values Geodd uses today.
-4. This rulebook, for everything the first three leave open.
+## Motion
+It explains what changed. Move only transform and opacity; strong ease-out; can turn back half way; no bounce without a reason.
 
-For a page the owner asked to redesign, the design may propose values the style guide does not list. List each one in the
-design sheet and the hand-over; only the lead adds it to the style guide, in the same task (workflow.md Rule 15).
+## Feedback to settings
+Cheap: more space, 2 weights, 1 accent, one strong picture. Boring: bigger jump in size, one bold colour area. Cluttered: remove or merge a
+third. Template: one idea only this site could have. Old: softer shadows, larger text. Childish: fewer, calmer hues, smaller corners.
+Cold: tinted neutrals. Heavy: lighter weights. Nowhere to look: one loud thing, the rest quieter. Too loud: accent only on actions.
+Slow: 200 to 300 ms. Jerky: transform and opacity only. Annoying: one moving thing, once. Feels off: snap to the grid and scales.
 
-## Sources of the ★ numbers (read 23 December 2026)
-web.dev (Core Web Vitals thresholds), W3C (What's New in WCAG 2.2), Nielsen Norman Group (Scrolling and Attention;
-Animation Duration), StatCounter (screen sizes, November 2026). The contrast, zoom, pause and flashing limits are
-long-standing WCAG rules, and the 44 and 48 px tap sizes Apple's and Google's advice; these, and the "laws" in chapter
-3, were written from general knowledge and not looked up again.
+## Looks like a template when
+Purple-blue gradients, three identical cards, a tiny label over every heading, icons in tinted squares, everything centred, every section
+fading up, words any product could use (seamless, powerful, unlock, elevate, next-level, all-in-one).
+
+## Check before handing over
+Message, one focal point, edges line up, type and colour limits, hover, focus and pressed states, 360, 390, 768, 1366 and 1920 px, a
+phone on its side, light and dark, keyboard, reduced motion, speed.
