@@ -165,9 +165,9 @@ with this ruleset, this ruleset wins; ask the owner if unsure.
 
 ## Rule 15A: the Web Designer (web design and design review only)
 - The Web Designer agent (`.claude/agents/web-designer.md`, command word `/design`) does all web design work, and nothing
-  else: the design sheet, design directions, building the picked design, and design reviews. It follows the web-design
-  skill (`.claude/skills/web-design/`), the full text of the owner's "The Web Designer's Vocabulary". When rules differ:
-  the owner's words, then this ruleset, then the style guide, then the vocabulary.
+  else: a short design sheet, one design (several only when the owner asks), building it after the owner's yes, and design reviews. It follows the web-design
+  skill (`.claude/skills/web-design/`), the owner's two-page chart; the long guide it came from is kept but not read by default. When rules differ:
+  the owner's words, then this ruleset, then the style guide, then the chart.
 - **Working order.** Before it starts, and before another helper starts while it is working, the lead runs
   `python3 -I Dev/devtool.py overlap <task-id> [<repo path> ...]`, which lists the unfinished tasks that hold the same
   files (it sees only the tasks on the current branch; the lead also counts tasks on helpers' own branches):
@@ -195,7 +195,7 @@ with this ruleset, this ruleset wins; ask the owner if unsure.
 - `.claude/agents/ui-reviewer.md`: the UI Reviewer agent (Rule 7A); `.claude/skills/impeccable/`: the Impeccable
   design skill it uses (see `VENDORED.md` there for its source and license).
 - `.claude/agents/web-designer.md`: the Web Designer agent (Rule 15A); `.claude/skills/web-design/`: its rulebook, the
-  text of "The Web Designer's Vocabulary", one file per chapter.
+  owner's two-page chart (`chart.md`), half a page of additions, and the long guide for lookups (`reference/`).
 - `.claude/skills/style-guide/`: the shared look (colours, sizes, spacing, buttons, motion, contrast), one copy read by
   every helper and the reviewer.
 - `Dev/DATASET_PLAN.md`: how the dataset is kept and grown.
