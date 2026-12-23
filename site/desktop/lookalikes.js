@@ -14,7 +14,7 @@ function mountTwins(host) {
     <div class="tw-bar" role="group" aria-label="Continent">${order.map((r) => `<button class="chip tw-r" data-r="${r}" aria-pressed="false">${r}<span class="n">${count(r)}</span></button>`).join('')}</div>
     <div class="tw-main"><div class="tw-graph"><svg id="gsvg" role="group" aria-label="Look-alike countries, in groups"></svg></div>
     <div class="tw-list" id="twlist"></div></div>
-    <p class="tw-cr">Photos: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net, not copied; each opens its guide.</p></div>`;
+    <p class="tw-cr">Photos: Plonk It contributors, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, shown from plonkit.net, not copied; each opens its guide. ${pkOwnNote()}</p></div>`;
   const list = $('#twlist', host), svgEl = $('#gsvg', host), graph = svgEl.parentNode;
   let pairs = [], pinned = null, active = null, io = null, wireTips = null, tipNodeFn = null, tipPairFn = null, back = null;
   // one photo cell of a pair: the country's Plonk It photo for that clue, a placeholder while it loads, or a note when there is none
@@ -23,7 +23,7 @@ function mountTwins(host) {
     if (!ready) return `<span class="tw-ph wait">${head}<span class="tw-pi"></span></span>`;
     const b = pkBest(c, cat);
     if (!b) return `<span class="tw-ph none">${head}<span class="tw-pi"><span>${(window.PLONKIT_INDEX || {})[c.code] ? 'No Plonk It photo for this clue' : 'No Plonk It guide yet'}</span></span></span>`;
-    return `<a class="tw-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" ${photoLink(b.url)} aria-label="${esc(c.short)}: ${esc(b.note)} (Plonk It, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="" loading="lazy" decoding="async"></span></a>`;
+    return `<a class="tw-ph" data-c="${esc(c.code)}" data-cat="${esc(cat)}" ${photoLink(b.url)} aria-label="${esc(c.short)}: ${esc(b.note)} (${pkSite(b.own)}, opens in a new tab)">${head}<span class="tw-pi"><img src="${esc(PK_IMG(b.img, 450))}" alt="" loading="lazy" decoding="async"></span></a>`;
   };
   const flagBox = (c) => `<span class="fl" style="width:22px;height:15px">${c.flag}</span>`;
   const others = (c) => twinsOf(c).map((x) => x.o);

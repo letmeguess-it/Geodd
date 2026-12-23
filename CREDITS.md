@@ -56,6 +56,11 @@ Clue content (bollards, utility poles, signs, language notes) was written in our
 ## Route numbering references
 The route numbering rules were written in our own words from public references, mainly Marcel Monterie's road numbering systems pages, Wikipedia articles on national road networks, and roads.org.uk for Great Britain. The routes are drawn by hand through real town positions; no route geometry was copied.
 
+## Our own copies of photos
+| What | Source | Licence | Notes |
+|---|---|---|---|
+| German number plate (`site/shared/data/photos/de-plate.webp`) | [Mhi, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Germany_(D)_European_Union_license_plate_-_Number_KA_PA_777.jpg), 2005 | Public domain | No credit required; given anyway under the photo. Resized, with clear space added above and below. Shown before Plonk It's picture of state crests; Plonk It has no photo of a German plate. |
+
 ## Photo references
 `data/csv/Visual Clue Sources.csv` lists Wikimedia Commons file paths. The images themselves are not stored here. Each keeps its own licence and author credit on its Commons page.
 
