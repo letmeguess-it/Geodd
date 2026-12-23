@@ -38,6 +38,10 @@ Owner's fourth message (23 Dec 2026), on the first landing page: "Remove 'Advent
 vertical sliding or expanding tabs below the Title "Geodd" with each sliding tab featuring what it has within it and make the sliding
 smoother and fluid in motion."
 
+Owner's fifth message (23 Dec 2026), after the Web Designer agent was added: "Use Web Designer agent and create something new and
+original with what our dashboard serves in mind." The landing page below stays only until the owner picks a new direction from
+`design/`; the smooth glide is not affected.
+
 ## Expected result (what the owner should see)
 - Opening the site with no tab in the address: a landing page with "Geodd" in gold and, under it, four panels: Globe (open at the start),
   Study, Look-alikes, Practice. Pointing at one (a tap on a phone) slides it open and shows what is inside and a button into it; the
