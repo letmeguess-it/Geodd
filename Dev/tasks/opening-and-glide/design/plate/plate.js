@@ -26,7 +26,7 @@
     if(s.band==='eu'||s.band==='eu-double'||s.band==='blue'){band(0,s.code||'',s.band!=='blue');x0=116}
     if(s.band==='flag'){band(0,s.code,false,['#2f6fe0','#ffd700']);x0=116}
     if(s.band==='eu-double'){g.fillStyle='#1b3f9c';g.fillRect(w-96,0,96,h);x1=w-116}
-    if(s.topbar){g.fillStyle='#1f4fae';g.fillRect(0,0,w,h*.24);g.fillStyle='#fff';g.font='700 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(s.top,w/2,h*.128);yt=h*.24+18;yb=h-20}
+    if(s.topbar){g.fillStyle='#1f4fae';g.fillRect(0,0,w,h*.24);g.fillStyle='#fff';g.font='700 31px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(s.top,w/2,h*.145);yt=h*.24+18;yb=h-20}
     else if(s.top&&shape!=='long'){small(s.top,w/2,shape==='short'?74:58,shape==='short'?84:52);yt=shape==='short'?136:112;yb=h-36}
     // the name, one letter after another
     var seal=s.crest==='seal',gap=shape==='long'?24:18,hole=seal?92:0,room=x1-x0-gap*4-hole-(shape==='long'?30:24),gw=Math.min(room/5,(yb-yt)*.82),tot=gw*5+gap*4+hole,x=(x0+x1)/2-tot/2,sw=Math.min(gw,yb-yt)*.215;
@@ -69,7 +69,7 @@
    'float grain=n2(floor(v*1.5))-.5;vec3 col=base*(.50+.58*df)+vec3(1.,.98,.94)*(sp*.20+env*.045)+grain*.018;col+=base*env*.05;'+
    'float side=smoothstep(-3.,-.5,e);col=mix(col,vec3(.80,.82,.84)*(.6+.5*df),side*.75);'+
    // two screws
-   'vec2 sc=vec2(abs(v.x)-h.x+30.,v.y);if(h.y<100.){sc=vec2(abs(v.x)-h.x*.62,abs(v.y)-h.y+15.);}else{sc=vec2(abs(v.x)-h.x*.42,abs(v.y)-h.y+22.);}float sr=length(sc);float sm=1.-smoothstep(6.2,7.4,sr);col=mix(col,vec3(.45)+.45*dot(normalize(vec3(sc/7.,.8)),l),sm);col*=1.-.5*sm*(1.-smoothstep(.6,1.4,abs(sc.x+sc.y)))*(1.-smoothstep(4.,5.,sr));'+
+   'vec2 sc=vec2(abs(v.x)-h.x+30.,v.y);if(h.y<100.){sc=vec2(abs(v.x)-h.x*.62,abs(v.y)-h.y+15.);}else{sc=vec2(abs(v.x)-h.x*.80,abs(v.y)-h.y+22.);}float sr=length(sc);float sm=1.-smoothstep(6.2,7.4,sr);col=mix(col,vec3(.45)+.45*dot(normalize(vec3(sc/7.,.8)),l),sm);col*=1.-.5*sm*(1.-smoothstep(.6,1.4,abs(sc.x+sc.y)))*(1.-smoothstep(4.,5.,sr));'+
    'float fade=1.-smoothstep(.80,1.,leave);gl_FragColor=vec4(col*al*fade,al*fade);}';
   var gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true}),U={},pr;
   function prog(){function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
@@ -83,7 +83,7 @@
   var mod=function(i){return((i%N)+N)%N};
   function size(){W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr}
   function base(){var side=H<481&&W>559,ph=W<700,t=box.querySelector('.tell').getBoundingClientRect();var y=side?H*.36:ph?(58+t.top)/2:H*.415;return{x:W/2,y:y,s:Math.min((ph?W*.92:W*.8)/1040,side?.75:ph?1:(H*.36)/230)}}
-  function half(p,b){var k=p.k;if(W<700)k=p.k<1?.82:1;else if(p.k<1)k=Math.min(p.k*1.05,(H*.46)/(380*b.s));return[p.w/2*k,p.h/2*k]}
+  function half(p,b){var k=p.k;if(W<700)k=p.k<1?.82:1;else if(p.k<1)k=Math.min(1,(H*.42)/(380*b.s));return[p.w/2*k,p.h/2*k]}
   function draw(){var i=Math.floor(pos),fr=pos-i,A=ready(L[mod(i)]),B=ready(L[mod(i+1)]),b=base(),r=[tilt.y*.20,tilt.x*.26,0],sc=b.s,c=[b.x,b.y],le=0,disc=[0,0,1];
     if(lv){le=lv.k;var q=lv.q,e=lv.e;disc=[W/2+(q.cx-W/2)*e,H/2+(q.cy-H/2)*e,lv.r0+(q.r-lv.r0)*e];
       var to=q.phone?[q.cx,q.cy,.05]:[40,26,60/1040],pe=lv.p,mid=Math.sin(pe*Math.PI);c=[b.x+(to[0]-b.x)*pe+mid*W*.03,b.y+(to[1]-b.y)*pe+mid*H*.10];sc=b.s*Math.pow(to[2]/b.s,pe);r[1]+=mid*-.7;r[0]+=mid*.35}
@@ -107,7 +107,7 @@
     if(!drag&&!lv){var a=pos-goal,w=6.2,b=vel+w*a,e=Math.exp(-w*dt);pos=goal+(a+b*dt)*e;vel=(vel-w*b*dt)*e;if(Math.abs(pos-goal)<.0006&&Math.abs(vel)<.004){pos=goal;vel=0}else busy=true}
     var k=1-Math.exp(-dt*7);ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;if(Math.abs(ptr.tx-ptr.x)+Math.abs(ptr.ty-ptr.y)>.0008)busy=true;
     var gx=(ptr.x-.5)*1.5,gy=-(ptr.y-.42)*1.3;[['x',gx],['y',gy]].forEach(function(q){var a=tilt[q[0]]-q[1],v=tilt['v'+q[0]],w=11,b=v+w*a,e=Math.exp(-w*dt);tilt[q[0]]=q[1]+(a+b*dt)*e;tilt['v'+q[0]]=(v-w*b*dt)*e;if(Math.abs(a)+Math.abs(v)>.002)busy=true});
-    if(lv){var y=(t-lv.t0)/1350;if(y<0)y=0;lv.k=Math.min(1,y);var z=Math.min(1,y/.66);lv.e=z<.5?4*z*z*z:1-Math.pow(-2*z+2,3)/2;z=Math.min(1,Math.max(0,(y-.06)/.8));lv.p=z<.5?4*z*z*z:1-Math.pow(-2*z+2,3)/2;busy=true;if(y>.72&&!lv.on){lv.on=true;GT.on()}if(y>=1){draw();box.classList.add('done');return}}
+    if(lv){var y=(t-lv.t0)/1350;if(y<0)y=0;lv.k=Math.max(.001,Math.min(1,y));var z=Math.min(1,y/.66);lv.e=z<.5?4*z*z*z:1-Math.pow(-2*z+2,3)/2;z=Math.min(1,Math.max(0,(y-.06)/.8));lv.p=z<.5?4*z*z*z:1-Math.pow(-2*z+2,3)/2;busy=true;if(y>.72&&!lv.on){lv.on=true;GT.on()}if(y>=1){draw();box.classList.add('done');return}}
     label();var i=mod(pos),cell=dial.clientWidth/N;bar.style.width=cell+'px';bar.style.transform='translateX('+(i>N-1?(i-(N-1)<.5?(N-1):0):i)*cell+'px)';
     draw();if(busy||drag)run=requestAnimationFrame(frame)}
   // ---- by hand: drag, wheel, arrow keys, the dial. By itself: two changes in the first five seconds, then it waits.
