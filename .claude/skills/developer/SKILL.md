@@ -17,6 +17,8 @@ Read `Dev/README.md` first. You are on the `dev-test` branch, never on `main`.
    `Design change: yes` if the task changes how a screen looks on purpose (then the UI Reviewer looks at every changed
    screen's pictures). Working as a parallel helper (workflow.md Rule 15): stay inside your own area's files, in your
    own worktree and branch made from `dev-test`; ask the lead for any change to another area or to the shared look.
+   Web design is the Web Designer's job (Rule 15A). Run `python3 -I Dev/devtool.py overlap <task-id>`: if it is working on
+   one of your files, it goes first; stop on that file and continue on top of its work once the lead has merged it.
 2. **Work bottom to top.** Finish and tick each layer in `TASK.md` before the next:
    1. data / backend: `data/csv/*.csv`, `scripts/meta/meta_extra.json`, generator scripts;
    2. middle: rebuild generated payloads from layer 1 (never hand-edit them), engine code;

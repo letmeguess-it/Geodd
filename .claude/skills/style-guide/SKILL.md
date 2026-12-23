@@ -10,7 +10,7 @@ The ruleset is `workflow.md` at the root of dev-test; where this skill and it di
 **Who may change what.** Every helper uses what this page lists, without asking. A brand-new colour, text size,
 button style or animation is a lead job (workflow.md Rule 15): the lead adds it to the shared styles and to this
 page in the same task, so the two never drift apart. A helper that needs one says so in its hand-over instead of
-inventing it.
+inventing it. That includes the Web Designer (Rule 15A): in a redesign it proposes new values, and the lead adds them here.
 
 Where the values live today: the `:root` block at the top of the `<style>` in `site/index.html` (after the file
 split, the shared stylesheet; this page names the variables, so it stays right when the file moves). Phone-only rules

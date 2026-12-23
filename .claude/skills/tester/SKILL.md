@@ -24,7 +24,8 @@ Read `Test/README.md` first. You are on the `dev-test` branch.
    and sets the task's STATUS.
 4. **On failure:** do not fix the task yourself. Hand back to the Developer with the log file names and a one-line
    summary of each problem. The task stays out of the next phase until a full run passes.
-5. **On pass:** hand the task to the UI Reviewer (agent `ui-reviewer`, workflow.md Rule 7A; it reviews text first and
+5. **On pass:** if `TASK.md` says `Design change: yes`, the Web Designer's design review comes first (agent
+   `web-designer`, workflow.md Rule 15A; its must-fix findings go back to development). Then hand the task to the UI Reviewer (agent `ui-reviewer`, workflow.md Rule 7A; it reviews text first and
    opens pictures only for flagged screens). When its review passes, tell the owner in text: the task passed, the test
    report and the UI review in `Test/ui-reviews/`, and how to see the result (`python3 -I Test/preview.py <task-id>`,
    then open http://localhost:8000). For a batch, wait until every task has a verdict and give the owner one report
