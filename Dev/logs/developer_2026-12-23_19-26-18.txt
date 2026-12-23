@@ -1,0 +1,15 @@
+Developer: developer
+Task: sharp-terrain-photo
+Time: 2026-12-23T19:26:18+00:00
+Status: in-development
+
+Summary:
+Sharp Sentinel-2 photo (EOxCloudless 2021) streamed from zoom 3 over Blue Marble in map.js; sea recoloured to Blue Marble's blues, town areas kept above it, credit in the corner and About, lighter shading over it, falls back when the service is down; CSP, CREDITS.md and notes updated
+
+Files in the task (6):
+  CREDITS.md
+  docs/notes.md
+  site/desktop/app.js
+  site/index.html
+  site/shared/data/credits.js
+  site/shared/engine/map.js

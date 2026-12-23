@@ -1,0 +1,16 @@
+Developer: developer
+Task: sharp-terrain-photo
+Time: 2026-12-23T19:28:46+00:00
+Status: in-development
+
+Summary:
+Look check: the longer credit covered the zoom slider on a computer; it now wraps to the right of the slider (globe.css), with a test for it
+
+Files in the task (7):
+  CREDITS.md
+  docs/notes.md
+  site/desktop/app.js
+  site/desktop/globe.css
+  site/index.html
+  site/shared/data/credits.js
+  site/shared/engine/map.js

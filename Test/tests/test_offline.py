@@ -10,6 +10,7 @@ import functools, http.server, json, os, shutil, socketserver, subprocess, threa
 # Outside servers the site may call, each with a fallback when it cannot be reached:
 KNOWN = {
     'tiles.openfreemap.org',  # street map tiles: our own shapes and the NASA imagery are drawn instead
+    'tiles.maps.eox.at',      # sharp satellite photo when zoomed in: the NASA imagery under it stays
     'www.plonkit.net',        # Plonk It photos: "Photo unavailable", captions stay
     'photon.komoot.io',       # extra place search: our own country and town search keeps working
 }
