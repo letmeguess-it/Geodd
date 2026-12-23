@@ -26,3 +26,5 @@
 2026-12-23T03:35:07+00:00  ui-review-failed
 2026-12-23T03:36:10+00:00  ready-for-test
 2026-12-23T03:37:31+00:00  tests-passed
+2026-12-23T03:43:36+00:00  UI review pass: Second review: phone tab bar out of reach behind the landing page, short sideways phones fit, words readable, wording and focus fixed; standard text checks not rerun; one P3 left (phone focus after leaving by keyboard) (Test/ui-reviews/opening-and-glide_2026-12-23_03-43-35.md)
+2026-12-23T03:43:36+00:00  ui-review-passed
