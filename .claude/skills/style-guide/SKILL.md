@@ -77,11 +77,11 @@ live in `site/mobile/mobile.css`, scoped to `[data-ui="mobile"]`.
 - Every animation and transition has a `@media (prefers-reduced-motion: reduce)` rule that turns it off.
 
 - One exception, the landing page (`site/shared/opening/`, 23 Dec): a real Earth that turns slowly for half a minute, then only by hand
-  (drag, let go, it runs out); the sun follows the pointer; pointing at a link turns the Earth and shows that tab's labels. The way into
-  the Globe tab is one flight (1.7 s; 1.3 s from a label). The pen stroke through "Adventure" plays once per visit. Reduce motion: no
-  turning, no flight, a plain swap. Used there only, in light and dark: night `#060b18`, "Geodd" and the main link `#ffc53d` (its text
-  `#1d1503`, `#4a3708`), "Odd" and the pen stroke `#ff917c`, "Adventure" `#98a5c0`, text `#eef1f8`, `#cfd6e6` and `#b3bed3`, the tab
-  icons in their dark-mode colours, and the big serif sizes.
+  (drag, let go, it runs out); the sun follows the pointer. Its four tabs are sliding panels, one open at a time (`transform` and
+  `clip-path` together, 0.62 s `cubic-bezier(.22,.85,.25,1)`); the Earth turns to the open one's labels. The way into the Globe tab is one
+  flight (1.7 s; 1.3 s from a label). Reduce motion: no turning, no sliding, no flight, a plain swap. Used there only, in light and
+  dark: night `#060b18`, "Geodd" and the buttons `#ffc53d` (hover `#ffd569`, text `#1d1503`), panel `#0b1326` with 17% of the tab's
+  colour, text `#eef1f8`, `#dfe5f1`, `#cfd6e6` and `#b3bed3`, the tab icons in their dark-mode colours, and the big serif name.
 - The map camera moves only through `glide()` / `goTo()` in `map.js` (a spring with no overshoot); never call `easeTo` for a new control.
 
 ## Contrast and text

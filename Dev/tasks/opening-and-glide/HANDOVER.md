@@ -1,12 +1,14 @@
 # Hand-over to testing: opening-and-glide
 
-Time: 2026-12-23T03:36:10+00:00
+Time: 2026-12-23T04:04:21+00:00
 main: 826d282
 
 ## Expected result
-- Opening the site with no tab in the address: a landing page. "Geodd" in gold, "Adventure" struck out, "Oddventure" with "Odd" in coral,
-  the line below, and links: Open the Globe (main), Study, Look-alikes, Practice. Beside them a real Earth: drag to spin it, the sun
-  follows the pointer, pointing at a link shows that tab's labels on it, clicking a label opens its country.
+- Opening the site with no tab in the address: a landing page with "Geodd" in gold and, under it, four panels: Globe (open at the start),
+  Study, Look-alikes, Practice. Pointing at one (a tap on a phone) slides it open and shows what is inside and a button into it; the
+  others slide along in one fluid motion, also when the pointer changes its mind half way. A mouse click on a panel's head goes in.
+- Beside them a real Earth: drag to spin it, the sun follows the pointer, it turns to the open panel's labels, clicking a label
+  opens its country.
 - Open the Globe: the Earth flies to the map's own first view with no jump, the name goes to the top bar, the Globe tab is open.
 - The "Geodd" title in the top bar and the Back button lead to the landing page again. Links to a tab or a country skip it.
 - Works on a phone upright and sideways, by keyboard, in light and dark. Reduce motion: nothing moves by itself. Under 1 MB.
@@ -43,3 +45,5 @@ main: 826d282
 - `Dev/logs/developer_2026-12-23_03-23-22.txt`
 - `Dev/logs/developer_2026-12-23_03-26-50.txt`
 - `Dev/logs/developer_2026-12-23_03-36-09.txt`
+- `Dev/logs/developer_2026-12-23_04-01-50.txt`
+- `Dev/logs/developer_2026-12-23_04-04-20.txt`

@@ -8,56 +8,57 @@ html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-
 .op-w{position:absolute;left:clamp(24px,5.5vw,96px);top:50%;transform:translateY(-50%);width:max-content;max-width:min(40vw,34rem);pointer-events:none}
 .op-w p{margin:0}
 .op-w .op-t{width:max-content;font:700 clamp(3.2rem,min(8.6vw,17vh),9rem)/.95 var(--serif);letter-spacing:-.015em;color:#ffc53d;transform-origin:0 0}
-.op-n{font:700 clamp(1.35rem,min(2.6vw,5.6vh),2.7rem)/1.2 var(--serif);margin-top:.45em!important;white-space:nowrap}
-.op-n del,.op-n ins{display:inline-block;position:relative;text-decoration:none}
-.op-n del{color:#98a5c0;margin-right:.14em}
-.op-n del::after{content:"";position:absolute;left:-.1em;right:-.1em;top:56%;height:.085em;border-radius:1em;background:#ff917c;transform:rotate(-3deg);transform-origin:0 50%}
-.op-n b{color:#ff917c;font-weight:inherit}
-.op-l{font:400 clamp(1rem,min(1.35vw,3.2vh),1.35rem)/1.4 var(--serif);max-width:24em;margin-top:.6em!important;color:#cfd6e6;text-wrap:balance}
-.op-nav{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:clamp(12px,4vh,40px) 0 0 -14px;pointer-events:auto}
-.op-nav a{--ic:#5aa2ff;display:flex;align-items:center;gap:14px;min-height:44px;padding:clamp(3px,.7vh,8px) 18px clamp(3px,.7vh,8px) 14px;border-radius:var(--r-md);color:inherit;text-decoration:none;transition:background-color .18s ease}
-.op-nav a[data-v="study"]{--ic:#f2b33d}
-.op-nav a[data-v="look-alikes"]{--ic:#f07aa5}
-.op-nav a[data-v="practice"]{--ic:#ff7a63}
-.op-nav svg{width:22px;height:22px;flex:none;color:var(--ic)}
-.op-nav span{display:grid}
-.op-nav b{font-size:var(--fs-lg);font-weight:600;line-height:1.3}
-.op-nav i{font-style:normal;font-size:var(--fs-sm);line-height:1.35;color:#b3bed3}
-.op-nav a:hover,.op-nav a.on{background:color-mix(in srgb,var(--ic) 20%,#0b1326)}
-.op-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.op-nav a[data-v="globe"]{background:#ffc53d;color:#1d1503;padding:clamp(6px,1.3vh,13px) 26px clamp(6px,1.3vh,13px) 14px;margin-bottom:8px;transition:background-color .18s ease}
-.op-nav a[data-v="globe"] svg{color:inherit}
-.op-nav a[data-v="globe"] i{color:#4a3708}
-.op-nav a[data-v="globe"]:hover{background:#ffd569}
-.op-nav a.busy svg{animation:op-wait 1.1s linear infinite}
+/* the tabs as sliding panels. Each is a head and, under it, what is inside. All have one height, so the column never changes size:
+   the open panel shows whole, the others are clipped to their heads, and the ones below the open panel stand lower by its inside.
+   Moving and clipping share one curve and one length, so the edges stay together and a change of mind bends the motion on its way */
+.op-tabs{--h:52px;--p:164px;--gap:4px;--go:.62s cubic-bezier(.22,.85,.25,1);position:relative;width:min(25rem,36vw);height:calc(4*var(--h) + 3*var(--gap) + var(--p));margin:clamp(10px,3.4vh,34px) 0 0 -16px;pointer-events:auto}
+.op-tab{--ic:#5aa2ff;--i:0;position:absolute;inset:0 0 auto;height:calc(var(--h) + var(--p));border-radius:var(--r-lg);overflow:hidden;
+  transform:translateY(calc(var(--i)*(var(--h) + var(--gap))));clip-path:inset(0 0 var(--p) 0 round var(--r-lg));will-change:transform;transition:transform var(--go),clip-path var(--go)}
+.op-tab[data-v="study"]{--ic:#f2b33d;--i:1}
+.op-tab[data-v="look-alikes"]{--ic:#f07aa5;--i:2}
+.op-tab[data-v="practice"]{--ic:#ff7a63;--i:3}
+.op-tab.low{transform:translateY(calc(var(--i)*(var(--h) + var(--gap)) + var(--p)))}
+.op-tab.on{clip-path:inset(0 0 0 0 round var(--r-lg))}
+.op-tab::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--ic) 17%,#0b1326);opacity:0;transition:opacity .4s ease}
+.op-tab.on::before{opacity:1}
+.op-tab button{position:relative;display:flex;align-items:center;gap:14px;width:100%;height:var(--h);padding:0 16px;border:0;border-radius:var(--r-lg);background:none;color:#eef1f8;font:600 var(--fs-xl)/1 var(--serif);text-align:left;cursor:pointer}
+.op-tab button span{flex:1}
+.op-tab button svg{width:22px;height:22px;flex:none;color:var(--ic)}
+.op-tab button .op-ch{width:18px;height:18px;color:#b3bed3;transition:transform var(--go)}
+.op-tab.on .op-ch{transform:rotate(180deg)}
+.op-tab button:focus-visible,.op-tab a:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.op-in{position:relative;height:var(--p);padding:0 16px 16px 52px;display:flex;flex-direction:column;align-items:flex-start;opacity:0;transform:translateY(-14px);transition:opacity .22s ease,transform var(--go)}
+.op-tab.on .op-in{opacity:1;transform:none;transition:opacity .4s ease .1s,transform var(--go)}
+.op-in p{font-size:var(--fs-md);line-height:1.4;color:#dfe5f1;text-wrap:pretty}
+.op-in ul{display:flex;flex-wrap:wrap;gap:3px 16px;margin:9px 0 0;padding:0;list-style:none;font-size:var(--fs-sm);line-height:1.45;color:#b3bed3}
+.op-tab[data-v="study"] li,.op-tab[data-v="practice"] li{width:100%}
+.op-in li b{display:inline-block;min-width:5.2em;font-weight:600;color:var(--ic)}
+.op-in a{margin-top:auto;display:inline-flex;align-items:center;min-height:38px;padding:0 18px;border-radius:999px;background:#ffc53d;color:#1d1503;font-size:var(--fs-md);font-weight:600;text-decoration:none;transition:background-color .18s ease}
+.op-in a:hover{background:#ffd569}
+.op-in a:focus-visible{outline-offset:2px}
+.op-tab.busy button svg:first-child{animation:op-wait 1.1s linear infinite}
 .op-c{position:absolute;margin:0;transform:translateX(-50%);width:max-content;max-width:min(46vw,38rem);font-size:var(--fs-md);line-height:1.4;text-align:center;color:#cfd6e6;pointer-events:none;text-wrap:balance}
 .op-r{position:absolute;left:clamp(24px,5.5vw,96px);bottom:22px;margin:0;font-size:var(--fs-sm);color:#eef1f8;pointer-events:none}
-/* a tall window: words, Earth, then the ways in within reach of the thumb */
-#opening.tall .op-w{inset:0;width:auto;max-width:none;transform:none;display:flex;flex-direction:column;padding:max(4.5vh,22px) 22px max(18px,env(safe-area-inset-bottom))}
-#opening.tall .op-t{font-size:min(17vw,8.6vh,8rem)}
-#opening.tall .op-n{font-size:min(6.6vw,3.6vh,2.8rem);margin-top:.3em!important}
-#opening.tall .op-l{font-size:min(4.1vw,2.1vh,1.4rem);max-width:none}
-#opening.tall .op-nav{align-items:stretch;margin:auto 0 0}
-#opening.tall .op-c{left:22px;right:22px;width:auto;max-width:none;transform:none;font-size:var(--fs-sm);min-height:2.8em}
-#opening.tall .op-r{left:0;right:0;bottom:4px;text-align:center}
-@media (min-width:600px){#opening.tall .op-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}#opening.tall .op-nav a[data-v="globe"]{margin-bottom:0}}
-/* a phone on its side */
-@media (max-height:430px){#opening:not(.tall) .op-w{max-width:44vw}#opening:not(.tall) .op-c{font-size:var(--fs-sm)}#opening:not(.tall) .op-nav a{padding-right:8px}}
-@media (max-height:350px){#opening:not(.tall) .op-w{max-width:46vw}#opening:not(.tall) .op-nav i,#opening:not(.tall) .op-l{display:none}#opening:not(.tall) .op-nav{margin-top:10px;gap:0}#opening:not(.tall) .op-t{font-size:min(3rem,15vh)}#opening:not(.tall) .op-nav a[data-v="globe"]{margin-bottom:2px}}
-/* first visit: the slip is struck out and put right, once */
-#opening.fresh .op-n del::after{animation:op-pen .32s cubic-bezier(.6,0,.3,1) .7s backwards}
-#opening.fresh .op-n ins{animation:op-in .4s ease 1s backwards}
-@keyframes op-in{from{opacity:0}}
-@keyframes op-pen{from{transform:rotate(-3deg) scaleX(0)}}
+/* a tall window: the name, the Earth, then the panels within reach of the thumb */
+#opening.tall .op-w{inset:0;width:auto;max-width:none;transform:none;display:flex;flex-direction:column;padding:max(3.6vh,18px) 16px max(16px,env(safe-area-inset-bottom))}
+#opening.tall .op-t{font-size:min(17vw,8.6vh,8rem);margin-left:6px}
+#opening.tall .op-tabs{--h:48px;width:100%;max-width:34rem;margin:auto auto 0;flex:none}
+#opening.tall .op-c{left:22px;right:22px;width:auto;max-width:none;transform:none;font-size:var(--fs-sm)}
+#opening.tall .op-r{left:0;right:0;bottom:1px;text-align:center}
+#opening.tall .op-in a{min-height:44px;margin-bottom:2px}
+@media (max-height:720px){#opening.tall .op-tabs{--h:46px;--p:118px}#opening.tall .op-in ul{display:none}#opening.tall .op-in{padding-bottom:12px}}
+/* a phone on its side: the panels keep the sentence and the way in */
+@media (max-height:520px){#opening:not(.tall) .op-tabs{--h:44px;--p:104px;--gap:0px;width:min(23rem,44vw);margin-top:6px}#opening:not(.tall) .op-in ul{display:none}#opening:not(.tall) .op-in{padding-bottom:10px}#opening:not(.tall) .op-in p{font-size:var(--fs-sm)}#opening:not(.tall) .op-c{font-size:var(--fs-sm)}}
+@media (max-height:370px){#opening:not(.tall) .op-tabs{--h:40px;--p:88px;margin-top:2px}#opening:not(.tall) .op-t{font-size:min(3rem,13vh)}#opening:not(.tall) .op-in{padding-bottom:4px}}
 @keyframes op-wait{to{transform:rotate(1turn)}}
 /* into the globe: the name goes to its place in the top bar, the rest clears */
 #opening.go .op-t{color:var(--text);transition:transform var(--op-ms) cubic-bezier(.65,0,.2,1),color calc(var(--op-ms)*.25) linear calc(var(--op-ms)*.25),opacity .3s ease}
-#opening.go .op-t.gone,#opening.go .op-n,#opening.go .op-l,#opening.go .op-nav,#opening.go .op-c,#opening.go .op-r{opacity:0}
-#opening.go .op-n,#opening.go .op-l,#opening.go .op-nav,#opening.go .op-c{transition:opacity .28s ease}
+#opening.go .op-t.gone,#opening.go .op-tabs,#opening.go .op-c,#opening.go .op-r{opacity:0}
+#opening.go .op-tabs,#opening.go .op-c{transition:opacity .28s ease}
 #opening.go{pointer-events:none}
 #opening.out{opacity:0;transition:opacity .42s ease;pointer-events:none}
 /* no drawing (an old browser): the words and the links stand on their own */
 #opening.bare{background:radial-gradient(60vmin 60vmin at 74% 48%,#2d5f96 0 60%,#183a66 96%,#0000 100%) #060b18}
 #opening.bare canvas,#opening.bare .op-c{display:none}
 #opening.bare.tall{background:#060b18}
-@media (prefers-reduced-motion:reduce){#opening canvas,#opening .op-nav a,#opening.go *,#opening.out{transition:none}#opening *,#opening *::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#opening canvas,#opening .op-tab,#opening .op-tab *,#opening .op-tab::before,#opening.go *,#opening.out{transition:none}#opening *,#opening *::after{animation:none!important}}

@@ -34,10 +34,16 @@ Owner's third message (23 Dec 2026), which replaces the travellers: "This looks 
 within navigations that takes the user to the Globe tab". The words from the second message (Geodd, Adventure struck out, Oddventure,
 the line below) are kept.
 
+Owner's fourth message (23 Dec 2026), on the first landing page: "Remove 'Adventure, 'Oddventure', 'short description line'. Instead
+vertical sliding or expanding tabs below the Title "Geodd" with each sliding tab featuring what it has within it and make the sliding
+smoother and fluid in motion."
+
 ## Expected result (what the owner should see)
-- Opening the site with no tab in the address: a landing page. "Geodd" in gold, "Adventure" struck out, "Oddventure" with "Odd" in coral,
-  the line below, and links: Open the Globe (main), Study, Look-alikes, Practice. Beside them a real Earth: drag to spin it, the sun
-  follows the pointer, pointing at a link shows that tab's labels on it, clicking a label opens its country.
+- Opening the site with no tab in the address: a landing page with "Geodd" in gold and, under it, four panels: Globe (open at the start),
+  Study, Look-alikes, Practice. Pointing at one (a tap on a phone) slides it open and shows what is inside and a button into it; the
+  others slide along in one fluid motion, also when the pointer changes its mind half way. A mouse click on a panel's head goes in.
+- Beside them a real Earth: drag to spin it, the sun follows the pointer, it turns to the open panel's labels, clicking a label
+  opens its country.
 - Open the Globe: the Earth flies to the map's own first view with no jump, the name goes to the top bar, the Globe tab is open.
 - The "Geodd" title in the top bar and the Back button lead to the landing page again. Links to a tab or a country skip it.
 - Works on a phone upright and sideways, by keyboard, in light and dark. Reduce motion: nothing moves by itself. Under 1 MB.

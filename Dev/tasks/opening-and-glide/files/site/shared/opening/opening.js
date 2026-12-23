@@ -1,9 +1,11 @@
 /* Geodd: the landing page. A real Earth to spin, lit by a sun that follows the pointer (draw.js, in a worker of its own),
-   and the links to the four tabs. The map gets ready behind it, so "Open the Globe" is one move: the Earth on this page flies
+   and the four tabs as sliding panels: one is open at a time and shows what it has inside, with a link into it. The map gets
+   ready behind it, so "Open the Globe" is one move: the Earth on this page flies
    to the map's own first view and the map takes over.
    - Shows when the address has no tab in it (or #home), and again from the "Geodd" title and the browser's Back button.
      A link to a tab, a country or a search goes straight there.
-   - Pointing at a link shows what that tab is about on the Earth. A click on a label opens its country.
+   - Pointing at a panel (a tap on a phone, Enter on a keyboard) slides it open and turns the Earth to that tab's labels; a mouse
+     click on it goes in. A click on a label on the Earth opens its country.
    - The links are ordinary links (#globe, #study ...): they work before, and without, the drawing.
    - Reduce motion: the Earth turns only by hand and the way in is a short fade.
    start.js calls LANDING.open() and .close() as the page's state (S.landing) says; map.js sends 'geo-first-picture' when the
@@ -12,7 +14,7 @@
 (function () {
   'use strict';
   var root = document.documentElement, box = document.getElementById('opening'), name = box.querySelector('.op-t'), cap = box.querySelector('.op-c'), word = box.querySelector('.op-r');
-  var links = [].slice.call(box.querySelectorAll('.op-nav a')), blank = box.querySelector('canvas').cloneNode();
+  var tabs = [].slice.call(box.querySelectorAll('.op-tab')), links = tabs.map(function (t) { return t.querySelector('a'); }), heads = tabs.map(function (t) { return t.querySelector('button'); }), blank = box.querySelector('canvas').cloneNode();
   var mq = function (q) { return window.matchMedia(q).matches; };
   var stored = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var touch = mq('(pointer: coarse)'), CLICK = touch ? 'Tap' : 'Click';
@@ -51,19 +53,22 @@
     if (L) return;
     var phone = root.getAttribute('data-ui') === 'mobile', still = mq('(prefers-reduced-motion: reduce)'), net = navigator.connection || {};
     var plain = still || stored('geo.tier.v1') === 'off'; // a fade instead of the flight: Reduce motion, or a map without the satellite picture to match
-    var W, H, cv = box.querySelector('canvas'), w = null, drawn = false, going = false, over = false, want = null, set = 0, keys = false, timers = [];
+    var W, H, cv = box.querySelector('canvas'), w = null, drawn = false, going = false, over = false, want = null, set = 0, keys = false, timers = [], rest = 0;
     var after = function (f, ms) { timers.push(setTimeout(f, ms)); }, tell = function (m) { if (w) w.postMessage(m); };
     var fresh = blank.cloneNode(); cv.replaceWith(fresh); cv = fresh;
-    box.className = first ? 'fresh' : ''; name.style.transform = ''; name.classList.remove('gone'); word.textContent = ''; root.setAttribute('data-opening', ''); lock(true); show(0);
+    box.className = ''; name.style.transform = ''; name.classList.remove('gone'); word.textContent = ''; root.setAttribute('data-opening', ''); lock(true); slide(0); show(0);
 
     function show(i, l) { set = i; cap.textContent = l ? SETS[i].tip(l) : SETS[i].say; }
-    function pick(i) { if (going || (i === set && !i)) return; show(i); tell({t: 'set', i: i}); links.forEach(function (a, k) { a.classList.toggle('on', k === i && i > 0); }); }
+    function slide(i) { // panel i opens, the one that was open closes, the ones between them move along (the motion is in opening.css)
+      tabs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.classList.toggle('low', k > i); heads[k].setAttribute('aria-expanded', String(k === i)); t.querySelector('.op-in').inert = k !== i; });
+    }
+    function pick(i) { if (going || want || i === set) return; slide(i); show(i); tell({t: 'set', i: i}); }
     function leave() { // the page underneath takes over
       if (over) return; over = true; L = null; timers.forEach(clearTimeout);
       lock(false); root.removeAttribute('data-opening'); box.classList.add('out');
       if (first) { first = false; document.dispatchEvent(new CustomEvent('geo-opening-done')); }
-      if (keys || box.contains(document.activeElement)) { var t = document.querySelector((phone ? '.mnav' : '.tabs') + ' [aria-selected="true"]'); if (t) t.focus({preventScroll: true}); }
-      window.removeEventListener('resize', turned); links.forEach(function (a) { a.classList.remove('on', 'busy'); });
+      if (keys || box.contains(document.activeElement)) { var t = document.querySelector(phone ? '.mnav [aria-current="page"]' : '.tabs [aria-selected="true"]'); if (t) t.focus({preventScroll: true}); }
+      window.removeEventListener('resize', turned); tabs.forEach(function (t) { t.classList.remove('busy'); });
       setTimeout(function () { if (w) w.terminate(); if (!L) box.className = ''; }, 460);
     }
     function enter() { // the way in: the app leaves the landing state, which calls close()
@@ -95,7 +100,7 @@
       fly();
     }
     function ask(w2) {
-      if (want) return; want = w2; links[0].classList.add('busy'); after(function () { if (!going && !over) word.textContent = want.name ? 'Opening ' + want.name : 'Getting the globe ready'; }, 350);
+      if (want) return; want = w2; tabs[set].classList.add('busy'); after(function () { if (!going && !over) word.textContent = want.name ? 'Opening ' + want.name : 'Getting the globe ready'; }, 350);
       after(function () { if (!going) enter(); }, 12000); // whatever happens, nobody is kept here
       go();
     }
@@ -107,12 +112,21 @@
     window.addEventListener('resize', turned);
 
     box.onclick = function (e) {
-      var a = e.target.closest && e.target.closest('.op-nav a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-      keys = e.detail === 0;
+      var h = e.target.closest && heads.indexOf(e.target.closest('.op-tab button'));
+      if (h >= 0) { if (h !== set) pick(h); else if (e.detail && e.pointerType === 'mouse') links[h].click(); return; } // a mouse has opened it on the way in: its click means "go"
+      var a = e.target.closest && e.target.closest('.op-tab a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      keys = e.detail === 0 && e.isTrusted;
       if (a === links[0]) { e.preventDefault(); ask({}); return; }
-      want = {tab: true}; a.classList.add('busy'); after(function () { word.textContent = 'Opening ' + a.querySelector('b').textContent; }, 350); // the link itself changes the address; the app follows as soon as it runs
+      want = {tab: true}; tabs[set].classList.add('busy'); after(function () { word.textContent = 'Opening ' + heads[set].textContent; }, 350); // the link itself changes the address; the app follows as soon as it runs
     };
-    links.forEach(function (a, i) { a.onpointerenter = function (e) { if (e.pointerType === 'mouse') pick(i); }; a.onfocus = function () { if (a.matches(':focus-visible')) pick(i); }; });
+    heads.forEach(function (b, i) { // opens when the pointer comes to rest on it, so one on its way past opens nothing and moves nothing out from under itself
+      var at = null;
+      b.onpointermove = function (e) {
+        if (e.pointerType !== 'mouse' || i === set || (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 7)) return;
+        at = [e.clientX, e.clientY]; clearTimeout(rest); rest = setTimeout(function () { at = null; if (!over) pick(i); }, 75);
+      };
+      b.onpointerleave = function () { at = null; clearTimeout(rest); };
+    });
 
     function draw() {
       W = window.innerWidth; H = window.innerHeight;
@@ -120,7 +134,7 @@
       var tall = H > W * .9, dpr = Math.min(window.devicePixelRatio || 1, 2); dpr = Math.min(dpr, Math.sqrt(4e6 / (W * H))); // at most about 4 million pixels
       var small = phone || net.saveData || navigator.deviceMemory < 4 || W * dpr < 1000;
       box.classList.toggle('tall', tall);
-      var pose = {lon: 30, lat: 24}, t = box.querySelector('.op-l').getBoundingClientRect(), n = box.querySelector('.op-nav').getBoundingClientRect(), c = cap.getBoundingClientRect();
+      var pose = {lon: 30, lat: 24}, t = name.getBoundingClientRect(), n = box.querySelector('.op-tabs').getBoundingClientRect(), c = cap.getBoundingClientRect();
       if (tall) { var room = n.top - t.bottom; pose.limb = Math.min(W * .47, Math.max(60, (room - c.height - 36) / 2)); pose.cx = W / 2; pose.cy = t.bottom + 14 + pose.limb; } // between the words and the links
       else { var left = Math.max(t.right, n.right) + 30; pose.limb = Math.min(H * .455, (H - c.height - 32) / 2, (W - left) * .54); pose.cx = Math.min(W - pose.limb * .9, left + (W - left) / 2 + pose.limb * .06); pose.cy = Math.min(H * .47, H - c.height - 26 - pose.limb); }
       cap.style.left = tall ? '' : Math.min(pose.cx, W - c.width / 2 - 12) + 'px'; cap.style.top = pose.cy + pose.limb + 14 + 'px';
