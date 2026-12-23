@@ -1,0 +1,278 @@
+{
+ "NL": [
+  {
+   "clue": "bollard",
+   "id": "R6It",
+   "path": "netherlands/Dutch_bollard.png",
+   "slug": "netherlands",
+   "caption": "The Netherlands has a simple, white bollard with a red reflector."
+  },
+  {
+   "clue": "sign",
+   "id": "eSJE",
+   "path": "netherlands/Street_sign.png",
+   "slug": "netherlands",
+   "caption": "Street signs are almost always blue with white lettering. Very rarely, you can find yellow, white or green street signs."
+  },
+  {
+   "clue": "road",
+   "id": "Hj6A",
+   "path": "netherlands/Tree-lined_roads_2.png",
+   "slug": "netherlands",
+   "caption": "Many rural roads are lined by rows of trees."
+  }
+ ],
+ "DE": [
+  {
+   "clue": "bollard",
+   "id": "LIr8",
+   "path": "germany/Germany_Bollard_v2.png",
+   "slug": "germany",
+   "caption": "Germany uses these black and white bollards, with white and light-grey reflectors. The reflector will be orange on bollards next to intersections. The"
+  },
+  {
+   "clue": "sign",
+   "id": "2QHh",
+   "path": "germany/German_Signback.png",
+   "slug": "germany",
+   "caption": "Germany also has a wide variety of sign backs. Notably, you can commonly find black or dark grey sign backs, which are rather rare in Europe. Most sig"
+  },
+  {
+   "clue": "pole",
+   "id": "vbHB",
+   "path": "germany/White_sticker.png",
+   "slug": "germany",
+   "caption": "Most wooden poles in Germany will feature a rectangular white sticker."
+  }
+ ],
+ "JP": [
+  {
+   "clue": "bollard",
+   "id": "iauQ",
+   "path": "japan/13.png",
+   "slug": "japan",
+   "caption": "Japan usually uses simple white bollards with circular reflector(s) on the top. However, sometimes these bollards are black, or have other extensions."
+  },
+  {
+   "clue": "road",
+   "id": "WYsB",
+   "path": "japan/12.png",
+   "slug": "japan",
+   "caption": "Japan has three common variations of road lines. They are as follows:"
+  },
+  {
+   "clue": "pole",
+   "id": "72uf",
+   "path": "japan/9.png",
+   "slug": "japan",
+   "caption": "Japan mostly uses these round concrete poles, which have these screw-like extensions. Other information can often be found on or attached to the pole "
+  }
+ ],
+ "BR": [
+  {
+   "clue": "road",
+   "id": "2B6I",
+   "path": "brazil/doubleyellow.png",
+   "slug": "brazil",
+   "caption": "Roads in Brazil will usually feature double yellow middle lines, with white outer lines. Roads can occasionally have a single dashed yellow line."
+  },
+  {
+   "clue": "sign",
+   "id": "dpxG",
+   "path": "brazil/Black_sign_back.png",
+   "slug": "brazil",
+   "caption": "Most Brazilian road signs have the backs painted black."
+  },
+  {
+   "clue": "pole",
+   "id": "YM9a",
+   "path": "brazil/ladders.png",
+   "slug": "brazil",
+   "caption": "The most common poles in Brazil have some resemblance to a ladder in the bottom portion. They are rectangular, have long segments running through the "
+  }
+ ],
+ "FR": [
+  {
+   "clue": "bollard",
+   "id": "eNYi",
+   "path": "france/Bollard.png",
+   "slug": "france",
+   "caption": "The French bollard is extremely recognizable and appears very often. It is a round white post with a pointed top and a reflector band going all the wa"
+  },
+  {
+   "clue": "sign",
+   "id": "AuxP",
+   "path": "france/1_roadnumber.png",
+   "slug": "france",
+   "caption": "Small yellow signs displaying the road number, which typically starts with a “D”, are unique to France. They are commonly placed on top of directional"
+  },
+  {
+   "clue": "road",
+   "id": "vSP7",
+   "path": "france/Lines_dashes.png",
+   "slug": "france",
+   "caption": "Typical French roads have long spaced out dashes on the outside."
+  }
+ ],
+ "US": [
+  {
+   "clue": "road",
+   "id": "FU8a",
+   "path": "united-states/road_lines.png",
+   "slug": "usa",
+   "caption": "The US uses yellow middle lines and white outer lines. Double middle lines are the most common."
+  },
+  {
+   "clue": "sign",
+   "id": "a9Az",
+   "path": "united-states/speedsign.png",
+   "slug": "usa",
+   "caption": "The US uses the phrase ‘Speed Limit’ on their speed signs."
+  },
+  {
+   "clue": "pole",
+   "id": "wUyE",
+   "path": "united-states/poles.png",
+   "slug": "usa",
+   "caption": "North America primarily uses wooden utility poles."
+  }
+ ],
+ "ID": [
+  {
+   "clue": "bollard",
+   "id": "u0Sw",
+   "path": "indonesia/Dont_guess_Thailand_or_UK.png",
+   "slug": "indonesia",
+   "caption": "Indonesia commonly uses these black-and-white square or circular bollards, as well as these yellow-and-black ones, which can also have a red reflector"
+  },
+  {
+   "clue": "road",
+   "id": "hOwL",
+   "path": "indonesia/image.png",
+   "slug": "indonesia",
+   "caption": "Indonesia uses white or yellow centre lines. Outer lines will always be white. The centre lines will be solid or dashed."
+  },
+  {
+   "clue": "pole",
+   "id": "cPPJ",
+   "path": "indonesia/Copy_of_IndoPoles_copy.png",
+   "slug": "indonesia",
+   "caption": "Poles in Indonesia are typically round and made out of either steel or concrete. Many of the steel poles are painted black, and also feature the Indon"
+  }
+ ],
+ "ZA": [
+  {
+   "clue": "pole",
+   "id": "riHx",
+   "path": "south-africa/Bird_poles.png",
+   "slug": "south-africa",
+   "caption": "The most common type of pole in South Africa features 1 to 5 horizontal bars with thin white insulators that resemble rows of birds, which is why they"
+  },
+  {
+   "clue": "road",
+   "id": "Btnv",
+   "path": "south-africa/Road_lines.png",
+   "slug": "south-africa",
+   "caption": "On most roads, South Africa utilizes single yellow outer lines and white centre lines."
+  },
+  {
+   "clue": "lang",
+   "id": "LxHT",
+   "path": "south-africa/Languages.png",
+   "slug": "south-africa",
+   "caption": "South Africa has 11 official languages: English, Afrikaans, and various Bantu languages. English is the lingua franca and therefore appears most often"
+  }
+ ],
+ "UA": [
+  {
+   "clue": "sign",
+   "id": "iXrj",
+   "path": "ukraine/Chevron.png",
+   "slug": "ukraine",
+   "caption": "Ukraine uses a red chevron with white arrows."
+  },
+  {
+   "clue": "pole",
+   "id": "AXOh",
+   "path": "ukraine/Square_pole.png",
+   "slug": "ukraine",
+   "caption": "Ukraine primarily uses square concrete poles. They can have a variety of different pole tops, and sometimes have white paint at the bottom."
+  },
+  {
+   "clue": "bollard",
+   "id": "Wve0",
+   "path": "ukraine/Polish_bollards.png",
+   "slug": "ukraine",
+   "caption": "These “Polish” bollards can be found in the Zakarpattia Oblast. They have a red reflector that wraps around the bollard."
+  }
+ ],
+ "TH": [
+  {
+   "clue": "bollard",
+   "id": "bTGN",
+   "path": "thailand/2022-12-22_41.png",
+   "slug": "thailand",
+   "caption": "The Thai bollard is square shaped with a pointed top, and has black-and-white stripes."
+  },
+  {
+   "clue": "pole",
+   "id": "w9ag",
+   "path": "thailand/th_square_poles.webp",
+   "slug": "thailand",
+   "caption": "Thai poles are square and have small holes running vertically up the pole."
+  },
+  {
+   "clue": "sign",
+   "id": "aRcg",
+   "path": "thailand/Untitled_design_289_29.png",
+   "slug": "thailand",
+   "caption": "Thailand drives on the left hand side of the road."
+  }
+ ],
+ "UK": [
+  {
+   "clue": "bollard",
+   "id": "ecrT",
+   "path": "united-kingdom/Bollard.png",
+   "slug": "uk",
+   "caption": "The most common bollard in the UK looks like this. It has a rounded shape, with a red reflector on the front and a white one on the back. The base and"
+  },
+  {
+   "clue": "sign",
+   "id": "zRI4",
+   "path": "united-kingdom/Chevron.png",
+   "slug": "uk",
+   "caption": "Chevrons are black with white arrows."
+  },
+  {
+   "clue": "pole",
+   "id": "WwjT",
+   "path": "united-kingdom/Pole_steps.png",
+   "slug": "uk",
+   "caption": "The UK uses wooden poles. Pole steps bolted on the side of the pole are very common. These pole steps are shaped like a series of thin horizontal meta"
+  }
+ ],
+ "NO": [
+  {
+   "clue": "bollard",
+   "id": "0MXz",
+   "path": "norway/no_bollard.png",
+   "slug": "norway",
+   "caption": "Norway uses thin, curved rectangular bollards with the reflector inside of a black parallelogram."
+  },
+  {
+   "clue": "road",
+   "id": "JxsR",
+   "path": "norway/no_roadlines.png",
+   "slug": "norway",
+   "caption": "Smaller Norwegian roads typically have long dashed white outer lines, while larger roads have solid outer lines and yellow middle lines. The yellow li"
+  },
+  {
+   "clue": "sign",
+   "id": "hWzL",
+   "path": "norway/no_pedestriansign.png",
+   "slug": "norway",
+   "caption": "Norwegian pedestrian signs typically have four stripes and a very simply drawn person. Note however, that there is a version with five stripes and a v"
+  }
+ ]
+}

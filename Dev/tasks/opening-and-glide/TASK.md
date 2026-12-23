@@ -48,6 +48,11 @@ text on a number plate with every country's domain, and I like the background as
 mind, and we'll see where it goes." The new landing page is the number plate in `design/plate/`; the sliding panels below are replaced
 by it once the owner says yes to the finished draft.
 
+Owner's eighth message (23 Dec 2026), on the number plate draft: "I like the number plate page and it's design. But, I would rather have a
+subtle national flag as the background instead of random colors. Also, why only number plates? Nothing else to work with or add
+to it? Instead of closing the landing page on it's own, how about we make something like that the official site's landing page and
+navigate to the Globe and other tabs from there?"
+
 ## Expected result (what the owner should see)
 - Opening the site with no tab in the address: a landing page with "Geodd" in gold and, under it, four panels: Globe (open at the start),
   Study, Look-alikes, Practice. Pointing at one (a tap on a phone) slides it open and shows what is inside and a button into it; the
