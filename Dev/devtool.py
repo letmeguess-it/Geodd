@@ -665,16 +665,21 @@ def cmd_overlap(tid, paths):
     mine = set(p.replace(os.sep, '/') for p in paths) or set(task_files(tid))
     if not mine:
         sys.exit('%s has no files yet: name the files it will change' % tid)
-    shared = 0
+    shared = busy = 0
     for t in sorted(os.listdir(TASKS)):
         if t == tid or not os.path.isdir(os.path.join(TASKS, t)) or get_status(t) == 'promoted':
             continue
         both = sorted(mine & set(task_files(t)))
         if both:
             shared += 1
+            busy += get_status(t) not in ('ui-review-passed', 'approved')
             print('%s (%s): %s' % (t, get_status(t), ', '.join(both)))
-    print('%d unfinished task(s) share files with %s: the Web Designer goes first on those files' % (shared, tid) if shared
-          else 'no shared files: %s can run at the same time as the others' % tid)
+    if busy:
+        print('%d task(s) still being worked on share files with %s: the Web Designer goes first on those files' % (busy, tid))
+    elif shared:
+        print('only finished tasks waiting for the owner share files with %s: it can start; their lines are merged later' % tid)
+    else:
+        print('no shared files: %s can run at the same time as the others' % tid)
 
 
 def main(a):

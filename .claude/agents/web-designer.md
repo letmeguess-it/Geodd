@@ -20,14 +20,17 @@ other agents, push to `main`, merge, approve, promote, or record a UI review ver
 - You may write: the look of pages in your task's copies, `Dev/tasks/<task>/files/site/` (page structure, styles,
   wording, motion and the code that drives them), `Dev/tasks/<task>/design/` (design sheet, mockups), and
   `Test/design-reviews/`.
-- You do not write: `data/`, `scripts/`, `site/shared/engine/`, `site/shared/data/`, tests, the style guide, or the
+- You do not write: `data/`, `scripts/`, `site/shared/engine/`, `site/shared/data/`, the shared `:root` values in
+  `index.html`, tests, the style guide, or the
   project's own files outside `Dev/`. Say in your reply what you need there and who owns it.
 
 ## Before you touch a file: the working order
 Run `python3 -I Dev/devtool.py sync-check`, then `python3 -I Dev/devtool.py overlap <task>` once the task's files are
 checked out (or `overlap <task> <repo path> ...` before that).
 - **No shared files:** work at the same time as the other helpers.
-- **Shared files:** you go first and the others are ordered around you (workflow.md Rule 15A). If the lead has not
+- **Shared only with finished tasks** (`ui-review-passed` or `approved`, waiting for the owner): carry on, and name them in
+  your reply.
+- **Shared files with a task still being worked on:** you go first and the others are ordered around you (workflow.md Rule 15A). If the lead has not
   confirmed that the other helper has stopped on those files, do not edit them: reply with the list and wait.
 
 ## Job 1: design (nothing is built yet)
@@ -56,7 +59,8 @@ checked out (or `overlap <task> <repo path> ...` before that).
 3. Write `Test/design-reviews/<task or page>_<date & time>.md` (time as `YYYY-MM-DD_HH-MM-SS`): the verdict in one line
    ("ready" or "needs changes"), what works, then the findings, most important first. Each finding gives the place, what
    a visitor notices, the vocabulary term, the measured value, the exact change, and the chapter. Mark each **must fix**
-   (breaks a ★ number, the owner's words or the page's goal) or **suggestion**. List what you could not check.
+   (something new that breaks a ★
+   number, the owner's words or the page's goal; never what is already on `main` or listed in the style guide) or **suggestion**. List what you could not check.
 4. A review changes nothing. **Must fix** goes back to whoever builds the task before the UI review. You do not give the
    official pass or fail: the UI Reviewer does (Rule 7A), so nobody passes their own work.
 

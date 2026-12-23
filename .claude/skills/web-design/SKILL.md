@@ -30,7 +30,8 @@ This is the full text of the owner's PDF, "The Web Designer's Vocabulary" (23 De
    "headline 72 px, tracking −0.03em", never "bigger and nicer".
 3. **One goal, one main action, one focal point per screen, one memorable idea** (chapters 3 and 6).
 4. **Ranges are starting points.** Leaving a usual range is allowed with a one-line reason. Numbers marked ★ come from a
-   published standard and are the floor: never go under them.
+   published standard and are the limit for anything new. Exceptions the style guide already lists, or things already on
+   `main`, are reported as suggestions.
 5. **Every state and size.** Hover, focus, pressed, loading, disabled and error where they apply (chapter 11), at 360,
    390, 768, 1366 and 1920 px, a phone on its side, light and dark, and with reduced motion.
 6. **Not a template.** Check the design against "Signs of a template look" (chapter 13) and change what matches.

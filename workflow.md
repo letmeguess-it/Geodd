@@ -176,9 +176,17 @@ with this ruleset, this ruleset wins; ask the owner if unsure.
     halfway finishes its current step, logs it, commits and stops on that file. When the lead has merged the designer's
     work into `dev-test`, the waiting helper merges `dev-test` into its branch, puts its change on top of the new design
     (also in its task's copies), and carries on. Work on its other files does not wait;
+  - a finished task that only waits for the owner's confirmation or merge (`ui-review-passed`, `approved`) does not hold
+    the designer up: nobody is editing it. `ready` and `promote` merge the lines later, and a clash sends the later task
+    back through testing. If both change the same part of a page, the lead asks the owner whether to merge the finished one first;
   - inside one task, Rule 2 still holds: data and engine layers first, then the Web Designer on the pages people see.
 - Its design reviews go to `Test/design-reviews/<task-id or page>_<date & time>.md`. It reviews but never records the
   UI review's pass or fail, so nobody passes their own work.
+  When it built the page itself, its own-work review is the design review Rule 7A asks for; no second one is needed. What is
+  already on `main`, or already listed in the style guide, is a suggestion, never a must fix.
+- In its task's copy of `index.html` it edits the page parts it designs; the shared `:root` values stay with the lead.
+- A session started before this agent was added does not list it: run a general-purpose agent told to follow
+  `.claude/agents/web-designer.md`.
 - It owns no data, engine, test or style-guide file. New style values it needs are added by the lead (Rule 15).
 
 ## Where things are
