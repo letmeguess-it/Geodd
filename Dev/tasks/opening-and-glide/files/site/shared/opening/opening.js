@@ -42,7 +42,9 @@
 
   function file(n) { return document.getElementById('opening-files').content.querySelector('[data-f="' + n + '"]').getAttribute('src'); }
   function bytes(n) { return fetch(file(n), {priority: 'high'}).then(function (r) { if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer(); }); }
-  function lock(on) { var a = document.querySelector('.app'); if (a) a.inert = on; }
+  var held = [], watch = new MutationObserver(hold); // everything behind the page is out of reach while it is open, also what is added later (the phone's tab bar)
+  function hold() { [].forEach.call(document.body.children, function (e) { if (e !== box && !e.inert && !/^(SCRIPT|TEMPLATE|STYLE)$/.test(e.tagName)) { e.inert = true; held.push(e); } }); }
+  function lock(on) { if (on) { hold(); watch.observe(document.body, {childList: true}); } else { watch.disconnect(); held.forEach(function (e) { e.inert = false; }); held = []; } }
   function rgb() { var m = /(\d+)[, ]+(\d+)[, ]+(\d+)/.exec(getComputedStyle(document.body).backgroundColor) || [0, 252, 252, 251]; return [m[1] / 255, m[2] / 255, m[3] / 255]; }
 
   function open() {
@@ -163,9 +165,9 @@
     }
     L = {go: go, leave: leave, get state() { return {drawn: drawn, going: going, want: want}; }};
     draw();
+    if (!first) links[0].focus({preventScroll: true}); // back from the site: the keyboard starts at the first link
   }
 
   window.LANDING = {open: open, close: function () { if (L) L.leave(); }, get state() { return L && L.state; }};
   if (/^#?(home)?$/.test(location.hash)) open(); // as readURL() in app.js decides, but before the first paint
-  document.addEventListener('DOMContentLoaded', function () { if (L) lock(true); });
 })();

@@ -448,12 +448,12 @@ function applyURL() { // put the page in the state the address bar describes (fi
   const u = readURL();
   urlMute++;
   try {
+    S.landing = u.landing && !!window.LANDING; // no hash: the landing page (shared/opening/) over the globe, which gets ready behind it. First, so the page never closes and opens again at the start
     S.drive = u.drive;
     if (u.view !== S.view || !VIEW) { S.view = u.view; mountView(); }
     if (searchSet && (u.q || '') !== ($('#sq').value || '').trim()) searchSet(u.q);
     if (u.sel !== S.sel) { S.sel = u.sel; if (u.sel) openCountryData(u.sel); renderCard(); }
     S.cmp = u.cmp; renderCompare();
-    S.landing = u.landing && !!window.LANDING; // no hash: the landing page (shared/opening/) over the globe, which gets ready behind it
     refresh();
     if (/^#(table|games)(?=$|[/?])/.test(location.hash)) history.replaceState(history.state, '', stateHash() || '#globe'); // the Table view was removed on 15 Dec, the Games tab parked on 14 Dec: the address bar shows where the link landed
   } finally { urlMute--; }

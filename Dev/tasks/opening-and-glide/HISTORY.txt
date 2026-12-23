@@ -22,3 +22,7 @@
 2026-12-23T03:24:43+00:00  tests-passed
 2026-12-23T03:26:52+00:00  ready-for-test
 2026-12-23T03:28:11+00:00  tests-passed
+2026-12-23T03:35:07+00:00  UI review fail: Phone: the 5 bottom-bar buttons stay focusable and in the screen reader list, unseen, behind the landing page (lock() in opening.js must also make .mnav and .mnav-more inert); rest looks finished (Test/ui-reviews/opening-and-glide_2026-12-23_03-28-26.md)
+2026-12-23T03:35:07+00:00  ui-review-failed
+2026-12-23T03:36:10+00:00  ready-for-test
+2026-12-23T03:37:31+00:00  tests-passed

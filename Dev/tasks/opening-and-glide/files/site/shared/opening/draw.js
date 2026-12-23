@@ -95,7 +95,7 @@ function makeWords() { // every label drawn once into one picture, at the screen
   O.sets.forEach((set, si) => set.items.forEach((it) => {
     const fs = set.px, lh = Math.ceil(fs * 1.9); g.font = `600 ${fs * k}px ${O.font}`;
     const w = Math.ceil(g.measureText(it.t).width) + 20 * k; if (x + w > W) { x = 0; y += row; row = 0; } row = Math.max(row, Math.ceil(lh * k));
-    g.shadowColor = 'rgba(4,8,20,.95)'; g.shadowBlur = 5 * k; g.fillStyle = '#fff'; g.fillText(it.t, x + 10 * k, y + lh * k / 2); g.fillText(it.t, x + 10 * k, y + lh * k / 2);
+    g.lineJoin = 'round'; g.lineWidth = 4 * k; g.strokeStyle = 'rgba(4,8,20,.6)'; g.shadowColor = 'rgba(4,8,20,.95)'; g.shadowBlur = 5 * k; g.strokeText(it.t, x + 10 * k, y + lh * k / 2); g.shadowBlur = 0; g.fillStyle = '#fff'; g.fillText(it.t, x + 10 * k, y + lh * k / 2);
     places.push({it, set: si, tint: set.tint, lon: it.lon * RAD, lat: it.lat * RAD, src: [x / W, y / H, w / W, lh * k / H], w: w / k, h: lh, al: 0, up: 0}); x += w;
   }));
   atlas = texture(c, false);

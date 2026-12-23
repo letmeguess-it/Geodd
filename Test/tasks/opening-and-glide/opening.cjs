@@ -17,6 +17,7 @@ const ok = (c, t) => { if (!c) errors.push(t); };
   if (mode === 'landing') {
     const g = await open({}); await up(g); await g.waitForTimeout(2500);
     let s = await state(g); ok(s.hash === '' && s.inert, 'the landing page should keep the plain address and lock the page behind it: ' + JSON.stringify(s));
+    ok(await g.evaluate(() => document.activeElement === document.body && document.querySelector('#opening').className.includes('fresh')), 'the landing page closed and opened again while the site started');
     const words = await g.evaluate(() => document.querySelector('#opening').innerText.replace(/\s+/g, ' '));
     for (const t of ['Geodd', 'Adventure', 'Oddventure', "Let's learn the countries based on their meta, shall we?", 'Open the Globe', 'Study', 'Look-alikes', 'Practice']) ok(words.includes(t), 'the landing page does not say "' + t + '": ' + words);
     const cap = () => g.evaluate(() => document.querySelector('.op-c').textContent), was = await cap();
@@ -38,6 +39,8 @@ const ok = (c, t) => { if (!c) errors.push(t); };
     const g = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }); await up(g); await g.waitForTimeout(2500);
     const low = await g.evaluate(() => [...document.querySelectorAll('.op-nav a')].filter((a) => { const r = a.getBoundingClientRect(); return r.height < 44 || r.bottom > innerHeight || r.right > innerWidth; }).length);
     ok(!low, low + ' links are too small or off the screen');
+    const seen = []; for (let i = 0; i < 8; i++) { await g.keyboard.press('Tab'); seen.push(await g.evaluate(() => { const a = document.activeElement; return a === document.body || a.closest('#opening') ? '' : a.className || a.tagName; })); }
+    ok(!seen.some(Boolean), 'Tab reaches things hidden behind the landing page: ' + seen.filter(Boolean).join(', '));
     // a tap on a word opens its country: the middle of the Earth is tried first, then around it
     const box = await g.evaluate(() => { const l = document.querySelector('.op-l').getBoundingClientRect(), c = document.querySelector('.op-c').getBoundingClientRect(); return [innerWidth / 2, (l.bottom + c.top) / 2]; });
     let hit = false; for (const [x, y] of [[0, 0], [-40, -40], [0, -40], [40, -40], [-40, -70], [0, -70], [40, -70], [0, 80], [-20, 80]]) { await g.touchscreen.tap(box[0] + x, box[1] + y); await g.waitForTimeout(300); if (await g.evaluate(() => !LANDING.state || LANDING.state.want)) { hit = true; break; } }

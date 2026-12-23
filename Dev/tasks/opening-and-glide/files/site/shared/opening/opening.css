@@ -43,6 +43,7 @@ html[data-opening] #opening,#opening.out{display:block;position:fixed;inset:0;z-
 @media (min-width:600px){#opening.tall .op-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}#opening.tall .op-nav a[data-v="globe"]{margin-bottom:0}}
 /* a phone on its side */
 @media (max-height:430px){#opening:not(.tall) .op-w{max-width:44vw}#opening:not(.tall) .op-c{font-size:var(--fs-sm)}#opening:not(.tall) .op-nav a{padding-right:8px}}
+@media (max-height:350px){#opening:not(.tall) .op-w{max-width:46vw}#opening:not(.tall) .op-nav i,#opening:not(.tall) .op-l{display:none}#opening:not(.tall) .op-nav{margin-top:10px;gap:0}#opening:not(.tall) .op-t{font-size:min(3rem,15vh)}#opening:not(.tall) .op-nav a[data-v="globe"]{margin-bottom:2px}}
 /* first visit: the slip is struck out and put right, once */
 #opening.fresh .op-n del::after{animation:op-pen .32s cubic-bezier(.6,0,.3,1) .7s backwards}
 #opening.fresh .op-n ins{animation:op-in .4s ease 1s backwards}
