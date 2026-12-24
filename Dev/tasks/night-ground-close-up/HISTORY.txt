@@ -1,0 +1,7 @@
+2026-12-23T20:26:03+00:00  in-development
+2026-12-23T20:31:24+00:00  ready-for-test
+2026-12-23T20:32:38+00:00  tests-passed
+2026-12-23T20:40:20+00:00  UI review pass: Ground keeps its picture past 100% in 3D; standard screens unchanged; also compared with imagery forced on (Test/ui-reviews/night-ground-close-up_2026-12-23_20-32-52.md)
+2026-12-23T20:40:20+00:00  ui-review-passed
+2026-12-24T02:56:26+00:00  approved
+2026-12-24T02:56:30+00:00  promoted

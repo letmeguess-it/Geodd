@@ -1,0 +1,10 @@
+Developer: developer
+Task: night-ground-close-up
+Time: 2026-12-23T20:31:23+00:00
+Status: in-development
+
+Summary:
+map.js: with 3D view on, the base picture (zoom 3 or 4) stopped drawing past about zoom 17.4 and the sea-blue backdrop flooded the land. Added b-sat-near: the same picture cut into zoom 6 pieces on the device, drawn from zoom 14. No extra downloads.
+
+Files in the task (1):
+  site/shared/engine/map.js
