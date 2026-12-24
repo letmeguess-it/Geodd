@@ -676,3 +676,14 @@ Files going to main:
   site/mobile/mobile.css
   site/shared/data/credits.js
   site/shared/engine/map.js
+========================================================================
+Task: night-ground-close-up
+Time: 2026-12-24T02:56:26+00:00
+Confirmed by: Ajeeth
+Confirmation message:
+  good to go
+Passing test report: Test/reports/night-ground-close-up_2026-12-23_20-31-24.md
+UI review: Test/ui-reviews/night-ground-close-up_2026-12-23_20-32-52.md
+main at approval: 8e8e1a1
+Files going to main:
+  site/shared/engine/map.js
