@@ -99,6 +99,26 @@
   // above the land and sea colours and the terrain tint, below our greyed countries, roads, borders and every name; it fades out
   // between zoom 5.5 and 7.5, where the street map takes over (the imagery is about 10 km a pixel at zoom 4)
   const SAT_LAYER = {id: 'b-sat', type: 'raster', source: 'sat', paint: {'raster-fade-duration': 250, 'raster-resampling': 'linear'}}; // the base: right above the background, under the hill shading, water, roads and names
+  // the same picture for street level: on the raised ground (3D view) MapLibre 6 stops drawing a picture whose tiles are 14 or more
+  // zoom steps coarser than the ground's, and the sea blue underneath flooded the land past 100% (Munnar, 24 Dec). So from zoom 14
+  // it is cut into zoom 6 pieces here, on the device; nothing more is downloaded
+  const NEAR_Z = 6, satDepth = () => (window.TIER.get() === 'high' ? 4 : 3);
+  const nearTiles = () => ['near://{z}/{x}/{y}?d=' + satDepth() + (nightOn ? '&t=' + nightBucket() : '')];
+  let nearReg = false;
+  const nearProtocol = () => {
+    if (nearReg) return; nearReg = true;
+    maplibregl.addProtocol('near', async (q) => {
+      const [, z, x, y, d, t] = /^near:\/\/(\d+)\/(\d+)\/(\d+)\?d=(\d)(&t=\d+)?/.exec(q.url), k = z - d, n = 2 ** k, X = x >> k, Y = y >> k;
+      let buf;
+      if (t) buf = await LAYERS.all().blackmarble.tile({z: +d, x: X, y: Y, url: 'nt://?' + t});
+      else { const r = await fetch(IMG_BASE + 'day/' + [d, X, Y].join('/') + '.webp?v=' + SAT_V); if (!r.ok) throw new Error('tile ' + r.status); buf = await r.arrayBuffer(); }
+      const im = await createImageBitmap(new Blob([buf])), c = Object.assign(document.createElement('canvas'), {width: 256, height: 256});
+      c.getContext('2d').drawImage(im, -(x - X * n) * 256, -(y - Y * n) * 256, 256 * n, 256 * n); im.close();
+      return {data: await createImageBitmap(c)};
+    });
+  };
+  const nearSource = () => (nearProtocol(), {type: 'raster', tiles: nearTiles(), tileSize: 256, minzoom: NEAR_Z, maxzoom: NEAR_Z}); // credited by the 'sat' source
+  const NEAR_LAYER = {...SAT_LAYER, id: 'b-sat-near', source: 'satnear', minzoom: 14};
   // the sharp photo (24 Dec): Sentinel-2 cloudless 2021 by EOX, about 10 m a pixel, streamed for the area on screen. It fades in over
   // Blue Marble between zoom 3 and 4.5 (nothing is fetched before zoom 3), which stays underneath: a tile still on its way, or a
   // service that is down, shows today's softer photo. Not with Day and night on (the photo would cover the night side)
@@ -340,7 +360,7 @@
           'symbol-sort-key': ['get', 'k'], 'text-max-width': 9, 'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport'},
         paint: {'text-color': P.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 2}}
     ];
-    if (satOn && satAllowed()) { L.splice(1, 0, SAT_LAYER, ...(sharpWanted() ? [SHARP_LAYER] : [])); satNoted(); if (sharpWanted()) sharpNoted(); } // right above the background
+    if (satOn && satAllowed()) { L.splice(1, 0, SAT_LAYER, NEAR_LAYER, ...(sharpWanted() ? [SHARP_LAYER] : [])); satNoted(); if (sharpWanted()) sharpNoted(); } // right above the background
     if (window.LAYERS && LAYERS.has('debug-grid')) L.push({id: 'dbg-grid', type: 'raster', source: 'dbg', paint: {'raster-fade-duration': 0, 'raster-resampling': 'nearest'}}); // ?debug=grid: the tile test grid, on top
     return {
       version: 8, glyphs: GLYPHS,
@@ -349,7 +369,7 @@
       sources: {
         omt: {type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'},
         ...(terrainOn ? {dem: demSource()} : {}),
-        ...(satOn && satAllowed() ? {sat: satSource()} : {}),
+        ...(satOn && satAllowed() ? {sat: satSource(), satnear: nearSource()} : {}),
         ...(sharpWanted() ? {sharp: sharpSource()} : {}),
         ...(window.LAYERS && LAYERS.has('debug-grid') ? {dbg: LAYERS.source('debug-grid')} : {}),
         cov: gj(), base: gj(), micro: gj(), reg: gj(), hreg: gj(), pl: gj(), pllab: gj(),
@@ -661,8 +681,9 @@
     const satApply = () => { // add or remove the imagery to match satOn and the device tier; a tier change re-adds it at the new depth
       if (!styleReady) return;
       if (map.getLayer('b-sat')) map.removeLayer('b-sat'); if (map.getSource('sat')) map.removeSource('sat');
+      if (map.getLayer('b-sat-near')) map.removeLayer('b-sat-near'); if (map.getSource('satnear')) map.removeSource('satnear');
       if (map.getLayer('b-sharp')) map.removeLayer('b-sharp'); if (map.getSource('sharp')) map.removeSource('sharp');
-      if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, 'o-land-c'); satNoted(); } // right above the background, as at the start
+      if (satOn && satAllowed()) { map.addSource('sat', satSource()); map.addLayer(SAT_LAYER, 'o-land-c'); map.addSource('satnear', nearSource()); map.addLayer(NEAR_LAYER, 'o-land-c'); satNoted(); } // right above the background, as at the start
       if (sharpWanted()) { map.addSource('sharp', sharpSource()); map.addLayer(SHARP_LAYER, 'o-land-c'); sharpNoted(); }
       if (map.getLayer('b-hill')) map.setPaintProperty('b-hill', 'hillshade-exaggeration', hillX());
       reliefApply();
@@ -679,7 +700,7 @@
     let nightAt = nightBucket();
     const nightTick = setInterval(() => { // a new 10-minute step: the tiles on screen are blended again for the new sun
       const b = nightBucket(); if (b === nightAt) return; nightAt = b;
-      if (nightOn && satOn && styleReady && map.getSource('sat') && map.getSource('sat').setTiles) { map.getSource('sat').setTiles(['nt://{z}/{x}/{y}?t=' + b]); syncNightBtn(); }
+      if (nightOn && satOn && styleReady && map.getSource('sat') && map.getSource('sat').setTiles) { map.getSource('sat').setTiles(['nt://{z}/{x}/{y}?t=' + b]); map.getSource('satnear').setTiles(nearTiles()); syncNightBtn(); }
     }, 30000);
     const onTier = () => { syncNightBtn(); reliefApply(); satApply(); };
     window.addEventListener('geo-tier', onTier);
